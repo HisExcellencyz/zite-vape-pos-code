@@ -21,5 +21,6 @@
       "type": "github",
       "connectionId": "svc_553558"
     }
-  }
+  },
+  "runtime": "start"
 }
