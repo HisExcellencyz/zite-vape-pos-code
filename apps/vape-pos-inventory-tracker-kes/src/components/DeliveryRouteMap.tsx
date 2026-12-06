@@ -1,6 +1,7 @@
+/// <reference types="google.maps" />
 import { useState, useEffect, useRef, useCallback, useMemo, ReactNode } from 'react';
 import { Loader } from '@googlemaps/js-api-loader';
-import { getAddresses } from 'zitejs/api';
+import { getAddresses } from '../functions/getAddresses.functions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
@@ -66,10 +67,10 @@ interface Props {
 }
 
 const tagColors: Record<string, string> = {
-  start: '#22c55e',
-  pickup: '#3b82f6',
-  dropoff: '#ef4444',
-  end: '#a855f7',
+  start: '#f0b429',
+  pickup: '#1cb5f2',
+  dropoff: '#d946ef',
+  end: '#8b5cf6',
 };
 
 const tagLabels: Record<string, string> = {
@@ -291,7 +292,7 @@ export default function DeliveryRouteMap({
 
   // Load saved addresses (the locations saved on the Addresses > Branches tab)
   useEffect(() => {
-    getAddresses({}).then(res => setSavedAddresses(res.addresses as SavedAddr[])).catch(() => {});
+    getAddresses({ data: {} }).then(res => setSavedAddresses(res.addresses as SavedAddr[])).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -423,7 +424,7 @@ export default function DeliveryRouteMap({
       if (cancelled) return;
       results.forEach(r => {
         polylinesRef.current.push(new google.maps.Polyline({
-          path: r.path, map, strokeColor: '#3b82f6', strokeWeight: 4,
+          path: r.path, map, strokeColor: '#1cb5f2', strokeWeight: 4,
           strokeOpacity: r.road ? 0.85 : 0,
           icons: r.road ? undefined : [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 0.8, scale: 3 }, offset: '0', repeat: '12px' }],
         }));
@@ -610,7 +611,7 @@ export default function DeliveryRouteMap({
       {/* Saved Addresses + (Merge Orders) buttons, side by side */}
       <div className="grid grid-cols-2 gap-2">
         {savedAddresses.length > 0 && (
-          <Button type="button" variant="outline" className="h-9 text-xs border-amber-400/70 hover:border-amber-400" onClick={() => setSavedOpen(true)}>
+          <Button type="button" variant="outline" className="h-9 text-xs border-secondary/70 hover:border-secondary" onClick={() => setSavedOpen(true)}>
             <BookMarked className="w-3.5 h-3.5 mr-1.5 shrink-0" /> <span className="truncate">Saved Addresses</span>
           </Button>
         )}
@@ -630,7 +631,7 @@ export default function DeliveryRouteMap({
                 aria-pressed={target === c.key}
                 className={cn(
                   'h-6 px-2 rounded-full text-[10px] font-medium border transition-colors',
-                  target === c.key ? 'border-pink-500 bg-pink-500 text-white' : 'border-border text-muted-foreground hover:border-pink-500/60',
+                  target === c.key ? 'border-primary bg-primary text-white' : 'border-border text-muted-foreground hover:border-primary/60',
                 )}
               >
                 {c.label}
@@ -644,13 +645,13 @@ export default function DeliveryRouteMap({
         <div className="relative w-full rounded-lg overflow-hidden h-[250px]">
           <div ref={mapRef} className="w-full h-full" />
           {isLoading && <div className="absolute inset-0 flex items-center justify-center bg-background/80 text-muted-foreground text-sm">Loading map...</div>}
-          {error && <div className="absolute inset-0 flex items-center justify-center bg-background text-red-500 text-sm">{error}</div>}
+          {error && <div className="absolute inset-0 flex items-center justify-center bg-background text-destructive text-sm">{error}</div>}
         </div>
 
         <Button
           type="button"
           variant="outline"
-          className="w-full h-9 text-xs border-pink-500/70 text-pink-400 hover:bg-pink-500/10 hover:text-pink-400"
+          className="w-full h-9 text-xs border-primary/70 text-primary hover:bg-primary/10 hover:text-primary"
           onClick={planBestRoute}
           disabled={planning || dropoffs.length < 2}
           title={dropoffs.length < 2 ? 'Add at least two drop-off points' : 'Re-order the drop-offs for the shortest route'}
@@ -664,12 +665,12 @@ export default function DeliveryRouteMap({
         <div className="space-y-2.5 pt-1">
           <div className="flex items-center justify-between gap-3">
             <Label htmlFor="diff-end" className="text-sm font-normal text-foreground">Set a different end location</Label>
-            <Switch id="diff-end" checked={diffEnd} onCheckedChange={toggleDiffEnd} className="data-[state=checked]:bg-pink-500" />
+            <Switch id="diff-end" checked={diffEnd} onCheckedChange={toggleDiffEnd} className="data-[state=checked]:bg-primary" />
           </div>
           {!diffEnd && (
             <div className="flex items-center justify-between gap-3">
               <Label htmlFor="return-start" className="text-sm font-normal text-foreground">Return to start</Label>
-              <Switch id="return-start" checked={returnToStart} onCheckedChange={setReturnToStart} className="data-[state=checked]:bg-pink-500" />
+              <Switch id="return-start" checked={returnToStart} onCheckedChange={setReturnToStart} className="data-[state=checked]:bg-primary" />
             </div>
           )}
         </div>
@@ -737,13 +738,13 @@ export default function DeliveryRouteMap({
                     type="button"
                     onClick={() => setPickupFor(pt)}
                     title={`Select items picked up from ${pt.supplierName || pt.storageName || 'this location'}`}
-                    className="shrink-0 flex items-center gap-1 h-6 px-2 rounded-md bg-pink-500 text-white text-[10px] font-semibold shadow-sm hover:bg-pink-600 transition-colors"
+                    className="shrink-0 flex items-center gap-1 h-6 px-2 rounded-md bg-primary text-white text-[10px] font-semibold shadow-sm hover:bg-primary transition-colors"
                   >
                     <PackageCheck className="w-3.5 h-3.5" />
                     Pick items{picked > 0 ? ` (${picked})` : ''}
                   </button>
                 )}
-                <button onClick={() => removePoint(pt.id)} className="text-destructive hover:text-red-300 shrink-0">
+                <button onClick={() => removePoint(pt.id)} className="text-destructive hover:text-destructive/80 shrink-0">
                   <Trash2 className="w-3 h-3" />
                 </button>
               </div>
@@ -807,7 +808,7 @@ export default function DeliveryRouteMap({
       <Dialog open={savedOpen} onOpenChange={o => { setSavedOpen(o); if (!o) setSavedQuery(''); }}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><BookMarked className="w-5 h-5 text-amber-400" /> Saved Addresses</DialogTitle>
+            <DialogTitle className="flex items-center gap-2"><BookMarked className="w-5 h-5 text-secondary" /> Saved Addresses</DialogTitle>
             <DialogDescription>Tap an address to add it to the route ({target === 'start' ? 'as the start' : target === 'end' ? 'as the end' : 'as a stop'}).</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">

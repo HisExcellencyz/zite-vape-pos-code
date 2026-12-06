@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { managePettyCash, manageSupplierBills } from 'zitejs/api';
+import { managePettyCash } from '../functions/managePettyCash.functions';
+import { manageSupplierBills } from '../functions/manageSupplierBills.functions';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -44,8 +45,8 @@ export default function PettyCashPanel({ branchId, branchName, suppliers }: { br
     setLoading(true);
     try {
       const [pc, b] = await Promise.all([
-        managePettyCash({ action: 'list', branchId }),
-        manageSupplierBills({ action: 'list' }),
+        managePettyCash({ data: { action: 'list', branchId } }),
+        manageSupplierBills({ data: { action: 'list' } }),
       ]);
       setBalance(pc.balance);
       setEntries(pc.entries as Entry[]);
@@ -62,7 +63,7 @@ export default function PettyCashPanel({ branchId, branchName, suppliers }: { br
     if (!(n > 0)) return toast.error('Enter an amount greater than 0');
     setBusy(true);
     try {
-      await managePettyCash({ action: mode, branchId, amount: n, description: desc || undefined, notes: notes || undefined, date: date?.toISOString() });
+      await managePettyCash({ data: { action: mode, branchId, amount: n, description: desc || undefined, notes: notes || undefined, date: date?.toISOString() } });
       toast.success(mode === 'topup' ? 'Petty cash topped up' : 'Withdrawal recorded');
       setMode(null);
       await load();
@@ -73,7 +74,7 @@ export default function PettyCashPanel({ branchId, branchName, suppliers }: { br
     if (!branchId) return;
     setBusy(true);
     try {
-      await manageSupplierBills({ action: 'pay', billId: b.id, fromPettyCash: true, pettyCashBranchId: branchId });
+      await manageSupplierBills({ data: { action: 'pay', billId: b.id, fromPettyCash: true, pettyCashBranchId: branchId } });
       toast.success(`Paid ${fmt(b.amount)} to ${supplierName(b.supplierId)} from petty cash`);
       await load();
     } catch (e: any) { toast.error(e.message || 'Failed'); } finally { setBusy(false); }
@@ -82,7 +83,7 @@ export default function PettyCashPanel({ branchId, branchName, suppliers }: { br
   const remove = async (e: Entry) => {
     if (!branchId) return;
     try {
-      await managePettyCash({ action: 'delete', branchId, entryId: e.id });
+      await managePettyCash({ data: { action: 'delete', branchId, entryId: e.id } });
       toast.success('Entry deleted');
       await load();
     } catch (err: any) { toast.error(err.message || 'Failed'); }
@@ -163,9 +164,9 @@ export default function PettyCashPanel({ branchId, branchName, suppliers }: { br
                 <tr key={e.id} className="border-b border-border hover:bg-muted/30">
                   <td className="p-3 font-mono text-xs text-muted-foreground">#{e.entryNumber}</td>
                   <td className="p-3 whitespace-nowrap">{day(e.entryDate)}</td>
-                  <td className="p-3"><Badge variant="secondary" className={inflow ? 'bg-emerald-500/10 text-emerald-400' : e.type === 'Bill Payment' ? 'bg-pink-500/10 text-pink-400' : 'bg-amber-500/10 text-amber-400'}>{e.type}</Badge></td>
+                  <td className="p-3"><Badge variant="secondary" className={inflow ? 'bg-accent/10 text-accent' : e.type === 'Bill Payment' ? 'bg-primary/10 text-primary' : 'bg-secondary/10 text-secondary'}>{e.type}</Badge></td>
                   <td className="p-3 break-words whitespace-normal max-w-md">{e.description}{e.notes ? <span className="block text-xs text-muted-foreground">{e.notes}</span> : null}</td>
-                  <td className={`p-3 text-right font-semibold whitespace-nowrap ${inflow ? 'text-emerald-400' : 'text-pink-400'}`}>{inflow ? '+' : '-'}{fmt(Math.abs(e.amount || 0))}</td>
+                  <td className={`p-3 text-right font-semibold whitespace-nowrap ${inflow ? 'text-accent' : 'text-primary'}`}>{inflow ? '+' : '-'}{fmt(Math.abs(e.amount || 0))}</td>
                   <td className="p-3 text-right whitespace-nowrap text-muted-foreground">{fmt(e.runningBalance)}</td>
                   {canDelete && (
                     <td className="p-3 text-right">

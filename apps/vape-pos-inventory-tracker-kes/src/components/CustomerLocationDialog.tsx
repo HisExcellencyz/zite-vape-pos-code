@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getCustomerDetails, saveCustomerLocation } from 'zitejs/api';
+import { getCustomerDetails } from '../functions/getCustomerDetails.functions';
+import { saveCustomerLocation } from '../functions/saveCustomerLocation.functions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@project/components/ui/dialog';
 import { Button } from '@project/components/ui/button';
 import { MapPin } from 'lucide-react';
@@ -34,7 +35,7 @@ export default function CustomerLocationDialog({ open, onOpenChange, customer, o
   useEffect(() => {
     if (!open || !customer) return;
     setLoading(true);
-    getCustomerDetails({ customerId: customer.id })
+    getCustomerDetails({ data: { customerId: customer.id } })
       .then(res => {
         const c: any = res.customer;
         setAddress(c?.address || '');
@@ -51,7 +52,7 @@ export default function CustomerLocationDialog({ open, onOpenChange, customer, o
     if (!customer) return;
     setSaving(true);
     try {
-      await saveCustomerLocation({ customerId: customer.id, coordinates: newCoords, address: newAddress });
+      await saveCustomerLocation({ data: { customerId: customer.id, coordinates: newCoords, address: newAddress } });
       toast.success('Location updated. The previous one is archived under Customers.');
       onChanged({ address: newAddress, coordinates: newCoords });
       onOpenChange(false);
@@ -67,7 +68,7 @@ export default function CustomerLocationDialog({ open, onOpenChange, customer, o
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 break-words pr-6"><MapPin className="w-5 h-5 text-amber-400 shrink-0" /> {customer?.customerName || 'Customer'} — saved location</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 break-words pr-6"><MapPin className="w-5 h-5 text-secondary shrink-0" /> {customer?.customerName || 'Customer'} — saved location</DialogTitle>
             <DialogDescription>Keep the saved drop-off location, or update it to a new one.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">

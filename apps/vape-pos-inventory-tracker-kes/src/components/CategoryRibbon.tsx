@@ -225,3 +225,4 @@ export default function CategoryRibbon({ categories, selected, onSelect, classNa
     </div>
   );
 }
+

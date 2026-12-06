@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getProducts, getCategories, manageSupplierSupplies } from 'zitejs/api';
+import { getProducts } from '../functions/getProducts.functions';
+import { getCategories } from '../functions/getCategories.functions';
+import { manageSupplierSupplies } from '../functions/manageSupplierSupplies.functions';
 import { Input } from '@project/components/ui/input';
 import { Button } from '@project/components/ui/button';
 import { Checkbox } from '@project/components/ui/checkbox';
@@ -24,7 +26,7 @@ export default function SupplierSuppliesEditor({ supplierId, canEdit }: { suppli
   useEffect(() => {
     let off = false;
     setLoading(true);
-    Promise.all([getProducts({}), getCategories({}), manageSupplierSupplies({ action: 'get', supplierId })])
+    Promise.all([getProducts({ data: {} }), getCategories({ data: {} }), manageSupplierSupplies({ data: { action: 'get', supplierId } })])
       .then(([p, c, s]) => {
         if (off) return;
         setProducts(p.products as Product[]);
@@ -71,7 +73,7 @@ export default function SupplierSuppliesEditor({ supplierId, canEdit }: { suppli
   const save = async () => {
     setSaving(true);
     try {
-      await manageSupplierSupplies({ action: 'save', supplierId, productIds: Array.from(prodIds), categoryIds: Array.from(catIds) });
+      await manageSupplierSupplies({ data: { action: 'save', supplierId, productIds: Array.from(prodIds), categoryIds: Array.from(catIds) } });
       toast.success('Saved');
     } catch (e: any) {
       toast.error(e.message || 'Failed to save');
@@ -118,7 +120,7 @@ export default function SupplierSuppliesEditor({ supplierId, canEdit }: { suppli
                   <span className="block break-words whitespace-normal text-foreground">{p.productName}</span>
                   <span className="block text-[10px] text-muted-foreground font-mono break-all">{p.sku}</span>
                 </span>
-                {viaCategory(p) && <span className="shrink-0 text-[10px] text-sky-400">via category</span>}
+                {viaCategory(p) && <span className="shrink-0 text-[10px] text-accent">via category</span>}
               </label>
             ))}
           </div>

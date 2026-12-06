@@ -1,12 +1,11 @@
 import { ReactNode, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@tanstack/react-router';
 import { useAuth, logout } from 'zitejs/auth';
-import { syncToGoogleSheets } from 'zitejs/api';
+import { syncToGoogleSheets } from '../functions/syncToGoogleSheets.functions';
 import {
   LayoutDashboard, ShoppingCart, Package, Users, Truck,
   Receipt, Settings, LogOut, ChevronLeft, ChevronRight, ChevronsUpDown,
-  Wallet, MapPin, Store, Check, Sun, Moon, FileSpreadsheet, Loader2
-} from 'lucide-react';
+  Wallet, MapPin, Store, Check, Sun, Moon, FileSpreadsheet, Loader2, FileBarChart } from 'lucide-react';
 import { cn } from '@project/components/lib/utils';
 import { Button } from '@project/components/ui/button';
 import { Avatar, AvatarFallback } from '@project/components/ui/avatar';
@@ -18,10 +17,9 @@ import { useConfirm } from './DialogKit';
 import { usePermissions } from '../hooks/usePermissions';
 import { useBranch } from '../hooks/useBranch';
 import { useTheme } from '../hooks/useTheme';
-import LandingBackdrop from './LandingBackdrop';
-import { LANDING_BG } from '../lib/brand';
+import { BRAND_BADGE } from '../lib/brand';
 
-const DEFAULT_LOGO = 'https://images.fillout.com/orgid-811092/flowpublicid-6hepsbbapu/widgetid-default/xmArbfbmsBwLWSE2d2Et7u/pasted-image-1788367385543-n4ulma8b.png';
+const DEFAULT_LOGO = BRAND_BADGE;
 
 // `area` links each menu item to the permission matrix on the Users page.
 // `alt` is an extra area that also shows the item. `tone` colours the item.
@@ -33,6 +31,7 @@ const navGroups: { title: string; items: { to: string; icon: any; label: string;
   { title: 'Money', items: [
     { to: '/income', icon: Receipt, label: 'Income', area: 'income', tone: 'green' },
     { to: '/expenses', icon: Wallet, label: 'Expenses', area: 'expenses', alt: 'purchases', tone: 'pink' },
+    { to: '/reports', icon: FileBarChart, label: 'Reports', area: 'dailyReports', tone: 'blue' },
   ] },
   { title: 'Stock & people', items: [
     { to: '/inventory', icon: Package, label: 'Inventory', area: 'inventory', tone: 'blue' },
@@ -60,7 +59,8 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const visible = (item: { area: string; alt?: string }) => can(item.area, 'view') || (!!item.alt && can(item.alt, 'view'));
   const groups = navGroups.map(g => ({ ...g, items: g.items.filter(visible) })).filter(g => g.items.length);
   const outletLogo = currentBranch?.logoUrl || DEFAULT_LOGO;
-  const outletName = currentBranch?.branchName || 'Uptown Vapes';
+  const outletBadge = currentBranch?.badgeUrl || outletLogo;
+  const outletName = currentBranch?.branchName || 'Uptown Drinks O’Clock';
   const canArchive = can('archive', 'view');
   const initial = (user?.firstName?.[0] || user?.email?.[0] || 'U').toUpperCase();
 
@@ -74,7 +74,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
     }))) return;
     setArchiving(true);
     try {
-      const res = await syncToGoogleSheets({});
+      const res = await syncToGoogleSheets({ data: {} });
       toast.success(res.message);
     } catch (e: any) {
       toast.error(e.message || 'Archive failed');
@@ -85,7 +85,6 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
 
   return (
     <div className="h-screen overflow-hidden flex">
-      <LandingBackdrop src={LANDING_BG} position="center 35%" opacity={0.1} />
       {/* Floating glass sidebar */}
       <aside
         className={cn(
@@ -97,20 +96,11 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
         <div className="p-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className={cn('group flex items-center gap-3 w-full rounded-xl p-1.5 hover:bg-muted/70 transition-colors', collapsed && 'justify-center')}>
-                <span className="relative shrink-0">
-                  <span className="absolute -inset-1 rounded-xl bg-gradient-to-br from-primary/60 to-secondary/60 blur-md opacity-60 group-hover:opacity-100 transition-opacity" />
-                  <img src={outletLogo} alt={outletName} className="relative w-10 h-10 rounded-xl object-cover ring-1 ring-white/20" />
-                </span>
-                {!collapsed && (
-                  <span className="text-left min-w-0 flex-1">
-                    <span className="text-sm font-extrabold truncate block text-gradient">{outletName}</span>
-                    <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                      <Store className="w-3 h-3" /> {branches.length > 1 ? 'Switch outlet' : 'Outlet'}
-                    </span>
-                  </span>
-                )}
-                {!collapsed && branches.length > 1 && <ChevronsUpDown className="w-4 h-4 text-muted-foreground shrink-0" />}
+              <button className={cn('group flex w-full items-center gap-1.5 rounded-xl transition-colors hover:bg-muted/70', collapsed ? 'justify-center p-0' : 'p-0 pr-1')} title={branches.length > 1 ? `${outletName} — switch outlet` : outletName}>
+                <div className={cn('min-w-0 flex-1 rounded-xl bg-white shadow-md', collapsed ? 'p-1' : 'p-2')}>
+                  <img src={collapsed ? outletBadge : outletLogo} alt={outletName} className={cn('w-full object-contain', collapsed ? 'h-9' : 'h-14')} />
+                </div>
+                {!collapsed && <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />}
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-64">
@@ -118,7 +108,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
               <DropdownMenuSeparator />
               {branches.map(b => (
                 <DropdownMenuItem key={b.id} onClick={() => setCurrentBranchId(b.id)} className="gap-2">
-                  <img src={b.logoUrl || DEFAULT_LOGO} alt={b.branchName} className="w-6 h-6 rounded-md object-cover shrink-0" />
+                  <img src={b.badgeUrl || b.logoUrl || DEFAULT_LOGO} alt={b.branchName} className="w-6 h-6 rounded-md bg-white object-contain shrink-0" />
                   <span className="flex-1 truncate">{b.branchName}</span>
                   {b.id === currentBranch?.id && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
                 </DropdownMenuItem>
@@ -127,9 +117,9 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <NavLink to="/settings" className="gap-2">
+                    <Link to="/settings" className="gap-2">
                       <Settings className="w-4 h-4" /> Manage Outlets
-                    </NavLink>
+                    </Link>
                   </DropdownMenuItem>
                 </>
               )}
@@ -145,17 +135,18 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
                 ? <p className="px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/70">{g.title}</p>
                 : <div className="mx-auto h-px w-6 bg-border" />}
               {g.items.map(item => (
-                <NavLink
+                <Link
                   key={item.to}
-                  to={item.to}
-                  end={item.to === '/'}
+                  to={item.to as '/'}
+                  activeOptions={{ exact: item.to === '/' }}
                   data-tone={item.tone}
                   title={collapsed ? item.label : undefined}
-                  className={({ isActive }) => cn('nav-item', isActive && 'is-active', collapsed && 'justify-center px-0')}
+                  className={cn('nav-item', collapsed && 'justify-center px-0')}
+                  activeProps={{ className: 'is-active' }}
                 >
                   <item.icon className="w-[18px] h-[18px] shrink-0" />
                   {!collapsed && <span className="truncate">{item.label}</span>}
-                </NavLink>
+                </Link>
               ))}
             </div>
           ))}

@@ -1,23 +1,9 @@
 import { useEffect, ReactElement } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from '@tanstack/react-router';
 import { useAuth, logout, loginWithRedirect } from 'zitejs/auth';
-import { Toaster } from '@project/components/ui/sonner';
 import { Button } from '@project/components/ui/button';
 import { ShieldAlert } from 'lucide-react';
 import AppLayout from './components/AppLayout';
-import DashboardPage from './pages/DashboardPage';
-import POSPage from './pages/POSPage';
-import InventoryPage from './pages/InventoryPage';
-import CustomersPage from './pages/CustomersPage';
-import SuppliersPage from './pages/SuppliersPage';
-import IncomePage from './pages/IncomePage';
-import PurchaseOrdersPage from './pages/PurchaseOrdersPage';
-import ExpensesPage from './pages/ExpensesPage';
-import SettingsPage from './pages/SettingsPage';
-import CategoriesPage from './pages/CategoriesPage';
-import StoragesPage from './pages/StoragesPage';
-import UsersPage from './pages/UsersPage';
-import AddressesPage from './pages/AddressesPage';
 import { PermissionsProvider, usePermissions } from './hooks/usePermissions';
 import { BranchProvider } from './hooks/useBranch';
 import { applyStoredTheme } from './hooks/useTheme';
@@ -27,21 +13,40 @@ import { LANDING_BG } from './lib/brand';
 
 // Each screen belongs to a permission "area" (see the roles matrix on the Users page).
 // `alt` is an extra area that also unlocks the screen (Expenses now holds Purchases too).
-const ROUTES: { path: string; area: string; alt?: string; element: ReactElement }[] = [
-  { path: '/', area: 'reports', element: <DashboardPage /> },
-  { path: '/pos', area: 'pos', element: <POSPage /> },
-  { path: '/inventory', area: 'inventory', element: <InventoryPage /> },
-  { path: '/income', area: 'income', element: <IncomePage /> },
-  { path: '/purchase-orders', area: 'purchaseOrders', element: <PurchaseOrdersPage /> },
-  { path: '/expenses', area: 'expenses', alt: 'purchases', element: <ExpensesPage /> },
-  { path: '/customers', area: 'customers', element: <CustomersPage /> },
-  { path: '/suppliers', area: 'suppliers', element: <SuppliersPage /> },
-  { path: '/categories', area: 'categories', element: <CategoriesPage /> },
-  { path: '/storages', area: 'inventory', element: <StoragesPage /> },
-  { path: '/addresses', area: 'addresses', element: <AddressesPage /> },
-  { path: '/users', area: 'users', element: <UsersPage /> },
-  { path: '/settings', area: 'settings', element: <SettingsPage /> },
+const ROUTES: { path: string; area: string; alt?: string }[] = [
+  { path: '/', area: 'reports' },
+  { path: '/pos', area: 'pos' },
+  { path: '/inventory', area: 'inventory' },
+  { path: '/income', area: 'income' },
+  { path: '/purchase-orders', area: 'purchaseOrders' },
+  { path: '/expenses', area: 'expenses', alt: 'purchases' },
+  { path: '/customers', area: 'customers' },
+  { path: '/suppliers', area: 'suppliers' },
+  { path: '/categories', area: 'categories' },
+  { path: '/storages', area: 'inventory' },
+  { path: '/addresses', area: 'addresses' },
+  { path: '/users', area: 'users' },
+  { path: '/settings', area: 'settings' },
 ];
+
+function useAccess() {
+  const { can } = usePermissions();
+  const allowed = (r: { area: string; alt?: string }) => can(r.area, 'view') || (!!r.alt && can(r.alt, 'view'));
+  const visible = ROUTES.filter(allowed);
+  return { allowed, visible, home: visible[0]?.path ?? '/' };
+}
+
+/** Sends people to their first allowed screen (old and unknown links land here). */
+export function GoHome() {
+  const { home } = useAccess();
+  return <Navigate to={home} replace />;
+}
+
+/** Shows a screen only to people whose role can view its area. */
+export function Guard({ area, alt, children }: { area: string; alt?: string; children: ReactElement }) {
+  const { allowed, home } = useAccess();
+  return allowed({ area, alt }) ? children : <Navigate to={home} replace />;
+}
 
 function AccessPending() {
   const { roleName, refresh, loading } = usePermissions();
@@ -67,7 +72,7 @@ function AccessPending() {
 }
 
 function AppRoutes() {
-  const { can, pending, loading } = usePermissions();
+  const { pending, loading } = usePermissions();
   const location = useLocation();
 
   if (loading) {
@@ -82,27 +87,12 @@ function AppRoutes() {
     );
   }
 
-  const allowed = (r: { area: string; alt?: string }) => can(r.area, 'view') || (!!r.alt && can(r.alt, 'view'));
-  const visible = ROUTES.filter(allowed);
+  const { visible, home } = useAccess();
   if (pending || visible.length === 0) return <AccessPending />;
-
-  const home = visible[0].path;
 
   return (
     <AppLayout landing={location.pathname === home}>
-      <Routes>
-        {ROUTES.map(r => (
-          <Route
-            key={r.path}
-            path={r.path}
-            element={allowed(r) ? r.element : <Navigate to={home} replace />}
-          />
-        ))}
-        {/* Old links keep working */}
-        <Route path="/sales" element={<Navigate to="/income" replace />} />
-        <Route path="/purchases" element={<Navigate to="/expenses" replace />} />
-        <Route path="*" element={<Navigate to={home} replace />} />
-      </Routes>
+      <Outlet />
     </AppLayout>
   );
 }
@@ -131,15 +121,12 @@ export default function App() {
   }
 
   return (
-    <BrowserRouter>
-      <BranchProvider>
+    <BranchProvider>
         <PermissionsProvider>
           <ConfirmProvider>
             <AppRoutes />
           </ConfirmProvider>
         </PermissionsProvider>
       </BranchProvider>
-      <Toaster />
-    </BrowserRouter>
   );
 }

@@ -57,7 +57,7 @@ export default function ImportDialog({
   const [result, setResult] = useState<ImportSummary | null>(null);
   const [option, setOption] = useState(optionDefault);
   const inputRef = useRef<HTMLInputElement>(null);
-  const simulateTimer = useRef<ReturnType<typeof setInterval>>();
+  const simulateTimer = useRef<ReturnType<typeof setInterval>>(undefined);
 
   useEffect(() => {
     if (!open) {
@@ -219,14 +219,14 @@ export default function ImportDialog({
           {result && (
             <div className="rounded-lg border border-border p-3 space-y-2 text-sm">
               <p className="flex items-center gap-2 font-medium text-foreground">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <CheckCircle2 className="w-4 h-4 text-accent" />
                 Imported {result.imported}
                 {result.updated ? `, updated ${result.updated}` : ''}
                 {result.skipped ? `, skipped ${result.skipped}` : ''}
               </p>
               {result.errors.length > 0 && (
                 <div>
-                  <p className="flex items-center gap-2 text-amber-400 text-xs mb-1">
+                  <p className="flex items-center gap-2 text-secondary text-xs mb-1">
                     <AlertTriangle className="w-3.5 h-3.5" /> {result.errors.length} issue{result.errors.length === 1 ? '' : 's'}
                   </p>
                   <ul className="max-h-32 overflow-y-auto text-xs text-muted-foreground space-y-0.5 list-disc pl-4">

@@ -66,8 +66,8 @@ export default function DateRangeFilter({ value, onChange }: { value: Range; onC
         aria-label="Filter by date"
         title="Filter by date"
         className={cn(
-          'flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-blue-500/50 text-blue-500 transition-colors hover:bg-blue-500/20',
-          active ? 'bg-blue-500/25' : 'bg-blue-500/10',
+          'flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-accent/50 text-accent transition-colors hover:bg-accent/20',
+          active ? 'bg-accent/25' : 'bg-accent/10',
         )}
       >
         <CalendarIcon className="size-4" />
@@ -83,7 +83,7 @@ export default function DateRangeFilter({ value, onChange }: { value: Range; onC
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <CalendarIcon className="size-5 text-blue-500" /> Filter by date
+              <CalendarIcon className="size-5 text-accent" /> Filter by date
             </DialogTitle>
             <DialogDescription>Pick a period, or choose Custom to select a start and end date.</DialogDescription>
           </DialogHeader>
@@ -94,7 +94,7 @@ export default function DateRangeFilter({ value, onChange }: { value: Range; onC
                 key={p.label}
                 type="button"
                 variant="outline"
-                className={cn('border-blue-500/40 hover:bg-blue-500/10', isActive(p) && 'bg-blue-500 text-white hover:bg-blue-600')}
+                className={cn('border-accent/40 hover:bg-accent/10', isActive(p) && 'bg-accent text-white hover:bg-accent')}
                 onClick={() => apply(p.start, p.end)}
               >
                 {p.label}
@@ -103,7 +103,7 @@ export default function DateRangeFilter({ value, onChange }: { value: Range; onC
             <Button
               type="button"
               variant="outline"
-              className={cn('col-span-2 border-blue-500/40 hover:bg-blue-500/10', custom && 'bg-blue-500 text-white hover:bg-blue-600')}
+              className={cn('col-span-2 border-accent/40 hover:bg-accent/10', custom && 'bg-accent text-white hover:bg-accent')}
               onClick={() => setCustom(true)}
             >
               Custom

@@ -52,8 +52,8 @@ export default function LocationSearchBox({ onPick, showSearch = true, showPlusC
   const [plusSuggestions, setPlusSuggestions] = useState<Prediction[]>([]);
   const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
   const [showPlusSuggestions, setShowPlusSuggestions] = useState(false);
-  const searchDebounce = useRef<ReturnType<typeof setTimeout>>();
-  const plusDebounce = useRef<ReturnType<typeof setTimeout>>();
+  const searchDebounce = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const plusDebounce = useRef<ReturnType<typeof setTimeout>>(undefined);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -139,7 +139,7 @@ export default function LocationSearchBox({ onPick, showSearch = true, showPlusC
           onClick={() => choosePrediction(s.description, kind)}
           className="w-full text-left px-3 py-2 text-xs hover:bg-muted flex items-start gap-2 border-b border-border last:border-0"
         >
-          <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-400" />
+          <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-secondary" />
           <span className="break-words min-w-0">{s.description}</span>
         </button>
       ))}
@@ -202,7 +202,7 @@ export default function LocationSearchBox({ onPick, showSearch = true, showPlusC
               onClick={() => choose(r)}
               className="w-full text-left px-3 py-2 text-xs hover:bg-muted flex items-start gap-2 border-b border-border last:border-0"
             >
-              <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-400" />
+              <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-secondary" />
               <span className="break-words min-w-0">{r.address}</span>
             </button>
           ))}

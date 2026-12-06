@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { getCustomers } from 'zitejs/api';
+import { getCustomers } from '../functions/getCustomers.functions';
 import { Input } from '@project/components/ui/input';
 import { Search, X } from 'lucide-react';
 
@@ -41,7 +41,7 @@ export default function CustomerPicker({ onSelect, placeholder = 'Search custome
     const t = setTimeout(async () => {
       setLoading(true);
       try {
-        const res = await getCustomers({ search: query, limit: 20 });
+        const res = await getCustomers({ data: { search: query, limit: 20 } });
         setResults(res.customers as PickableCustomer[]);
       } catch {
         setResults([]);

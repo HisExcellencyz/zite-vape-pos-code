@@ -2,7 +2,7 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { format } from 'date-fns';
 import { Loader2, History } from 'lucide-react';
 import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { getHistory, GetHistoryOutputType } from 'zitejs/api';
+import { getHistory, type GetHistoryOutputType } from '../functions/getHistory.functions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@project/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@project/components/ui/tabs';
 import SummaryTiles from './SummaryTiles';
@@ -32,7 +32,7 @@ export default function HistoryDialog({ target, onClose }: { target: HistoryTarg
     if (!target) return;
     let live = true;
     setData(null); setError('');
-    getHistory({ kind: target.kind, id: target.id })
+    getHistory({ data: { kind: target.kind, id: target.id } })
       .then(r => { if (live) setData(r); })
       .catch(e => { if (live) setError(e.message || 'Could not load the history'); });
     return () => { live = false; };

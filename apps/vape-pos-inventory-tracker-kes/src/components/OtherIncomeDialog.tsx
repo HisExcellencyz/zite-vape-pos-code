@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { createIncome } from 'zitejs/api';
+import { createIncome } from '../functions/createIncome.functions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@project/components/ui/dialog';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { useBranch } from '../hooks/useBranch';
 import { usePermissions } from '../hooks/usePermissions';
 import { Field, SubmitButton } from './DialogKit';
+import TypePicker from './TypePicker';
 
 interface Props {
   open: boolean;
@@ -22,6 +23,8 @@ function isToday(d: Date) {
 
 export default function OtherIncomeDialog({ open, onOpenChange, onSaved }: Props) {
   const [description, setDescription] = useState('');
+  const [typeId, setTypeId] = useState('');
+  const [typeName, setTypeName] = useState('');
   const [amount, setAmount] = useState('');
   const [notes, setNotes] = useState('');
   const [date, setDate] = useState<Date | undefined>(new Date());
@@ -31,7 +34,7 @@ export default function OtherIncomeDialog({ open, onOpenChange, onSaved }: Props
 
   useEffect(() => {
     if (open) {
-      setDescription(''); setAmount(''); setNotes(''); setDate(new Date());
+      setDescription(''); setTypeId(''); setTypeName(''); setAmount(''); setNotes(''); setDate(new Date());
     }
   }, [open]);
 
@@ -50,13 +53,13 @@ export default function OtherIncomeDialog({ open, onOpenChange, onSaved }: Props
       } else {
         when = new Date();
       }
-      await createIncome({
-        description: description.trim(),
+      await createIncome({ data: {
+        description: typeName && !description.trim().toLowerCase().startsWith(typeName.toLowerCase()) ? `${typeName}: ${description.trim()}` : description.trim(),
         amount: Number(amount),
         notes: notes.trim() || undefined,
         date: when.toISOString(),
         branchId: currentBranch?.id,
-      });
+      } });
       toast.success('Other income recorded');
       onOpenChange(false);
       onSaved?.();
@@ -75,6 +78,9 @@ export default function OtherIncomeDialog({ open, onOpenChange, onSaved }: Props
           <DialogDescription>Money received that is not a product sale, e.g. commissions, refunds from suppliers or rent received.</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
+          <Field label="Type" className="col-span-2">
+            <TypePicker kind="income" value={typeId} onChange={(id, name) => { setTypeId(id); setTypeName(name); }} />
+          </Field>
           <Field label="Description" required className="col-span-2">
             <Input value={description} onChange={e => setDescription(e.target.value)} placeholder="e.g. Supplier refund" />
           </Field>

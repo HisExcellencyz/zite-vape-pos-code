@@ -1,3 +1,4 @@
+/// <reference types="google.maps" />
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { plainPin } from '../lib/pinIcon';
 import { Loader } from '@googlemaps/js-api-loader';
@@ -78,7 +79,7 @@ export default function LocationPickerDialog({ open, onOpenChange, title = 'Set 
       markerRef.current = new google.maps.Marker({
         position: { lat, lng },
         map,
-        icon: plainPin('#3b82f6'),
+        icon: plainPin('#1cb5f2'),
       });
       map.panTo({ lat, lng });
       if (map.getZoom()! < 14) map.setZoom(15);
@@ -101,7 +102,7 @@ export default function LocationPickerDialog({ open, onOpenChange, title = 'Set 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><MapPin className="w-5 h-5 text-amber-400" />{title}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><MapPin className="w-5 h-5 text-secondary" />{title}</DialogTitle>
           <DialogDescription>Search for a place, paste coordinates or a plus code, or click the map to drop the pin.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">

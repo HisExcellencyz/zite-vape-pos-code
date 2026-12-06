@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getProductSales } from 'zitejs/api';
+import { getProductSales } from '../functions/getProductSales.functions';
 import { Input } from '@project/components/ui/input';
 import { Button } from '@project/components/ui/button';
 import { Checkbox } from '@project/components/ui/checkbox';
@@ -47,10 +47,10 @@ export default function ProductMultiSearch<T extends PickItem>({
   useEffect(() => {
     let off = false;
     const b = eatBounds(range);
-    getProductSales({
+    getProductSales({ data: {
       startDate: Number.isFinite(b.from) ? new Date(b.from).toISOString() : undefined,
       endDate: Number.isFinite(b.to) ? new Date(b.to).toISOString() : undefined,
-    })
+    } })
       .then(r => { if (!off) setSold((r.sold || {}) as Record<string, number>); })
       .catch(() => { if (!off) setSold({}); });
     return () => { off = true; };
@@ -163,15 +163,15 @@ export default function ProductMultiSearch<T extends PickItem>({
                   <span className="shrink-0 text-xs text-right leading-tight">
                     <span className="flex items-center justify-end gap-1 font-semibold">
                       <span className="text-muted-foreground font-normal">In stock:</span>
-                      <span className="text-emerald-400">{stockOf(p)}</span>
+                      <span className="text-accent">{stockOf(p)}</span>
                       {destStockOf && (
                         <>
                           <ArrowRight className="w-3 h-3 text-muted-foreground" aria-label="to" />
-                          <span className="text-red-400">{destStockOf(p)}</span>
+                          <span className="text-destructive">{destStockOf(p)}</span>
                         </>
                       )}
                     </span>
-                    <span className="block text-sky-400">{sold[p.id] || 0} sold</span>
+                    <span className="block text-accent">{sold[p.id] || 0} sold</span>
                   </span>
                 </label>
               );

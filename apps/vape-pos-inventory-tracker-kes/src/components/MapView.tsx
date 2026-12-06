@@ -1,3 +1,4 @@
+/// <reference types="google.maps" />
 import { useEffect, useRef, useState } from 'react';
 import { Loader } from '@googlemaps/js-api-loader';
 import { numberedPin, plainPin } from '../lib/pinIcon';
@@ -96,7 +97,7 @@ export default function MapView({
     markersRef.current.forEach(m => m.setMap(null));
     markersRef.current = [];
     pins.forEach((pin, i) => {
-      const color = pinColor || pin.color || '#ef4444';
+      const color = pinColor || pin.color || '#d946ef';
       const marker = new google.maps.Marker({
         position: { lat: pin.lat, lng: pin.lng },
         map,
@@ -126,7 +127,7 @@ export default function MapView({
       selectedMarkerRef.current = new google.maps.Marker({
         position: selectedPin,
         map,
-        icon: plainPin(pinColor || '#3b82f6', pinScale),
+        icon: plainPin(pinColor || '#1cb5f2', pinScale),
       });
       map.panTo(selectedPin);
       if (map.getZoom()! < 14) map.setZoom(15);
@@ -150,7 +151,7 @@ export default function MapView({
         </div>
       )}
       {error && (
-        <div className="absolute inset-0 flex items-center justify-center bg-background text-red-500 p-4 text-sm">
+        <div className="absolute inset-0 flex items-center justify-center bg-background text-destructive p-4 text-sm">
           {error}
         </div>
       )}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { applySaleRevenues } from 'zitejs/api';
+import { applySaleRevenues } from '../functions/applySaleRevenues.functions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@project/components/ui/dialog';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -39,11 +39,11 @@ export default function BulkRevenuesDialog({ open, onOpenChange, saleIds, preset
   const apply = async () => {
     setSaving(true);
     try {
-      const res = await applySaleRevenues({
+      const res = await applySaleRevenues({ data: {
         saleIds,
         revenues: selected.map(s => ({ name: s.name, type: s.type, value: s.value })),
         mode: replace ? 'replace' : 'add',
-      });
+      } });
       toast.success(`Revenues applied to ${saleIds.length - res.skipped} sale(s): ${res.created} added, ${res.updated} updated${res.removed ? `, ${res.removed} replaced` : ''}${res.skipped ? ` (${res.skipped} skipped)` : ''}`);
       setSelected([]);
       onOpenChange(false);
@@ -71,7 +71,7 @@ export default function BulkRevenuesDialog({ open, onOpenChange, saleIds, preset
               {presets.map(c => (
                 <button key={c.name} type="button" onClick={() => toggle(c)}
                   className={cn('text-[11px] px-2 py-1 rounded-full border transition-all',
-                    isOn(c) ? 'border-emerald-400 bg-emerald-500/15 text-foreground' : 'border-border text-muted-foreground hover:border-emerald-400/60')}>
+                    isOn(c) ? 'border-accent bg-accent/15 text-foreground' : 'border-border text-muted-foreground hover:border-accent/60')}>
                   {label(c)}
                 </button>
               ))}

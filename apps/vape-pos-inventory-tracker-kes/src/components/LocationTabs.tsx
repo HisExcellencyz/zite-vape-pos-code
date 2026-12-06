@@ -92,7 +92,7 @@ export function PinStatus({ text, extra }: { text?: string | null; extra?: strin
   return (
     <div className="space-y-0.5">
       <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-        <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-pink-400" />
+        <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-primary" />
         <span className="break-words min-w-0">{text || 'No pin yet — search, or click the map'}</span>
       </p>
       {extra && <p className="pl-5 text-[10px] font-mono text-muted-foreground">{extra}</p>}

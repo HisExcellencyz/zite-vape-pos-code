@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { updateEntry, deleteEntry } from 'zitejs/api';
+import { updateEntry } from '../functions/updateEntry.functions';
+import { deleteEntry } from '../functions/deleteEntry.functions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@project/components/ui/dialog';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -90,7 +91,7 @@ export function EditEntryDialog({ open, onOpenChange, kind, entry, onSaved }: {
     const dayChanged = canBackdate && !!date && !!originalDate && format(date, 'yyyy-MM-dd') !== format(originalDate, 'yyyy-MM-dd');
     setSaving(true);
     try {
-      await updateEntry({
+      await updateEntry({ data: {
         kind,
         id: entry.id,
         date: dayChanged && date ? format(date, 'yyyy-MM-dd') : undefined,
@@ -99,7 +100,7 @@ export function EditEntryDialog({ open, onOpenChange, kind, entry, onSaved }: {
         ...(kind === 'sale' ? { paymentMethod: payment } : {}),
         ...(kind === 'deduction' || (kind === 'sale' && dedChanged) ? { deductions: rows.map(r => ({ name: r.name.trim(), amount: Number(r.amount) || 0 })) } : {}),
         ...(kind === 'sale' && revChanged ? { revenues: revRows.map(r => ({ id: r.id, name: r.name.trim(), amount: Number(r.amount) })) } : {}),
-      });
+      } });
       toast.success(`${KIND_LABEL[kind]} updated`);
       onOpenChange(false);
       onSaved();
@@ -143,20 +144,20 @@ export function EditEntryDialog({ open, onOpenChange, kind, entry, onSaved }: {
             </Field>
           )}
           {kind === 'sale' && (
-            <FormSection title={<span className="text-emerald-400">Revenues on this sale</span>}>
+            <FormSection title={<span className="text-accent">Revenues on this sale</span>}>
               {revRows.map((r, i) => (
                 <div key={r.id || `new-${i}`} className="flex gap-1.5">
-                  <Input value={r.name} onChange={e => setRevRows(revRows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder="Name e.g. Delivery fee" className="h-8 text-xs flex-1 border-emerald-500/40" />
-                  <Input value={r.amount} type="number" onChange={e => setRevRows(revRows.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))} placeholder="KES" className="h-8 text-xs w-24 border-emerald-500/40" />
+                  <Input value={r.name} onChange={e => setRevRows(revRows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder="Name e.g. Delivery fee" className="h-8 text-xs flex-1 border-accent/40" />
+                  <Input value={r.amount} type="number" onChange={e => setRevRows(revRows.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))} placeholder="KES" className="h-8 text-xs w-24 border-accent/40" />
                   <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-destructive" onClick={() => setRevRows(revRows.filter((_, j) => j !== i))}><Trash2 className="w-3.5 h-3.5" /></Button>
                 </div>
               ))}
-              <Button type="button" variant="outline" size="sm" className="h-8 text-xs border-emerald-500 text-emerald-400 hover:bg-emerald-500/10" onClick={() => setRevRows([...revRows, { name: '', amount: '' }])}><Plus className="w-3 h-3 mr-1" /> Add revenue</Button>
-              <p className="text-[11px] text-emerald-400">Total: KES {revRows.reduce((s, r) => s + (Number(r.amount) || 0), 0).toLocaleString()}</p>
+              <Button type="button" variant="outline" size="sm" className="h-8 text-xs border-accent text-accent hover:bg-accent/10" onClick={() => setRevRows([...revRows, { name: '', amount: '' }])}><Plus className="w-3 h-3 mr-1" /> Add revenue</Button>
+              <p className="text-[11px] text-accent">Total: KES {revRows.reduce((s, r) => s + (Number(r.amount) || 0), 0).toLocaleString()}</p>
             </FormSection>
           )}
           {(kind === 'deduction' || kind === 'sale') && (
-            <FormSection title={<span className={kind === 'sale' ? 'text-pink-400' : undefined}>Deductions on this sale</span>}>
+            <FormSection title={<span className={kind === 'sale' ? 'text-primary' : undefined}>Deductions on this sale</span>}>
               {rows.map((r, i) => (
                 <div key={i} className="flex gap-1.5">
                   <Input value={r.name} onChange={e => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder="Name" className="h-8 text-xs flex-1" />
@@ -164,8 +165,8 @@ export function EditEntryDialog({ open, onOpenChange, kind, entry, onSaved }: {
                   <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-destructive" onClick={() => setRows(rows.filter((_, j) => j !== i))}><Trash2 className="w-3.5 h-3.5" /></Button>
                 </div>
               ))}
-              <Button type="button" variant="outline" size="sm" className={kind === 'sale' ? 'h-8 text-xs border-pink-500 text-pink-400 hover:bg-pink-500/10' : 'h-8 text-xs'} onClick={() => setRows([...rows, { name: '', amount: '' }])}><Plus className="w-3 h-3 mr-1" /> Add deduction</Button>
-              <p className={kind === 'sale' ? 'text-[11px] text-pink-400' : 'text-[11px] text-muted-foreground'}>Total: KES {rows.reduce((s, r) => s + (Number(r.amount) || 0), 0).toLocaleString()}</p>
+              <Button type="button" variant="outline" size="sm" className={kind === 'sale' ? 'h-8 text-xs border-primary text-primary hover:bg-primary/10' : 'h-8 text-xs'} onClick={() => setRows([...rows, { name: '', amount: '' }])}><Plus className="w-3 h-3 mr-1" /> Add deduction</Button>
+              <p className={kind === 'sale' ? 'text-[11px] text-primary' : 'text-[11px] text-muted-foreground'}>Total: KES {rows.reduce((s, r) => s + (Number(r.amount) || 0), 0).toLocaleString()}</p>
             </FormSection>
           )}
           {kind !== 'deduction' && (
@@ -212,7 +213,7 @@ export function DeleteEntryDialog({ open, onOpenChange, kind, entry, onDone }: {
   const confirm = async () => {
     setBusy(true);
     try {
-      await deleteEntry({ kind, id: entry.id, adjustStock: kind === 'sale' || kind === 'purchase' ? adjust : undefined });
+      await deleteEntry({ data: { kind, id: entry.id, adjustStock: kind === 'sale' || kind === 'purchase' ? adjust : undefined } });
       toast.success(kind === 'deduction' ? 'Deductions cleared' : `${KIND_LABEL[kind]} deleted`);
       onOpenChange(false);
       onDone();

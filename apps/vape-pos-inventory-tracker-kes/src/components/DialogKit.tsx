@@ -68,7 +68,7 @@ export const useConfirm = () => useContext(ConfirmContext);
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [opts, setOpts] = useState<ConfirmOptions | null>(null);
-  const resolver = useRef<(v: boolean) => void>();
+  const resolver = useRef<(v: boolean) => void>(undefined);
   const confirm = useCallback((o: ConfirmOptions) => new Promise<boolean>((resolve) => {
     resolver.current?.(false);
     resolver.current = resolve;

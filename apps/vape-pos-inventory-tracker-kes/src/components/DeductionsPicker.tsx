@@ -32,7 +32,7 @@ export default function DeductionsPicker({ presets, selected, onChange, base }: 
           {presets.map(c => (
             <button key={c.name} type="button" onClick={() => toggle(c)}
               className={cn('text-[11px] px-2 py-1 rounded-full border transition-all',
-                isOn(c) ? 'border-pink-400 bg-pink-500/15 text-foreground' : 'border-border text-muted-foreground hover:border-pink-400/60')}>
+                isOn(c) ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:border-primary/60')}>
               {c.name} · {c.type === 'percent' ? `${c.value}%` : `KES ${c.value}`}
             </button>
           ))}

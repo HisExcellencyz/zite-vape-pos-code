@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getSales, getCustomers, saveCustomerLocation } from 'zitejs/api';
+import { getSales } from '../functions/getSales.functions';
+import { getCustomers } from '../functions/getCustomers.functions';
+import { saveCustomerLocation } from '../functions/saveCustomerLocation.functions';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
 import { Switch } from '@project/components/ui/switch';
@@ -80,8 +82,8 @@ export default function DeliveriesPanel() {
     setLoading(true);
     try {
       const [s, c] = await Promise.all([
-        getSales({ branchId: allOutlets ? undefined : currentBranch?.id }),
-        getCustomers({}),
+        getSales({ data: { branchId: allOutlets ? undefined : currentBranch?.id } }),
+        getCustomers({ data: {} }),
       ]);
       setSales(s.sales as any[]);
       setCustomers(c.customers as any[]);
@@ -176,7 +178,7 @@ export default function DeliveriesPanel() {
 
   const saveOne = async (customerId: string, d: Drop, quiet = false) => {
     const coordinates = `${d.lat.toFixed(6)},${d.lng.toFixed(6)}`;
-    await saveCustomerLocation({ customerId, address: d.label, coordinates });
+    await saveCustomerLocation({ data: { customerId, address: d.label, coordinates } });
     setCustomers(prev => prev.map(c => (c.id === customerId ? { ...c, address: d.label, coordinates } : c)));
     if (!quiet) toast.success('Drop-off pin saved as the customer address');
   };
@@ -237,7 +239,7 @@ export default function DeliveriesPanel() {
               type="button"
               onClick={() => setMetric(m)}
               aria-pressed={metric === m}
-              className={`h-7 px-3 rounded text-xs font-medium transition-colors ${metric === m ? 'bg-pink-500 text-white' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`h-7 px-3 rounded text-xs font-medium transition-colors ${metric === m ? 'bg-primary text-white' : 'text-muted-foreground hover:text-foreground'}`}
             >
               {m === 'orders' ? 'Number of orders' : 'Revenue (KES)'}
             </button>
@@ -276,7 +278,7 @@ export default function DeliveriesPanel() {
             >
               <CardContent className="p-3 space-y-2">
                 <div className="flex items-start gap-2">
-                  <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-red-500" />
+                  <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-destructive" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-foreground break-words leading-snug">{s.label}</p>
                     <p className="text-[11px] text-muted-foreground">
@@ -298,14 +300,14 @@ export default function DeliveriesPanel() {
                               <p className="text-[10px] text-muted-foreground">{c.orders} order{c.orders === 1 ? '' : 's'} · {fmt(c.revenue)}</p>
                             </div>
                             {saved && (
-                              <span className="flex items-center gap-1 text-[10px] text-emerald-400 shrink-0 ml-auto"><UserCheck className="w-3 h-3" /> Saved</span>
+                              <span className="flex items-center gap-1 text-[10px] text-accent shrink-0 ml-auto"><UserCheck className="w-3 h-3" /> Saved</span>
                             )}
                           </div>
                           {!saved && (
                             <Button
                               size="sm"
                               variant="outline"
-                              className="h-6 px-2 text-[10px] ml-[18px] border-amber-400/70"
+                              className="h-6 px-2 text-[10px] ml-[18px] border-secondary/70"
                               disabled={savingId === c.id + c.latest.date}
                               onClick={() => handleSave(c.id, c.latest)}
                               title="Save this pin as the customer's address"

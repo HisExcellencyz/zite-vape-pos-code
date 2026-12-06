@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { applySaleDeductions } from 'zitejs/api';
+import { applySaleDeductions } from '../functions/applySaleDeductions.functions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@project/components/ui/dialog';
 import { Button } from '@project/components/ui/button';
 import { Switch } from '@project/components/ui/switch';
@@ -19,7 +19,7 @@ export default function BulkDeductionsDialog({ open, onOpenChange, saleIds, pres
   const apply = async () => {
     setSaving(true);
     try {
-      const res = await applySaleDeductions({ saleIds, deductions: selected, mode: replace ? 'replace' : 'add' });
+      const res = await applySaleDeductions({ data: { saleIds, deductions: selected, mode: replace ? 'replace' : 'add' } });
       toast.success(`Deductions applied to ${res.updated} sale(s)`);
       setSelected([]);
       onOpenChange(false);

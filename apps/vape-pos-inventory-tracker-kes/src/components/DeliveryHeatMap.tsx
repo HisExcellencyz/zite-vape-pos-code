@@ -1,3 +1,4 @@
+/// <reference types="google.maps" />
 import { useEffect, useRef, useState } from 'react';
 import { Loader } from '@googlemaps/js-api-loader';
 import { plainPin } from '../lib/pinIcon';
@@ -22,10 +23,10 @@ interface Props {
 
 // Busiest areas are blue, fading gently through green and gold to pink at the lightest.
 const RAMP: [number, string][] = [
-  [0, '#ec4899'],
-  [0.35, '#f5b301'],
-  [0.68, '#22c55e'],
-  [1, '#3b82f6'],
+  [0, '#d946ef'],
+  [0.35, '#f0b429'],
+  [0.68, '#8b5cf6'],
+  [1, '#1cb5f2'],
 ];
 
 function buildLut() {
@@ -152,7 +153,7 @@ export default function DeliveryHeatMap({ points, metric, focus = null, onSelect
         map,
         title: `${p.label} — ${p.orders} order${p.orders === 1 ? '' : 's'}, KES ${Math.round(p.revenue).toLocaleString()}`,
         // Red pins at 70% of the standard size
-        icon: plainPin('#ef4444', 0.7),
+        icon: plainPin('#d946ef', 0.7),
       });
       m.addListener('click', () => onSelectRef.current?.(p.key));
       return m;
@@ -188,10 +189,10 @@ export default function DeliveryHeatMap({ points, metric, focus = null, onSelect
       {!ready && !error && (
         <div className="absolute inset-0 flex items-center justify-center bg-background/80 text-muted-foreground text-sm">Loading map...</div>
       )}
-      {error && <div className="absolute inset-0 flex items-center justify-center bg-background text-red-500 p-4 text-sm">{error}</div>}
+      {error && <div className="absolute inset-0 flex items-center justify-center bg-background text-destructive p-4 text-sm">{error}</div>}
       {ready && (
         <div className="absolute left-2 bottom-6 z-10 rounded-md bg-background/90 border border-border px-2 py-1.5 shadow">
-          <div className="h-2 w-40 rounded-full" style={{ background: 'linear-gradient(to right,#3b82f6,#22c55e,#f5b301,#ec4899)' }} />
+          <div className="h-2 w-40 rounded-full" style={{ background: 'linear-gradient(to right,#1cb5f2,#8b5cf6,#f0b429,#d946ef)' }} />
           <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
             <span>Busiest</span><span>Lightest</span>
           </div>
