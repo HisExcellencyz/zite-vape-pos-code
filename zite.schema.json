@@ -1561,6 +1561,20 @@
               "inverseFieldId": "fi247MqX6Nj"
             }
           }
+        },
+        {
+          "id": "fw9pRLVapGA",
+          "sdkName": "purchases",
+          "definition": {
+            "name": "Purchases",
+            "type": "linked_record",
+            "template": {
+              "tableId": "toYiEyT15kP",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "f49GngPg5ZX"
+            }
+          }
         }
       ]
     },
@@ -1689,6 +1703,20 @@
               "isInverse": true,
               "allowMultiple": true,
               "inverseFieldId": "f7Kf48Vdg3z"
+            }
+          }
+        },
+        {
+          "id": "f49GngPg5ZX",
+          "sdkName": "expenseType",
+          "definition": {
+            "name": "Expense Type",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tjtpcJ6Pui5",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fw9pRLVapGA"
             }
           }
         }
@@ -2661,6 +2689,1066 @@
           "sdkName": "createdBy",
           "definition": {
             "name": "Created By",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3FGamcxRft",
+      "sdkName": "produceProducts",
+      "name": "Produce Products",
+      "primaryFieldId": "f3qbWSpaZio",
+      "fields": [
+        {
+          "id": "f3qbWSpaZio",
+          "sdkName": "productName",
+          "definition": {
+            "name": "Product Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f36tCwUHfov",
+          "sdkName": "sku",
+          "definition": {
+            "name": "SKU",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fdMXqscVAXH",
+          "sdkName": "category",
+          "definition": {
+            "name": "Category",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "tHUi",
+                  "label": "Fruits",
+                  "color": "purple"
+                },
+                {
+                  "value": "rBd6",
+                  "label": "Vegetables",
+                  "color": "orange"
+                },
+                {
+                  "value": "eTqv",
+                  "label": "Herbs & Spices",
+                  "color": "blue"
+                },
+                {
+                  "value": "m3DS",
+                  "label": "Other",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fjNqSeKdb4Y",
+          "sdkName": "baseUnit",
+          "definition": {
+            "name": "Base Unit",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "cbgb",
+                  "label": "kg",
+                  "color": "purple"
+                },
+                {
+                  "value": "rPq7",
+                  "label": "g",
+                  "color": "orange"
+                },
+                {
+                  "value": "paUp",
+                  "label": "piece",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fqh9Apobzvc",
+          "sdkName": "reorderThreshold",
+          "definition": {
+            "name": "Reorder Threshold",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2
+            }
+          }
+        },
+        {
+          "id": "fpWbxaFti6J",
+          "sdkName": "active",
+          "definition": {
+            "name": "Active",
+            "type": "checkbox",
+            "template": {
+              "defaultValue": true
+            }
+          }
+        },
+        {
+          "id": "f1SPnXN1u7v",
+          "sdkName": "produceUnits",
+          "definition": {
+            "name": "Produce Units",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tkxZ99hqu5A",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fcp7e1P7eu4"
+            }
+          }
+        },
+        {
+          "id": "f6en3JVihn9",
+          "sdkName": "produceInventory",
+          "definition": {
+            "name": "Produce Inventory",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tdgbmeAYUsg",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "ftviaTfzZij"
+            }
+          }
+        },
+        {
+          "id": "fhqbwArvyNW",
+          "sdkName": "stockReceipts",
+          "definition": {
+            "name": "Stock Receipts",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbr7a7wWdJf",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "f2hrJ2KE6Ym"
+            }
+          }
+        },
+        {
+          "id": "fcvRgTNM9w3",
+          "sdkName": "produceSaleItems",
+          "definition": {
+            "name": "Produce Sale Items",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tne9i5KuKo7",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "f5WLdZZ9DbJ"
+            }
+          }
+        },
+        {
+          "id": "frDCZqLwtAT",
+          "sdkName": "spoilageLog",
+          "definition": {
+            "name": "Spoilage Log",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t71paPBAKYz",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "f1yK3SzYHAw"
+            }
+          }
+        },
+        {
+          "id": "f3eMpMK7JKy",
+          "sdkName": "imageUrl",
+          "definition": {
+            "name": "Image URL",
+            "type": "url",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "tkxZ99hqu5A",
+      "sdkName": "produceUnits",
+      "name": "Produce Units",
+      "primaryFieldId": "f8y6bKQcH1C",
+      "fields": [
+        {
+          "id": "f8y6bKQcH1C",
+          "sdkName": "unitName",
+          "definition": {
+            "name": "Unit Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fcp7e1P7eu4",
+          "sdkName": "product",
+          "definition": {
+            "name": "Product",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t3FGamcxRft",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "f1SPnXN1u7v"
+            }
+          }
+        },
+        {
+          "id": "f7UZoHAFjy8",
+          "sdkName": "baseMultiplier",
+          "definition": {
+            "name": "Base Multiplier",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 3
+            }
+          }
+        },
+        {
+          "id": "f2LVq2Wa9sw",
+          "sdkName": "sellingPrice",
+          "definition": {
+            "name": "Selling Price",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "frS6GCBaAaW",
+          "sdkName": "produceSaleItems",
+          "definition": {
+            "name": "Produce Sale Items",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tne9i5KuKo7",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fbWVi4dxprU"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tdgbmeAYUsg",
+      "sdkName": "produceInventory",
+      "name": "Produce Inventory",
+      "primaryFieldId": "fnD2WGYxuNK",
+      "fields": [
+        {
+          "id": "fnD2WGYxuNK",
+          "sdkName": "inventoryId",
+          "definition": {
+            "name": "Inventory ID",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftviaTfzZij",
+          "sdkName": "product",
+          "definition": {
+            "name": "Product",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t3FGamcxRft",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "f6en3JVihn9"
+            }
+          }
+        },
+        {
+          "id": "f8eNwmM86x9",
+          "sdkName": "currentStock",
+          "definition": {
+            "name": "Current Stock",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 3
+            }
+          }
+        },
+        {
+          "id": "f4h3vhVaMzy",
+          "sdkName": "costPricePerBaseUnit",
+          "definition": {
+            "name": "Cost Price per Base Unit",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "f3aziBYh8Mu",
+          "sdkName": "lowStockWarning",
+          "definition": {
+            "name": "Low Stock Warning",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjScHQRhWHN",
+          "sdkName": "lastUpdated",
+          "definition": {
+            "name": "Last Updated",
+            "type": "updated_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbr7a7wWdJf",
+      "sdkName": "stockReceipts",
+      "name": "Stock Receipts",
+      "primaryFieldId": "ffD86AJWJfQ",
+      "fields": [
+        {
+          "id": "ffD86AJWJfQ",
+          "sdkName": "receiptNumber",
+          "definition": {
+            "name": "Receipt Number",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3WnRD91Gj2",
+          "sdkName": "receivedAt",
+          "definition": {
+            "name": "Received At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f2hrJ2KE6Ym",
+          "sdkName": "product",
+          "definition": {
+            "name": "Product",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t3FGamcxRft",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fhqbwArvyNW"
+            }
+          }
+        },
+        {
+          "id": "fsySYvm3aG8",
+          "sdkName": "quantityReceived",
+          "definition": {
+            "name": "Quantity Received",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 3
+            }
+          }
+        },
+        {
+          "id": "f7yk1bKRZVC",
+          "sdkName": "totalCost",
+          "definition": {
+            "name": "Total Cost",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "fsMCB8htDXp",
+          "sdkName": "supplierName",
+          "definition": {
+            "name": "Supplier Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f6pz13ob9eJ",
+          "sdkName": "receivedBy",
+          "definition": {
+            "name": "Received By",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tkff2nnWUmS",
+      "sdkName": "produceCustomers",
+      "name": "Produce Customers",
+      "primaryFieldId": "f6zp3GA61S1",
+      "fields": [
+        {
+          "id": "f6zp3GA61S1",
+          "sdkName": "customerName",
+          "definition": {
+            "name": "Customer Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f95tjsbuPTL",
+          "sdkName": "phoneNumber",
+          "definition": {
+            "name": "Phone Number",
+            "type": "phone_number",
+            "template": {}
+          }
+        },
+        {
+          "id": "fr7thVN3zWC",
+          "sdkName": "creditLimit",
+          "definition": {
+            "name": "Credit Limit",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "f5BYnt83bMQ",
+          "sdkName": "outstandingDebt",
+          "definition": {
+            "name": "Outstanding Debt",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "fabNYDVEPxX",
+          "sdkName": "debtSince",
+          "definition": {
+            "name": "Debt Since",
+            "type": "date",
+            "template": {
+              "dateFormat": "local"
+            }
+          }
+        },
+        {
+          "id": "f85P2kLmUQQ",
+          "sdkName": "notes",
+          "definition": {
+            "name": "Notes",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "foZqEfuf9Zh",
+          "sdkName": "produceSales",
+          "definition": {
+            "name": "Produce Sales",
+            "type": "linked_record",
+            "template": {
+              "tableId": "th1DQCaH37d",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fetPDAV6SJg"
+            }
+          }
+        },
+        {
+          "id": "fdtNi8ApNv3",
+          "sdkName": "debtPayments",
+          "definition": {
+            "name": "Debt Payments",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tkY7AsP72ui",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "frKHjTBUoTF"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "th1DQCaH37d",
+      "sdkName": "produceSales",
+      "name": "Produce Sales",
+      "primaryFieldId": "fpanBeLJdeb",
+      "fields": [
+        {
+          "id": "fpanBeLJdeb",
+          "sdkName": "receiptNumber",
+          "definition": {
+            "name": "Receipt Number",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "fhKHhjzhNHR",
+          "sdkName": "saleDate",
+          "definition": {
+            "name": "Sale Date",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fetPDAV6SJg",
+          "sdkName": "customer",
+          "definition": {
+            "name": "Customer",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tkff2nnWUmS",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "foZqEfuf9Zh"
+            }
+          }
+        },
+        {
+          "id": "feg3Ad3SGrR",
+          "sdkName": "paymentMethod",
+          "definition": {
+            "name": "Payment Method",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "sLKf",
+                  "label": "Cash",
+                  "color": "purple"
+                },
+                {
+                  "value": "aVya",
+                  "label": "Mobile Payment",
+                  "color": "orange"
+                },
+                {
+                  "value": "9m9v",
+                  "label": "Store Credit",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fonKzaT3W3f",
+          "sdkName": "totalAmount",
+          "definition": {
+            "name": "Total Amount",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "f7eJfW9RCSt",
+          "sdkName": "costOfGoods",
+          "definition": {
+            "name": "Cost of Goods",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "fmSmuJbnfkL",
+          "sdkName": "cashier",
+          "definition": {
+            "name": "Cashier",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": false
+            }
+          }
+        },
+        {
+          "id": "fvAfqNFZ3J4",
+          "sdkName": "produceSaleItems",
+          "definition": {
+            "name": "Produce Sale Items",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tne9i5KuKo7",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "f6dDgzCTUg9"
+            }
+          }
+        },
+        {
+          "id": "fvwsGnvbjzx",
+          "sdkName": "riderName",
+          "definition": {
+            "name": "Rider Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ff1ZUqpFd7o",
+          "sdkName": "riderType",
+          "definition": {
+            "name": "Rider Type",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "f9Gh",
+                  "label": "3PL",
+                  "color": "purple"
+                },
+                {
+                  "value": "hHdU",
+                  "label": "Own",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fuFNEDdcj11",
+          "sdkName": "deliveryFee",
+          "definition": {
+            "name": "Delivery Fee",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "firKsmBPaTq",
+          "sdkName": "riderCharge",
+          "definition": {
+            "name": "Rider Charge",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "fpq7yaX2pMA",
+          "sdkName": "commission",
+          "definition": {
+            "name": "Commission",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tne9i5KuKo7",
+      "sdkName": "produceSaleItems",
+      "name": "Produce Sale Items",
+      "primaryFieldId": "fszL3Fy3xKj",
+      "fields": [
+        {
+          "id": "fszL3Fy3xKj",
+          "sdkName": "lineNumber",
+          "definition": {
+            "name": "Line Number",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "f6dDgzCTUg9",
+          "sdkName": "sale",
+          "definition": {
+            "name": "Sale",
+            "type": "linked_record",
+            "template": {
+              "tableId": "th1DQCaH37d",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fvAfqNFZ3J4"
+            }
+          }
+        },
+        {
+          "id": "f5WLdZZ9DbJ",
+          "sdkName": "product",
+          "definition": {
+            "name": "Product",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t3FGamcxRft",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fcvRgTNM9w3"
+            }
+          }
+        },
+        {
+          "id": "fbWVi4dxprU",
+          "sdkName": "unit",
+          "definition": {
+            "name": "Unit",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tkxZ99hqu5A",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "frS6GCBaAaW"
+            }
+          }
+        },
+        {
+          "id": "fgaRARs3S7H",
+          "sdkName": "unitName",
+          "definition": {
+            "name": "Unit Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjPyxPMnmc3",
+          "sdkName": "quantity",
+          "definition": {
+            "name": "Quantity",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2
+            }
+          }
+        },
+        {
+          "id": "fcBEuE31KvF",
+          "sdkName": "unitPrice",
+          "definition": {
+            "name": "Unit Price",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "fvwbBHY7Zrt",
+          "sdkName": "baseQuantity",
+          "definition": {
+            "name": "Base Quantity",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 3
+            }
+          }
+        },
+        {
+          "id": "f852N3dTEd8",
+          "sdkName": "lineTotal",
+          "definition": {
+            "name": "Line Total",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "fmKT8gem4ZU",
+          "sdkName": "lineCost",
+          "definition": {
+            "name": "Line Cost",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tkY7AsP72ui",
+      "sdkName": "debtPayments",
+      "name": "Debt Payments",
+      "primaryFieldId": "ff9mxmdJfh1",
+      "fields": [
+        {
+          "id": "ff9mxmdJfh1",
+          "sdkName": "paymentNumber",
+          "definition": {
+            "name": "Payment Number",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "frKHjTBUoTF",
+          "sdkName": "customer",
+          "definition": {
+            "name": "Customer",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tkff2nnWUmS",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fdtNi8ApNv3"
+            }
+          }
+        },
+        {
+          "id": "f26XiEFsshR",
+          "sdkName": "amount",
+          "definition": {
+            "name": "Amount",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "ffskNYzRWu9",
+          "sdkName": "paidAt",
+          "definition": {
+            "name": "Paid At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f5GvvQbV38M",
+          "sdkName": "method",
+          "definition": {
+            "name": "Method",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "bnLB",
+                  "label": "Cash",
+                  "color": "purple"
+                },
+                {
+                  "value": "wSTq",
+                  "label": "Mobile Payment",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "frKseem8zX8",
+          "sdkName": "recordedBy",
+          "definition": {
+            "name": "Recorded By",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t71paPBAKYz",
+      "sdkName": "spoilageLog",
+      "name": "Spoilage Log",
+      "primaryFieldId": "fqhBtvme5nK",
+      "fields": [
+        {
+          "id": "fqhBtvme5nK",
+          "sdkName": "entryNumber",
+          "definition": {
+            "name": "Entry Number",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwT5gYYS1cG",
+          "sdkName": "date",
+          "definition": {
+            "name": "Date",
+            "type": "date",
+            "template": {
+              "dateFormat": "local"
+            }
+          }
+        },
+        {
+          "id": "f1yK3SzYHAw",
+          "sdkName": "product",
+          "definition": {
+            "name": "Product",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t3FGamcxRft",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "frDCZqLwtAT"
+            }
+          }
+        },
+        {
+          "id": "feF9fLfMZMY",
+          "sdkName": "quantityLost",
+          "definition": {
+            "name": "Quantity Lost",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 3
+            }
+          }
+        },
+        {
+          "id": "ftKy1b8qbqQ",
+          "sdkName": "reason",
+          "definition": {
+            "name": "Reason",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "h92n",
+                  "label": "Spoilage",
+                  "color": "purple"
+                },
+                {
+                  "value": "k1xA",
+                  "label": "Transit Damage",
+                  "color": "orange"
+                },
+                {
+                  "value": "8dZu",
+                  "label": "Over-ripe",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fe9B8KRYtFG",
+          "sdkName": "lostValue",
+          "definition": {
+            "name": "Lost Value",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "fkPVjLsAK3P",
+          "sdkName": "loggedBy",
+          "definition": {
+            "name": "Logged By",
             "type": "user",
             "template": {
               "internalOnly": false,
