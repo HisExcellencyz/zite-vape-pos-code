@@ -1,0 +1,11 @@
+{
+  "integrationSettings": {
+    "email": {},
+    "googlesheets": {
+      "spreadsheet": "1bCRujv1eQXslPcZ7-yRWC4ExG75SSBri39b_-BEbDqg"
+    }
+  },
+  "upgradedFrom": "vape-pos-inventory-tracker-kes",
+  "upgradedFromEndpoint": "monthlyArchival",
+  "id": "v8b91xrx92"
+}
