@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { getMyPermissions } from 'zitejs/api';
+import { getMyPermissions } from '../functions/getMyPermissions.functions';
 import { setTemplateBackdate } from '../lib/exportHelper';
 
 type PermMatrix = Record<string, Record<string, boolean>>;
@@ -39,7 +39,7 @@ export function PermissionsProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(async () => {
     try {
-      const res = await getMyPermissions({});
+      const res = await getMyPermissions({ data: {} });
       setPermissions((res.permissions as PermMatrix) || {});
       setRoleName(res.roleName || '');
       setPending(!!res.pending);

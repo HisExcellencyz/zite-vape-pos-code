@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useBranch } from '../hooks/useBranch';
-import { getSales, getIncome, exportCsv, importSales, importEntries } from 'zitejs/api';
+import { getSales } from '../functions/getSales.functions';
+import { getIncome } from '../functions/getIncome.functions';
+import { exportCsv } from '../functions/exportCsv.functions';
+import { importSales } from '../functions/importSales.functions';
+import { importEntries } from '../functions/importEntries.functions';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
 import { Badge } from '@project/components/ui/badge';
@@ -71,9 +75,9 @@ const OF: FieldDef<Income>[] = [
 const fmt = (n?: number) => `KES ${(n || 0).toLocaleString()}`;
 
 const statusColors: Record<string, string> = {
-  Completed: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  Pending: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  Voided: 'bg-red-500/10 text-red-400 border-red-500/20',
+  Completed: 'bg-accent/10 text-accent border-accent/20',
+  Pending: 'bg-secondary/10 text-secondary border-secondary/20',
+  Voided: 'bg-destructive/10 text-destructive border-destructive/20',
 };
 
 const SALE_LINK = /\s-\sSale\s#(\d+)$/;
@@ -138,8 +142,8 @@ export default function IncomePage() {
     setLoading(true);
     try {
       const [s, i] = await Promise.all([
-        getSales({ branchId: currentBranch?.id, status: statusFilter && statusFilter !== 'all' ? statusFilter : undefined }),
-        getIncome({ branchId: currentBranch?.id, limit: 2000 }),
+        getSales({ data: { branchId: currentBranch?.id, status: statusFilter && statusFilter !== 'all' ? statusFilter : undefined } }),
+        getIncome({ data: { branchId: currentBranch?.id, limit: 2000 } }),
       ]);
       setSales(s.sales as Sale[]);
       setIncome(i.income as Income[]);
@@ -153,7 +157,7 @@ export default function IncomePage() {
   const handleExport = async () => {
     try {
       if (tab === 'sales') {
-        const res = await exportCsv({ table: 'sales' });
+        const res = await exportCsv({ data: { table: 'sales' } });
         downloadCsv(res.csv, res.filename);
       } else {
         // Same columns as the Other Income import template (the rider is kept in Notes).
@@ -173,10 +177,10 @@ export default function IncomePage() {
 
   const runImport = async (rows: Record<string, string>[], adjustStock: boolean) => {
     if (tab === 'other') {
-      const r = await importEntries({ kind: 'income', rows });
+      const r = await importEntries({ data: { kind: 'income', rows } });
       return { imported: r.imported, updated: r.updated, skipped: r.skipped, errors: r.errors };
     }
-    const res = await importSales({ rows, adjustStock });
+    const res = await importSales({ data: { rows, adjustStock } });
     return { imported: res.imported, updated: res.updated, skipped: res.skipped, errors: res.errors };
   };
 
@@ -188,7 +192,7 @@ export default function IncomePage() {
       <Button
         variant="ghost"
         size="sm"
-        className={`h-7 w-7 p-0 ${hasNotes(entry) ? 'text-sky-400' : 'opacity-30 cursor-default hover:bg-transparent'}`}
+        className={`h-7 w-7 p-0 ${hasNotes(entry) ? 'text-accent' : 'opacity-30 cursor-default hover:bg-transparent'}`}
         title={hasNotes(entry) ? 'View notes' : 'No notes'}
         aria-disabled={!hasNotes(entry)}
         onClick={() => { if (hasNotes(entry)) setNotesT(entry); }}
@@ -233,7 +237,7 @@ export default function IncomePage() {
               <td className="p-3 text-foreground whitespace-nowrap">{i.incomeDate ? format(new Date(i.incomeDate), 'dd MMM yyyy HH:mm') : '-'}</td>
               <td className="p-3 text-foreground break-words whitespace-normal max-w-md">{i.description}{!showRider && i.notes ? <span className="block text-xs text-muted-foreground">{i.notes}</span> : null}</td>
               {showRider && <td className="p-3 text-muted-foreground">{parseRider(i.notes) || '-'}</td>}
-              <td className="p-3 text-right font-semibold text-emerald-400 whitespace-nowrap">{fmt(i.amount)}</td>
+              <td className="p-3 text-right font-semibold text-accent whitespace-nowrap">{fmt(i.amount)}</td>
               {actionCols > 0 && <td className="p-3">{rowActions('income', i)}</td>}
             </tr>
           ))}
@@ -254,7 +258,7 @@ export default function IncomePage() {
           {showRider ? (parseRider(i.notes) && <p className="text-xs text-muted-foreground">Rider: {parseRider(i.notes)}</p>) : (i.notes && <p className="text-xs text-muted-foreground break-words">{i.notes}</p>)}
           <div className="border-t border-border pt-2 flex items-center justify-between gap-2">
             <span className="text-xs text-muted-foreground">Amount</span>
-            <span className="text-lg font-bold text-emerald-400 break-words text-right">{fmt(i.amount)}</span>
+            <span className="text-lg font-bold text-accent break-words text-right">{fmt(i.amount)}</span>
           </div>
           {actionCols > 0 && <div className="border-t border-border pt-2">{rowActions('income', i)}</div>}
         </CardContent></Card>
@@ -302,18 +306,18 @@ export default function IncomePage() {
         <div className="flex items-center gap-2 flex-wrap">
           {tab === 'sales' && selected.length > 0 && canEdit && (
             <>
-              <Button size="sm" variant="outline" className="border-sky-500 text-sky-400" onClick={() => setBulkOpen(true)}>
+              <Button size="sm" variant="outline" className="border-accent text-accent" onClick={() => setBulkOpen(true)}>
                 <BadgePercent className="w-4 h-4 mr-1" /> Deductions ({selected.length})
               </Button>
-              <Button size="sm" variant="outline" className="border-emerald-500 text-emerald-400" onClick={() => setBulkRevOpen(true)}>
+              <Button size="sm" variant="outline" className="border-accent text-accent" onClick={() => setBulkRevOpen(true)}>
                 <Coins className="w-4 h-4 mr-1" /> Revenues ({selected.length})
               </Button>
             </>
           )}
           <ViewToggle value={viewMode} onChange={setViewMode} />
-          {can('income', 'export') && <Button variant="outline" size="sm" className="border-pink-500 text-pink-400 hover:bg-pink-500/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
+          {can('income', 'export') && <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
           {can('income', 'import') && (tab === 'sales' || tab === 'other') && (
-            <Button variant="outline" size="sm" className="border-green-500 text-green-400 hover:bg-green-500/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>
+            <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>
           )}
           {tab === 'other' && can('income', 'create') && (
             <Button size="sm" onClick={() => setShowIncome(true)}><TrendingUp className="w-4 h-4 mr-1" /> Add Other Income</Button>
@@ -390,9 +394,9 @@ export default function IncomePage() {
                           <td className="p-3 text-foreground">{s.saleDate ? format(new Date(s.saleDate), 'dd MMM yyyy HH:mm') : '-'}</td>
                           <td className="p-3 text-muted-foreground break-words">{paymentLabel(s.paymentMethod)}</td>
                           <td className="p-3 text-right text-muted-foreground whitespace-nowrap">{fmt(s.subtotal)}</td>
-                          <td className="p-3 text-right text-emerald-400 whitespace-nowrap">{s.revenues ? `+${fmt(s.revenues)}` : '-'}</td>
+                          <td className="p-3 text-right text-accent whitespace-nowrap">{s.revenues ? `+${fmt(s.revenues)}` : '-'}</td>
                           <td className="p-3 text-right font-semibold text-foreground whitespace-nowrap">{fmt(s.grandTotal)}</td>
-                          <td className="p-3 text-right text-pink-400 whitespace-nowrap">{s.deductions ? `-${fmt(s.deductions)}` : '-'}</td>
+                          <td className="p-3 text-right text-primary whitespace-nowrap">{s.deductions ? `-${fmt(s.deductions)}` : '-'}</td>
                           <td className="p-3 text-muted-foreground break-words">{parseRider(s.notes) || '-'}</td>
                           <td className="p-3 text-center">
                             <Badge variant="secondary" className={statusColors[s.status || ''] || ''}>{s.status}</Badge>
@@ -427,8 +431,8 @@ export default function IncomePage() {
                         <div>
                           <p className="font-mono text-sm font-semibold text-foreground">#{s.saleNumber}</p>
                           <p className="text-xs text-muted-foreground break-words">{s.saleDate ? format(new Date(s.saleDate), 'dd MMM yyyy HH:mm') : '-'}</p>
-                          {!!s.revenues && <p className="text-xs text-emerald-400">Revenues +{fmt(s.revenues)}</p>}
-                          {!!s.deductions && <p className="text-xs text-pink-400">Deductions -{fmt(s.deductions)}</p>}
+                          {!!s.revenues && <p className="text-xs text-accent">Revenues +{fmt(s.revenues)}</p>}
+                          {!!s.deductions && <p className="text-xs text-primary">Deductions -{fmt(s.deductions)}</p>}
                           {parseRider(s.notes) && <p className="text-xs text-muted-foreground">Rider: {parseRider(s.notes)}</p>}
                         </div>
                       </div>

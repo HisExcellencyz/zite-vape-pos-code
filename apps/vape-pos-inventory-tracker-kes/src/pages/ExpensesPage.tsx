@@ -1,5 +1,16 @@
+import { Switch } from '@project/components/ui/switch';
 import { useState, useEffect } from 'react';
-import { getExpenses, getPurchases, getSales, getProducts, getSuppliers, createPurchase, createExpense, exportCsv, importPurchases, importEntries } from 'zitejs/api';
+import { getExpenses } from '../functions/getExpenses.functions';
+import { getPurchases } from '../functions/getPurchases.functions';
+import { getSales } from '../functions/getSales.functions';
+import { getProducts } from '../functions/getProducts.functions';
+import { getSuppliers } from '../functions/getSuppliers.functions';
+import { createPurchase } from '../functions/createPurchase.functions';
+import { createExpense } from '../functions/createExpense.functions';
+import TypePicker from '../components/TypePicker';
+import { exportCsv } from '../functions/exportCsv.functions';
+import { importPurchases } from '../functions/importPurchases.functions';
+import { importEntries } from '../functions/importEntries.functions';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -12,7 +23,7 @@ import { Plus, Download, Upload, ShoppingBag, Trash2, Search, FileText, BadgePer
 import { DatePicker } from '@project/components/ui/date-picker';
 import { EditEntryDialog, DeleteEntryDialog, EntryKind } from '../components/EntryDialogs';
 import { usePermissions } from '../hooks/usePermissions';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { downloadCsv } from '../lib/exportHelper';
@@ -116,10 +127,10 @@ export default function ExpensesPage() {
     setLoading(true);
     try {
       const [e, p, s, sups] = await Promise.all([
-        getExpenses({ branchId: currentBranch?.id }),
-        getPurchases({ branchId: currentBranch?.id }),
-        getSales({ branchId: currentBranch?.id }),
-        getSuppliers({}),
+        getExpenses({ data: { branchId: currentBranch?.id } }),
+        getPurchases({ data: { branchId: currentBranch?.id } }),
+        getSales({ data: { branchId: currentBranch?.id } }),
+        getSuppliers({ data: {} }),
       ]);
       setExpenses(e.expenses as Expense[]);
       setPurchases(p.purchases as Purchase[]);
@@ -134,7 +145,7 @@ export default function ExpensesPage() {
   useEffect(() => {
     if (!showPurchaseForm) return;
     let live = true;
-    getProducts({ branchId: currentBranch?.id }).then(r => { if (live) setProducts(r.products as Product[]); }).catch(() => {});
+    getProducts({ data: { branchId: currentBranch?.id } }).then(r => { if (live) setProducts(r.products as Product[]); }).catch(() => {});
     return () => { live = false; };
   }, [showPurchaseForm, currentBranch?.id]);
 
@@ -163,17 +174,21 @@ export default function ExpensesPage() {
   const grandTotal = totalPurchases + totalExpenses + totalDeductions + totalDiscounts;
 
   // ── Other expenses ──
+  const [formType, setFormType] = useState('');
+  const [formPetty, setFormPetty] = useState(false);
+  const [pType, setPType] = useState('');
+  const [pPetty, setPPetty] = useState(false);
   const handleSave = async () => {
     if (!formDesc) return toast.error('Description is required');
     if (!formAmount || Number(formAmount) <= 0) return toast.error('Valid amount is required');
     setSaving(true);
     try {
-      await createExpense({
-        description: formDesc, amount: Number(formAmount), notes: formNotes || undefined, branchId: currentBranch?.id,
+      await createExpense({ data: {
+        description: formDesc, amount: Number(formAmount), notes: formNotes || undefined, branchId: currentBranch?.id, categoryId: formType || undefined, fromPettyCash: formPetty || undefined,
         date: canBackdate && formDate && format(formDate, 'yyyy-MM-dd') !== format(new Date(), 'yyyy-MM-dd') ? new Date(format(formDate, 'yyyy-MM-dd') + 'T12:00:00').toISOString() : undefined,
-      });
+      } });
       toast.success('Expense recorded');
-      setShowForm(false); setFormDesc(''); setFormAmount(''); setFormNotes(''); setFormDate(new Date());
+      setShowForm(false); setFormType(''); setFormPetty(false); setFormDesc(''); setFormAmount(''); setFormNotes(''); setFormDate(new Date());
       load();
     } catch (e: any) { toast.error(e.message || 'Failed'); } finally { setSaving(false); }
   };
@@ -197,16 +212,18 @@ export default function ExpensesPage() {
     if (cart.length === 0) return toast.error('Add at least one product');
     setSavingPurchase(true);
     try {
-      await createPurchase({
+      await createPurchase({ data: {
         supplierId: selectedSupplier || undefined,
         items: cart.map(c => ({ productId: c.product.id, quantity: c.quantity, unitPrice: c.unitPrice })),
         paymentType,
         notes: pNotes || undefined,
         branchId: currentBranch?.id,
-      });
+        expenseTypeId: pType || undefined,
+        fromPettyCash: pPetty || undefined,
+      } });
       toast.success('Purchase recorded');
       setShowPurchaseForm(false);
-      setCart([]); setSelectedSupplier(''); setPaymentType('cash'); setPNotes('');
+      setCart([]); setSelectedSupplier(''); setPaymentType('cash'); setPNotes(''); setPType(''); setPPetty(false);
       load();
     } catch (e: any) {
       toast.error(e.message || 'Failed');
@@ -215,10 +232,10 @@ export default function ExpensesPage() {
 
   const runImport = async (rows: Record<string, string>[], adjustStock: boolean) => {
     if (tab === 'other') {
-      const r = await importEntries({ kind: 'expenses', rows });
+      const r = await importEntries({ data: { kind: 'expenses', rows } });
       return { imported: r.imported, updated: r.updated, skipped: r.skipped, errors: r.errors };
     }
-    const res = await importPurchases({ rows, adjustStock });
+    const res = await importPurchases({ data: { rows, adjustStock } });
     return { imported: res.imported, updated: res.updated, skipped: res.skipped, errors: res.errors };
   };
 
@@ -235,7 +252,7 @@ export default function ExpensesPage() {
         );
         downloadCsv(lines.join('\n'), 'deductions_export.csv');
       } else {
-        const res = await exportCsv({ table: tab === 'purchases' ? 'purchases' : 'expenses' });
+        const res = await exportCsv({ data: { table: tab === 'purchases' ? 'purchases' : 'expenses' } });
         downloadCsv(res.csv, res.filename);
       }
       toast.success('Exported');
@@ -243,7 +260,7 @@ export default function ExpensesPage() {
   };
 
   const paymentBadge = (p: Purchase) => (
-    <Badge variant="secondary" className={p.paymentType === 'From Deposit' ? 'bg-primary/10 text-primary border-primary/20' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'}>
+    <Badge variant="secondary" className={p.paymentType === 'From Deposit' ? 'bg-primary/10 text-primary border-primary/20' : 'bg-accent/10 text-accent border-accent/20'}>
       {p.paymentType}
     </Badge>
   );
@@ -284,17 +301,17 @@ export default function ExpensesPage() {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <ViewToggle value={viewMode} onChange={setViewMode} />
-          {tab !== 'pettycash' && allow(tab === 'purchases' ? 'purchase' : 'expense', 'export') && <Button variant="outline" size="sm" className="border-pink-500 text-pink-400 hover:bg-pink-500/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
+          {tab !== 'pettycash' && allow(tab === 'purchases' ? 'purchase' : 'expense', 'export') && <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
           {tab === 'purchases' && (
             <>
-              {allow('purchase', 'import') && <Button variant="outline" size="sm" className="border-green-500 text-green-400 hover:bg-green-500/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
+              {allow('purchase', 'import') && <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
               {can('purchaseOrders', 'view') && <Button asChild variant="outline" size="sm"><Link to="/purchase-orders"><FileText className="w-4 h-4 mr-1" /> Purchase Orders</Link></Button>}
               {allow('purchase', 'create') && <Button size="sm" onClick={() => setShowPurchaseForm(true)}><Plus className="w-4 h-4 mr-1" /> Add Purchase</Button>}
             </>
           )}
           {tab === 'other' && (
             <>
-              {allow('expense', 'import') && <Button variant="outline" size="sm" className="border-green-500 text-green-400 hover:bg-green-500/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
+              {allow('expense', 'import') && <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
               {allow('expense', 'create') && <Button size="sm" onClick={() => setShowForm(true)}><Plus className="w-4 h-4 mr-1" /> Add Expense</Button>}
             </>
           )}
@@ -406,7 +423,7 @@ export default function ExpensesPage() {
                       <td className="p-3 text-foreground whitespace-nowrap">{r.saleDate ? format(new Date(r.saleDate), 'dd MMM yyyy HH:mm') : '-'}</td>
                       <td className="p-3 text-foreground break-words whitespace-normal max-w-md">{r.details}</td>
                       <td className="p-3 text-right text-muted-foreground whitespace-nowrap">{fmt(r.saleTotal)}</td>
-                      <td className="p-3 text-right font-semibold text-pink-400 whitespace-nowrap">{fmt(r.amount)}</td>
+                      <td className="p-3 text-right font-semibold text-primary whitespace-nowrap">{fmt(r.amount)}</td>
                       {colsD > 0 && <td className="p-3">{rowActions('deduction', sales.find(s => s.id === r.id) || r)}</td>}
                     </tr>
                   ))}
@@ -426,7 +443,7 @@ export default function ExpensesPage() {
                   <p className="text-xs text-muted-foreground break-words whitespace-normal">{r.details}</p>
                   <div className="border-t border-border pt-2 flex items-center justify-between gap-2">
                     <span className="text-xs text-muted-foreground">Amount</span>
-                    <span className="text-lg font-bold text-pink-400 break-words text-right">{fmt(r.amount)}</span>
+                    <span className="text-lg font-bold text-primary break-words text-right">{fmt(r.amount)}</span>
                   </div>
                   {colsD > 0 && <div className="border-t border-border pt-2">{rowActions('deduction', sales.find(s => s.id === r.id) || r)}</div>}
                 </CardContent></Card>
@@ -456,7 +473,7 @@ export default function ExpensesPage() {
                       <td className="p-3 text-foreground whitespace-nowrap">{r.saleDate ? format(new Date(r.saleDate), 'dd MMM yyyy HH:mm') : '-'}</td>
                       <td className="p-3 text-right text-muted-foreground whitespace-nowrap">{fmt(r.subtotal)}</td>
                       <td className="p-3 text-right text-muted-foreground whitespace-nowrap">{fmt(r.saleTotal)}</td>
-                      <td className="p-3 text-right font-semibold text-pink-400 whitespace-nowrap">{fmt(r.amount)}</td>
+                      <td className="p-3 text-right font-semibold text-primary whitespace-nowrap">{fmt(r.amount)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -475,7 +492,7 @@ export default function ExpensesPage() {
                   <p className="text-xs text-muted-foreground">{fmt(r.subtotal)} → {fmt(r.saleTotal)}</p>
                   <div className="border-t border-border pt-2 flex items-center justify-between gap-2">
                     <span className="text-xs text-muted-foreground">Discount</span>
-                    <span className="text-lg font-bold text-pink-400 break-words text-right">{fmt(r.amount)}</span>
+                    <span className="text-lg font-bold text-primary break-words text-right">{fmt(r.amount)}</span>
                   </div>
                 </CardContent></Card>
               ))}
@@ -587,7 +604,7 @@ export default function ExpensesPage() {
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="cash">Cash</SelectItem>
-                    <SelectItem value="deposit">From Supplier Deposit</SelectItem>
+                    {!pPetty && <SelectItem value="deposit">From Supplier Deposit</SelectItem>}
                   </SelectContent>
                 </Select>
                 {paymentType === 'deposit' && selectedSup && (
@@ -631,6 +648,8 @@ export default function ExpensesPage() {
             )}
             </FormSection>
 
+            <Field label="Type"><TypePicker kind="expense" value={pType} onChange={id => setPType(id)} /></Field>
+            <PettyToggle checked={pPetty} onChange={v => { setPPetty(v); if (v) setPaymentType('cash'); }} />
             <Field label="Notes">
               <Input value={pNotes} onChange={e => setPNotes(e.target.value)} placeholder="Optional" />
             </Field>
@@ -654,12 +673,14 @@ export default function ExpensesPage() {
             <DialogDescription>Money spent that is not a stock purchase, e.g. rent, electricity or transport.</DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3">
+            <Field label="Type" className="col-span-2"><TypePicker kind="expense" value={formType} onChange={(id, name) => { setFormType(id); if (!formDesc) setFormDesc(name); }} /></Field>
             <Field label="Description" required className="col-span-2"><Input value={formDesc} onChange={e => setFormDesc(e.target.value)} placeholder="e.g. Rent, Electricity, Transport" /></Field>
             <Field label="Amount (KES)" required className={canBackdate ? '' : 'col-span-2'}
               error={formAmount !== '' && !(Number(formAmount) > 0) ? 'Amount must be more than 0' : ''}>
               <Input type="number" min={0} value={formAmount} onChange={e => setFormAmount(e.target.value)} placeholder="0.00" />
             </Field>
             {canBackdate && <Field label="Date"><DatePicker value={formDate} onChange={d => d && setFormDate(d)} /></Field>}
+            <div className="col-span-2"><PettyToggle checked={formPetty} onChange={setFormPetty} /></div>
             <Field label="Notes" className="col-span-2"><Input value={formNotes} onChange={e => setFormNotes(e.target.value)} placeholder="Optional" /></Field>
           </div>
           <DialogFooter>
@@ -669,5 +690,16 @@ export default function ExpensesPage() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+function PettyToggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${checked ? 'border-primary bg-primary/10' : 'border-border'}`}>
+      <Switch checked={checked} onCheckedChange={onChange} />
+      <div className="min-w-0">
+        <p className="text-sm font-medium flex items-center gap-1.5"><Wallet className="w-4 h-4" /> Paid from petty cash</p>
+        <p className="text-xs text-muted-foreground">Recorded in this outlet's petty cash and deducted from its balance.</p>
+      </div>
+    </label>
   );
 }

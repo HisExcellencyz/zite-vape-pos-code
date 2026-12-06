@@ -1,5 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { getAddresses, saveAddress, deleteRecord, getSuppliers, syncSupplierAddresses, getStorages } from 'zitejs/api';
+import { getAddresses } from '../functions/getAddresses.functions';
+import { saveAddress } from '../functions/saveAddress.functions';
+import { deleteRecord } from '../functions/deleteRecord.functions';
+import { getSuppliers } from '../functions/getSuppliers.functions';
+import { syncSupplierAddresses } from '../functions/syncSupplierAddresses.functions';
+import { getStorages } from '../functions/getStorages.functions';
 import { usePermissions } from '../hooks/usePermissions';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
@@ -19,7 +24,7 @@ import { ADDR_TYPES, AddrType, addrPinColor, normalizeAddrType } from '../lib/ad
 import { Field, FormSection, SubmitButton, DESTRUCTIVE } from '../components/DialogKit';
 
 // Every map on this page uses red teardrop pins at 70% of the standard size.
-const PIN_COLOR = '#ef4444';
+const PIN_COLOR = '#d946ef';
 const PIN_SCALE = 0.7;
 
 interface Address {
@@ -72,10 +77,10 @@ export default function AddressesPage() {
       // Every supplier and every Office / custom storage has a Storage/Supplier-type location: back-fill once per visit.
       if (!synced.current) {
         synced.current = true;
-        await syncSupplierAddresses({}).catch(() => {});
-        await getStorages({}).catch(() => {}); // creates the Storage locations of any storage that lacks one
+        await syncSupplierAddresses({ data: {} }).catch(() => {});
+        await getStorages({ data: {} }).catch(() => {}); // creates the Storage locations of any storage that lacks one
       }
-      const [res, sup, sto] = await Promise.all([getAddresses({}), getSuppliers({}), getStorages({}).catch(() => null)]);
+      const [res, sup, sto] = await Promise.all([getAddresses({ data: {} }), getSuppliers({ data: {} }), getStorages({ data: {} }).catch(() => null)]);
       setAddresses(res.addresses as Address[]);
       setSuppliers(sup.suppliers as SupplierLite[]);
       setStorages(((sto as any)?.storages || []) as StorageOpt[]);
@@ -131,7 +136,7 @@ export default function AddressesPage() {
     if (type === 'storage' && !storageId) return toast.error('Choose which storage this location belongs to');
     setSaving(true);
     try {
-      await saveAddress({
+      await saveAddress({ data: {
         id: editId,
         addressName: name,
         type,
@@ -141,7 +146,7 @@ export default function AddressesPage() {
         plusCode: plusCode || undefined,
         coordinates: coordinates || undefined,
         notes: notes || undefined,
-      });
+      } });
       toast.success(editId ? 'Location updated' : 'Location added');
       setShowForm(false);
       load();
@@ -151,7 +156,7 @@ export default function AddressesPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      await deleteRecord({ table: 'addresses', id });
+      await deleteRecord({ data: { table: 'addresses', id } });
       toast.success('Deleted');
       if (activeId === id) setActiveId(null);
       load();

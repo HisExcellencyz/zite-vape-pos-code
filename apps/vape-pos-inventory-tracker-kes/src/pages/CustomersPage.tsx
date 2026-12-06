@@ -1,5 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import { getCustomers, saveCustomer, deleteRecord, exportCsv, importCsv, getCustomerDetails, bulkDeleteRecords } from 'zitejs/api';
+import { getCustomers } from '../functions/getCustomers.functions';
+import { saveCustomer } from '../functions/saveCustomer.functions';
+import { deleteRecord } from '../functions/deleteRecord.functions';
+import { exportCsv } from '../functions/exportCsv.functions';
+import { importCsv } from '../functions/importCsv.functions';
+import { getCustomerDetails } from '../functions/getCustomerDetails.functions';
+import { bulkDeleteRecords } from '../functions/bulkDeleteRecords.functions';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -78,7 +84,7 @@ export default function CustomersPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await getCustomers({ search, sortBy, sortDir });
+      const res = await getCustomers({ data: { search, sortBy, sortDir } });
       setCustomers(res.customers as Customer[]);
     } finally {
       setLoading(false);
@@ -116,7 +122,7 @@ export default function CustomersPage() {
     if (!phone) { setDuplicateMatch(null); return; }
     const normalized = normalizePhone(phone);
     try {
-      const res = await getCustomers({ search: normalized });
+      const res = await getCustomers({ data: { search: normalized } });
       const key = phoneDigits(normalized);
       // Same number whatever format it was saved in (0712…, +254 712…, +UDP712…).
       const match = (res.customers as Customer[]).find(c => phoneDigits(c.phoneNumber) === key);
@@ -134,14 +140,14 @@ export default function CustomersPage() {
     savingRef.current = true;
     setSaving(true);
     try {
-      const res = await saveCustomer({
+      const res = await saveCustomer({ data: {
         id: editing?.id,
         customerName: formName,
         phoneNumber: formPhone,
         email: formEmail || undefined,
         address: formAddress || undefined,
         coordinates: formCoords || undefined,
-      });
+      } });
       toast.success(editing ? 'Customer updated' : res.existing ? 'This customer was already saved' : 'Customer created');
       setShowForm(false);
       load();
@@ -161,7 +167,7 @@ export default function CustomersPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      await deleteRecord({ table: 'customers', id });
+      await deleteRecord({ data: { table: 'customers', id } });
       toast.success('Customer deleted');
       load();
     } catch { toast.error('Failed'); }
@@ -169,20 +175,20 @@ export default function CustomersPage() {
 
   const handleExport = async () => {
     try {
-      const res = await exportCsv({ table: 'customers' });
+      const res = await exportCsv({ data: { table: 'customers' } });
       downloadCsv(res.csv, res.filename);
       toast.success('Exported');
     } catch { toast.error('Export failed'); }
   };
 
   const runImport = async (rows: Record<string, string>[]) => {
-    const res = await importCsv({ table: 'customers', rows });
+    const res = await importCsv({ data: { table: 'customers', rows } });
     return { imported: res.imported, updated: res.updated, errors: res.errors };
   };
 
   const openDetails = async (c: Customer) => {
     try {
-      const res = await getCustomerDetails({ customerId: c.id });
+      const res = await getCustomerDetails({ data: { customerId: c.id } });
       setDetailCustomer(res.customer);
       setDetailOrders(res.orders);
       setDetailStats({ orderCount: res.orderCount, totalSpent: res.totalSpent });
@@ -203,7 +209,7 @@ export default function CustomersPage() {
 
   const handleBulkDelete = async () => {
     try {
-      const res = await bulkDeleteRecords({ table: 'customers', ids: Array.from(selectedIds) });
+      const res = await bulkDeleteRecords({ data: { table: 'customers', ids: Array.from(selectedIds) } });
       toast.success(`Deleted ${res.deleted} customers`);
       setSelectedIds(new Set());
       load();
@@ -259,8 +265,8 @@ export default function CustomersPage() {
               </AlertDialogContent>
             </AlertDialog>
           )}
-          {can('customers', 'export') && <Button variant="outline" size="sm" className="border-pink-500 text-pink-400 hover:bg-pink-500/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
-          {can('customers', 'import') && <Button variant="outline" size="sm" className="border-green-500 text-green-400 hover:bg-green-500/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
+          {can('customers', 'export') && <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
+          {can('customers', 'import') && <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
           {can('customers', 'create') && <Button size="sm" onClick={openNew}><Plus className="w-4 h-4 mr-1" /> Add Customer</Button>}
         </div>
       </div>

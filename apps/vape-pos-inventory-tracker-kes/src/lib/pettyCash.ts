@@ -23,3 +23,36 @@ export async function pettyCashBalance(branchId: string) {
 }
 
 export const fmtKes = (n: number) => `KES ${n.toLocaleString()}`;
+
+/** billId tag linking a petty cash entry to the expense or purchase it paid for. */
+export const pettyLinkId = (kind: 'expense' | 'purchase', id: string) => `${kind}:${id}`;
+
+/** Pays an expense/purchase from the outlet's petty cash (checks the balance first). */
+export async function payFromPettyCash(opts: {
+  kind: 'expense' | 'purchase'; id: string; branchId?: string; amount: number; description: string;
+  date: string; supplierId?: string | null; userId: string;
+}) {
+  if (!opts.branchId) throw new Error('Pick an outlet to pay from its petty cash');
+  const bal = await pettyCashBalance(opts.branchId);
+  if (bal < opts.amount) throw new Error(`Not enough petty cash. Available: ${fmtKes(bal)}`);
+  await zite.pettyCash.create({
+    record: {
+      entryDate: opts.date, type: opts.kind === 'expense' ? 'Expense Payment' : 'Purchase Payment',
+      amount: -round(opts.amount), description: opts.description, branch: opts.branchId,
+      supplier: opts.supplierId || null, billId: pettyLinkId(opts.kind, opts.id), notes: null, createdBy: opts.userId,
+    },
+  });
+}
+
+/** Checks the balance before anything is saved. */
+export async function assertPettyCash(branchId: string | undefined, amount: number) {
+  if (!branchId) throw new Error('Pick an outlet to pay from its petty cash');
+  const bal = await pettyCashBalance(branchId);
+  if (bal < amount) throw new Error(`Not enough petty cash. Available: ${fmtKes(bal)}`);
+}
+
+/** Removes the petty cash entry of an expense/purchase (returns the money to petty cash). */
+export async function removePettyLink(kind: 'expense' | 'purchase', id: string) {
+  const { records } = await zite.pettyCash.findAll({ filters: { billId: pettyLinkId(kind, id) }, limit: 10 });
+  for (const r of records) await zite.pettyCash.delete({ id: r.id });
+}

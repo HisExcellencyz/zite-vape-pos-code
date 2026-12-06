@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { getBranches } from 'zitejs/api';
+import { getBranches } from '../functions/getBranches.functions';
+import { applyOutletColors } from '../lib/outletTheme';
 
 export interface Branch {
   id: string;
@@ -13,6 +14,11 @@ export interface Branch {
   coordinates?: string;
   logoUrl?: string;
   coverPhotoUrl?: string;
+  /** Square icon shown when the sidebar is collapsed. */
+  badgeUrl?: string;
+  /** Outlet brand colours (hex). */
+  primaryColor?: string;
+  accentColor?: string;
   /** Legacy default delivery fee (KES). The first entry of `incomes` is now the delivery fee. */
   deliveryFee?: number;
   /** Deductions / commissions (e.g. Glovo). */
@@ -66,7 +72,7 @@ export function BranchProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await getBranches({});
+      const res = await getBranches({ data: {} });
       const list = (res.branches as Branch[]) || [];
       setBranches(list);
       setCurrentBranchIdState(prevId => {
@@ -94,6 +100,11 @@ export function BranchProvider({ children }: { children: ReactNode }) {
   };
 
   const currentBranch = branches.find(b => b.id === currentBranchId) || branches[0] || null;
+
+  // Each outlet brings its own brand colours to the whole app.
+  useEffect(() => {
+    applyOutletColors(currentBranch?.primaryColor, currentBranch?.accentColor);
+  }, [currentBranch?.primaryColor, currentBranch?.accentColor]);
 
   return (
     <BranchContext.Provider value={{ branches, currentBranch, setCurrentBranchId, loading, refresh: load }}>

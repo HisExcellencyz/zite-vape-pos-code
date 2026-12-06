@@ -8,7 +8,7 @@ export const canBackdateSalesRole = (raw: any) => raw?.pos?.backdate === true;
 
 export const AREAS = [
   'pos', 'income', 'customers', 'inventory', 'categories', 'purchases', 'purchaseOrders',
-  'suppliers', 'expenses', 'addresses', 'deliveries', 'reports', 'users', 'settings', 'archive',
+  'suppliers', 'expenses', 'entryTypes', 'pettyCash', 'addresses', 'deliveries', 'reports', 'dailyReports', 'users', 'settings', 'archive',
 ] as const;
 export const ACTIONS = ['view', 'create', 'edit', 'delete', 'export', 'import', 'approve'] as const;
 
@@ -26,9 +26,12 @@ export const AREA_LABELS: Record<Area, string> = {
   purchaseOrders: 'Purchase Orders (LPOs)',
   suppliers: 'Suppliers (deposits, bills, locations)',
   expenses: 'Expenses (purchases, deductions, other)',
+  entryTypes: 'Expense & Income Types',
+  pettyCash: 'Petty Cash',
   addresses: 'Addresses',
   deliveries: 'Deliveries (heat map)',
-  reports: 'Reports / Dashboard',
+  reports: 'Dashboard',
+  dailyReports: 'Reports (daily PDF downloads)',
   users: 'Users & Roles',
   settings: 'Settings (outlets, riders)',
   archive: 'Archive to Google Sheets',
@@ -45,6 +48,9 @@ export const FALLBACK_AREA: Record<string, string> = {
   categories: 'inventory',
   purchaseOrders: 'purchases',
   archive: 'settings',
+  entryTypes: 'expenses',
+  pettyCash: 'expenses',
+  dailyReports: 'reports',
 };
 
 export function fullPermissions(): PermMatrix {

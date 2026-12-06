@@ -1,6 +1,11 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { getStorages, saveStorage, transferStock, getProducts, adjustStorageStock, importStorageStock } from 'zitejs/api';
+import { Link } from '@tanstack/react-router';
+import { getStorages } from '../functions/getStorages.functions';
+import { saveStorage } from '../functions/saveStorage.functions';
+import { transferStock } from '../functions/transferStock.functions';
+import { getProducts } from '../functions/getProducts.functions';
+import { adjustStorageStock } from '../functions/adjustStorageStock.functions';
+import { importStorageStock } from '../functions/importStorageStock.functions';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -80,7 +85,7 @@ export default function StoragesPage() {
     const hit = storages.length === 0 ? peek<[any, any]>('storages') : undefined;
     if (hit) apply(hit); else setLoading(true);
     try {
-      apply(await remember('storages', Promise.all([getStorages({}), getProducts({})])));
+      apply(await remember('storages', Promise.all([getStorages({ data: {} }), getProducts({ data: {} })])));
     } catch (e: any) {
       toast.error(e.message || 'Failed to load storages');
     } finally {
@@ -132,9 +137,9 @@ export default function StoragesPage() {
     if (!nameValue.trim()) return toast.error('Storage name is required');
     setSavingName(true);
     try {
-      await saveStorage(nameDialog?.id
+      await saveStorage({ data: nameDialog?.id
         ? { action: 'rename', id: nameDialog.id, name: nameValue.trim() }
-        : { action: 'create', name: nameValue.trim() });
+        : { action: 'create', name: nameValue.trim() } });
       toast.success(nameDialog?.id ? 'Storage renamed' : 'Storage created');
       setNameDialog(null);
       load();
@@ -147,7 +152,7 @@ export default function StoragesPage() {
 
   const handleDelete = async (s: StorageLite) => {
     try {
-      await saveStorage({ action: 'delete', id: s.id });
+      await saveStorage({ data: { action: 'delete', id: s.id } });
       toast.success('Storage deleted. Its stock returned to the Office.');
       if (viewId === s.id) setViewId(null);
       load();
@@ -195,7 +200,7 @@ export default function StoragesPage() {
     }
     setTransferring(true);
     try {
-      await transferStock({ fromId, toId, items });
+      await transferStock({ data: { fromId, toId, items } });
       toast.success('Stock transferred');
       setTransferOpen(false);
       load();
@@ -244,7 +249,7 @@ export default function StoragesPage() {
     if (items.length === 0) return toast.error('Change at least one quantity');
     setAdjusting(true);
     try {
-      const res = await adjustStorageStock({ storageId: adjId, items });
+      const res = await adjustStorageStock({ data: { storageId: adjId, items } });
       toast.success(`Stock updated for ${res.adjusted} product${res.adjusted === 1 ? '' : 's'}`);
       setAdjOpen(false);
       load();
@@ -271,7 +276,7 @@ export default function StoragesPage() {
     if (items.length === 0) return toast.error('Nothing would change');
     setBulking(true);
     try {
-      const res = await adjustStorageStock({ storageId: viewing.id, items });
+      const res = await adjustStorageStock({ data: { storageId: viewing.id, items } });
       toast.success(`Updated ${res.adjusted} product${res.adjusted === 1 ? '' : 's'}`);
       setBulkOpen(false);
       setBulkQty('');
@@ -299,7 +304,7 @@ export default function StoragesPage() {
   };
 
   const runImport = async (rows: Record<string, string>[]) => {
-    const res = await importStorageStock({ rows });
+    const res = await importStorageStock({ data: { rows } });
     return { imported: res.imported, updated: res.updated, skipped: res.skipped, errors: res.errors };
   };
 
@@ -313,7 +318,7 @@ export default function StoragesPage() {
         <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Transfer from here" onClick={() => openTransfer(s.id)}><ArrowRightLeft className="w-3.5 h-3.5" /></Button>
       )}
       {canBackdate && (
-        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-amber-400" title="Manage stock" onClick={() => openView(s.id)}><PackagePlus className="w-3.5 h-3.5" /></Button>
+        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-secondary" title="Manage stock" onClick={() => openView(s.id)}><PackagePlus className="w-3.5 h-3.5" /></Button>
       )}
       <div className="ml-auto flex">
         {can('inventory', 'edit') && s.type !== 'rider' && (
@@ -352,12 +357,12 @@ export default function StoragesPage() {
           )}
           {can('inventory', 'create') && <Button variant="outline" size="sm" onClick={() => openName()}><Plus className="w-4 h-4 mr-1" /> Add Storage</Button>}
           {can('inventory', 'export') && (
-            <Button variant="outline" size="sm" className="border-pink-500 text-pink-400 hover:bg-pink-500/10" onClick={() => handleExport()}>
+            <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={() => handleExport()}>
               <Download className="w-4 h-4 mr-1" /> Export
             </Button>
           )}
           {canBackdate && (
-            <Button variant="outline" size="sm" className="border-green-500 text-green-400 hover:bg-green-500/10" onClick={() => setImportOpen(true)}>
+            <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}>
               <Upload className="w-4 h-4 mr-1" /> Import
             </Button>
           )}
@@ -381,9 +386,9 @@ export default function StoragesPage() {
                       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Units</p>
                       <p className="text-lg font-bold text-primary break-words">{t.units.toLocaleString()}</p>
                     </div>
-                    <div className="rounded-md bg-pink-500/5 border border-pink-500/20 px-2 py-2.5">
+                    <div className="rounded-md bg-primary/5 border border-primary/20 px-2 py-2.5">
                       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Products</p>
-                      <p className="text-lg font-bold text-pink-500 break-words">{t.products.toLocaleString()}</p>
+                      <p className="text-lg font-bold text-primary break-words">{t.products.toLocaleString()}</p>
                     </div>
                   </div>
                   <div className="border-t border-border pt-2 mt-auto">{storageActions(s)}</div>
@@ -410,7 +415,7 @@ export default function StoragesPage() {
                   <tr key={s.id} className={`border-b border-border hover:bg-muted/30 ${viewId === s.id ? 'bg-primary/5' : ''}`}>
                     <td className="p-3 font-medium text-foreground break-words whitespace-normal">{s.name}</td>
                     <td className="p-3 text-right font-semibold text-primary">{t.units.toLocaleString()}</td>
-                    <td className="p-3 text-right font-semibold text-pink-500">{t.products.toLocaleString()}</td>
+                    <td className="p-3 text-right font-semibold text-primary">{t.products.toLocaleString()}</td>
                     <td className="p-3">{storageActions(s)}</td>
                   </tr>
                 );
@@ -438,12 +443,12 @@ export default function StoragesPage() {
                     </Button>
                   )}
                   {can('inventory', 'export') && (
-                    <Button variant="outline" size="sm" className="border-pink-500 text-pink-400 hover:bg-pink-500/10" onClick={() => handleExport(viewing)}>
+                    <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={() => handleExport(viewing)}>
                       <Download className="w-4 h-4 mr-1" /> Export
                     </Button>
                   )}
                   {canBackdate && (
-                    <Button variant="outline" size="sm" className="border-green-500 text-green-400 hover:bg-green-500/10" onClick={() => setImportOpen(true)}>
+                    <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}>
                       <Upload className="w-4 h-4 mr-1" /> Import
                     </Button>
                   )}
@@ -473,7 +478,7 @@ export default function StoragesPage() {
                         )}
                         <td className="p-3 text-muted-foreground font-mono text-xs break-all">{p.sku}</td>
                         <td className="p-3 text-foreground break-words whitespace-normal">{p.productName}</td>
-                        <td className="p-3 text-right font-semibold text-emerald-400">{n}</td>
+                        <td className="p-3 text-right font-semibold text-accent">{n}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -503,7 +508,7 @@ export default function StoragesPage() {
       <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
         <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><ArrowRightLeft className="w-5 h-5 text-pink-400" /> Transfer Stock</DialogTitle>
+            <DialogTitle className="flex items-center gap-2"><ArrowRightLeft className="w-5 h-5 text-primary" /> Transfer Stock</DialogTitle>
             <DialogDescription>Move stock from one storage to another. Choose both storages, then the SKUs and quantities.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -577,7 +582,7 @@ export default function StoragesPage() {
         <Dialog open={adjOpen} onOpenChange={setAdjOpen}>
           <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2"><PackagePlus className="w-5 h-5 text-amber-400" /> Add Stock</DialogTitle>
+              <DialogTitle className="flex items-center gap-2"><PackagePlus className="w-5 h-5 text-secondary" /> Add Stock</DialogTitle>
               <DialogDescription>Add to a storage's stock, or set new stock levels after a count.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4">

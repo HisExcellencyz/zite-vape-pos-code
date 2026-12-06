@@ -1,9 +1,15 @@
 import { useState, useEffect, useMemo } from 'react';
-import {
-  getPurchaseOrders, savePurchaseOrder, verifyPurchaseOrder,
-  generateLpoPdf, exportLpoCsv, getProducts, getSuppliers, deleteRecord, importLpos,
-  getCategories, manageSupplierSupplies
-} from 'zitejs/api';
+import { getPurchaseOrders } from '../functions/getPurchaseOrders.functions';
+import { savePurchaseOrder } from '../functions/savePurchaseOrder.functions';
+import { verifyPurchaseOrder } from '../functions/verifyPurchaseOrder.functions';
+import { generateLpoPdf } from '../functions/generateLpoPdf.functions';
+import { exportLpoCsv } from '../functions/exportLpoCsv.functions';
+import { getProducts } from '../functions/getProducts.functions';
+import { getSuppliers } from '../functions/getSuppliers.functions';
+import { deleteRecord } from '../functions/deleteRecord.functions';
+import { importLpos } from '../functions/importLpos.functions';
+import { getCategories } from '../functions/getCategories.functions';
+import { manageSupplierSupplies } from '../functions/manageSupplierSupplies.functions';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -56,11 +62,11 @@ interface Supplier { id: string; supplierName?: string; }
 interface Supplies { productIds: string[]; categoryIds: string[]; }
 
 const statusColors: Record<string, string> = {
-  draft: 'bg-gray-500/10 text-gray-400 border-gray-500/20',
-  sent: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-  partial: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
-  verified: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  cancelled: 'bg-red-500/10 text-red-400 border-red-500/20',
+  draft: 'bg-muted/10 text-muted-foreground border-border/20',
+  sent: 'bg-accent/10 text-accent border-accent/20',
+  partial: 'bg-secondary/10 text-secondary border-secondary/20',
+  verified: 'bg-accent/10 text-accent border-accent/20',
+  cancelled: 'bg-destructive/10 text-destructive border-destructive/20',
 };
 
 export default function PurchaseOrdersPage() {
@@ -105,10 +111,10 @@ export default function PurchaseOrdersPage() {
     if (hit) apply(hit); else setLoading(true);
     try {
       apply(await remember(key, Promise.all([
-        getPurchaseOrders({ branchId: currentBranch?.id }),
-        getProducts({ branchId: currentBranch?.id }),
-        getSuppliers({}),
-        getCategories({}),
+        getPurchaseOrders({ data: { branchId: currentBranch?.id } }),
+        getProducts({ data: { branchId: currentBranch?.id } }),
+        getSuppliers({ data: {} }),
+        getCategories({ data: {} }),
       ])));
     } finally { setLoading(false); }
   };
@@ -120,7 +126,7 @@ export default function PurchaseOrdersPage() {
     if (!supplierId) { setSupplies(null); return; }
     let off = false;
     setSupplies(null);
-    manageSupplierSupplies({ action: 'get', supplierId })
+    manageSupplierSupplies({ data: { action: 'get', supplierId } })
       .then(r => { if (!off) setSupplies({ productIds: r.productIds, categoryIds: r.categoryIds }); })
       .catch(() => { if (!off) setSupplies({ productIds: [], categoryIds: [] }); });
     return () => { off = true; };
@@ -174,7 +180,7 @@ export default function PurchaseOrdersPage() {
     if (items.length === 0) return toast.error('Add at least one product');
     setSaving(true);
     try {
-      await savePurchaseOrder({
+      await savePurchaseOrder({ data: {
         id: editId,
         supplierId,
         branchId: currentBranch?.id,
@@ -182,7 +188,7 @@ export default function PurchaseOrdersPage() {
         expectedDeliveryDate: expectedDate ? format(expectedDate, 'yyyy-MM-dd') : undefined,
         notes: notes || undefined,
         items,
-      });
+      } });
       toast.success(editId ? 'LPO updated' : 'LPO created');
       setShowForm(false);
       load();
@@ -201,7 +207,7 @@ export default function PurchaseOrdersPage() {
     if (!showVerify) return;
     setVerifying(true);
     try {
-      const res = await verifyPurchaseOrder({ orderId: showVerify.id, items: verifyItems.map(i => ({ ...i, verified: i.verified ?? false, verifiedQty: i.verifiedQty ?? 0 })) });
+      const res = await verifyPurchaseOrder({ data: { orderId: showVerify.id, items: verifyItems.map(i => ({ ...i, verified: i.verified ?? false, verifiedQty: i.verifiedQty ?? 0 })) } });
       toast.success(res.message);
       setShowVerify(null);
       load();
@@ -212,7 +218,7 @@ export default function PurchaseOrdersPage() {
   const handleDownloadPdf = async (o: PurchaseOrder, branded = true) => {
     try {
       toast.info(`Generating ${branded ? 'branded' : 'unbranded'} PDF...`);
-      const res = await generateLpoPdf({ orderId: o.id, branded });
+      const res = await generateLpoPdf({ data: { orderId: o.id, branded } });
       const link = document.createElement('a');
       link.href = res.url;
       link.download = `${o.lpoNumber || 'LPO'}${branded ? '' : '-unbranded'}.pdf`;
@@ -224,7 +230,7 @@ export default function PurchaseOrdersPage() {
 
   const handleDownloadExcel = async (o: PurchaseOrder) => {
     try {
-      const res = await exportLpoCsv({ orderId: o.id });
+      const res = await exportLpoCsv({ data: { orderId: o.id } });
       downloadCsv(res.csv, res.filename);
       toast.success('Downloaded');
     } catch { toast.error('Export failed'); }
@@ -232,14 +238,14 @@ export default function PurchaseOrdersPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      await deleteRecord({ table: 'purchaseOrders', id });
+      await deleteRecord({ data: { table: 'purchaseOrders', id } });
       toast.success('Deleted');
       load();
     } catch { toast.error('Delete failed'); }
   };
 
   const runImport = async (rows: Record<string, string>[]) => {
-    const res = await importLpos({ rows });
+    const res = await importLpos({ data: { rows } });
     return { imported: res.imported, skipped: res.skipped, errors: res.errors };
   };
 
@@ -293,7 +299,7 @@ export default function PurchaseOrdersPage() {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <ViewToggle value={viewMode} onChange={setViewMode} />
-          {can('purchaseOrders', 'import') && <Button variant="outline" size="sm" className="border-green-500 text-green-400 hover:bg-green-500/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
+          {can('purchaseOrders', 'import') && <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
           {can('purchaseOrders', 'create') && <Button size="sm" onClick={openNewForm}><Plus className="w-4 h-4 mr-1" /> New LPO</Button>}
         </div>
       </div>

@@ -1,3 +1,4 @@
+/// <reference types="google.maps" />
 // Map pins styled like Google Maps' own markers: a teardrop in the given colour
 // with a darker shade of that same colour for the outline and centre dot.
 // The colour passed in always decides the pin colour (e.g. tag colours on routes,

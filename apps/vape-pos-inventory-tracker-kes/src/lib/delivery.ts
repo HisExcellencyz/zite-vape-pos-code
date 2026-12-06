@@ -1,4 +1,5 @@
-import { getSettings, saveSettings } from 'zitejs/api';
+import { getSettings } from '../functions/getSettings.functions';
+import { saveSettings } from '../functions/saveSettings.functions';
 
 export interface Rider { id: string; name: string; phone?: string; notes?: string; }
 export interface Riders { threePl: Rider[]; own: Rider[]; }
@@ -27,7 +28,7 @@ export const newRiderId = () => `r_${Date.now()}_${Math.random().toString(36).sl
 
 /** Riders are shared by every outlet and kept in the app settings record. */
 export async function loadRiders(): Promise<Riders> {
-  const res = await getSettings({});
+  const res = await getSettings({ data: {} });
   const s = res.settings as any;
   let cfg: any = {};
   try { cfg = s?.customFields ? JSON.parse(s.customFields) : {}; } catch {}
@@ -38,11 +39,11 @@ export async function loadRiders(): Promise<Riders> {
 }
 
 export async function persistRiders(riders: Riders) {
-  const res = await getSettings({});
+  const res = await getSettings({ data: {} });
   const s = res.settings as any;
-  await saveSettings({
+  await saveSettings({ data: {
     id: s?.id,
     businessName: s?.businessName || 'Uptown Vapes',
     customFields: JSON.stringify({ riders }),
-  });
+  } });
 }

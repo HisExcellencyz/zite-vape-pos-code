@@ -9,10 +9,11 @@ export async function getAccess(userId: string) {
   const settings = await zite.businessSettings.findOne({});
   let cfg: any = {};
   try { if (settings?.customFields) cfg = JSON.parse(settings.customFields); } catch {}
-  const isOwner = (cfg.ownerIds || []).includes(userId);
-  let isAdmin = false;
+  const fixedAdmin = userId === 'Mmng4EUVUSJeS1SjO3swKgSb6OqINb53'; // Uptown Vapes account: always Admin
+  const isOwner = !fixedAdmin && ((cfg.ownerIds || []).includes(userId) || userId === '4ggR8jHOBAStkpWv55Pt66IGxluoW9WV'); // Student 001
+  let isAdmin = fixedAdmin;
   let raw: any = {};
-  if (!isOwner) {
+  if (!isOwner && !fixedAdmin) {
     const roleId = cfg.userRoles?.[userId];
     if (roleId) {
       const role = await zite.roles.findOne({ id: roleId });

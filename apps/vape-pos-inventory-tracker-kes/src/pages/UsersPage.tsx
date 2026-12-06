@@ -1,5 +1,10 @@
 import { useState, useEffect } from 'react';
-import { getUsers, saveRole, inviteUser, assignRole, revokeInvite, deleteRecord } from 'zitejs/api';
+import { getUsers } from '../functions/getUsers.functions';
+import { saveRole } from '../functions/saveRole.functions';
+import { inviteUser } from '../functions/inviteUser.functions';
+import { assignRole } from '../functions/assignRole.functions';
+import { revokeInvite } from '../functions/revokeInvite.functions';
+import { deleteRecord } from '../functions/deleteRecord.functions';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -81,7 +86,7 @@ export default function UsersPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await getUsers({});
+      const res = await getUsers({ data: {} });
       setUsers(res.users);
       setRoles(res.roles);
     } catch (e: any) { toast.error(e.message || 'Failed to load users'); }
@@ -94,12 +99,12 @@ export default function UsersPage() {
     if (!invEmail.trim()) { toast.error('Email required'); return; }
     setInviting(true);
     try {
-      const res = await inviteUser({
+      const res = await inviteUser({ data: {
         email: invEmail.trim(),
         firstName: invFirst.trim() || undefined,
         lastName: invLast.trim() || undefined,
         roleId: invRole || undefined,
-      });
+      } });
       toast.success(res.message);
       setInviteOpen(false);
       setInvEmail(''); setInvFirst(''); setInvLast(''); setInvRole('');
@@ -110,19 +115,19 @@ export default function UsersPage() {
 
   const handleResend = async (u: AppUser) => {
     try {
-      const res = await inviteUser({
+      const res = await inviteUser({ data: {
         email: u.email,
         firstName: u.firstName || undefined,
         lastName: u.lastName || undefined,
         roleId: u.roleId || undefined,
-      });
+      } });
       toast.success(res.message);
     } catch (err: any) { toast.error(err.message || 'Failed to resend'); }
   };
 
   const handleRevoke = async (u: AppUser) => {
     try {
-      await revokeInvite({ email: u.email });
+      await revokeInvite({ data: { email: u.email } });
       toast.success('Invitation cancelled');
       load();
     } catch (err: any) { toast.error(err.message || 'Failed'); }
@@ -130,7 +135,7 @@ export default function UsersPage() {
 
   const handleAssignRole = async (userId: string, roleId: string) => {
     try {
-      await assignRole({ userId, roleId });
+      await assignRole({ data: { userId, roleId } });
       toast.success(roleId === 'none' ? 'Access removed' : 'Role assigned');
       load();
     } catch (err: any) { toast.error(err.message || 'Failed to assign role'); }
@@ -163,14 +168,14 @@ export default function UsersPage() {
   const handleSaveRole = async () => {
     if (!roleName.trim()) { toast.error('Role name required'); return; }
     try {
-      await saveRole({
+      await saveRole({ data: {
         id: editRole?.id,
         roleName: roleName.trim(),
         description: roleDesc.trim() || undefined,
         permissions: JSON.stringify(adminRole ? fullPermissions() : { ...rolePerms, pos: { ...rolePerms.pos, backdate: roleBackdateSales } }),
         isDefault: roleDefault,
         active: true,
-      });
+      } });
       toast.success(editRole ? 'Role updated' : 'Role created');
       setRoleOpen(false);
       load();
@@ -179,7 +184,7 @@ export default function UsersPage() {
 
   const handleDeleteRole = async (id: string) => {
     try {
-      await deleteRecord({ table: 'roles', id });
+      await deleteRecord({ data: { table: 'roles', id } });
       toast.success('Role deleted');
       load();
     } catch { toast.error('Delete failed'); }
@@ -199,9 +204,9 @@ export default function UsersPage() {
 
   const statusBadge = (u: AppUser) => {
     const cls =
-      u.status === 'Verified' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-      : u.status === 'Invited' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-      : 'bg-pink-500/10 text-pink-400 border-pink-500/20';
+      u.status === 'Verified' ? 'bg-accent/10 text-accent border-accent/20'
+      : u.status === 'Invited' ? 'bg-secondary/10 text-secondary border-secondary/20'
+      : 'bg-primary/10 text-primary border-primary/20';
     return <Badge variant="secondary" className={`text-xs ${cls}`}>{u.status || 'Unverified'}</Badge>;
   };
 
@@ -261,7 +266,7 @@ export default function UsersPage() {
           <div className="flex items-center gap-3 flex-wrap">
             <SearchInput placeholder="Search users..." value={search} onChange={setSearch} className="flex-1 min-w-[200px] max-w-sm" />
             <div className="flex gap-2 ml-auto">
-              <Button variant="outline" size="sm" className="border-pink-500 text-pink-400 hover:bg-pink-500/10" onClick={handleExportUsers}>
+              <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={handleExportUsers}>
                 <Download className="w-4 h-4 mr-1" /> Export
               </Button>
               <Button size="sm" onClick={() => setInviteOpen(true)}>
@@ -451,10 +456,10 @@ export default function UsersPage() {
                   Roles with "admin" in the name always get every permission (including changing dates and backdating), the same as the Owner, so the boxes below are locked.
                 </p>
               )}
-              <div className="overflow-x-auto rounded-lg border border-border">
+              <div className="overflow-auto max-h-[50vh] rounded-lg border border-border">
                 <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-muted/50 text-muted-foreground">
+                  <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_hsl(var(--border))]">
+                    <tr className="bg-muted text-muted-foreground">
                       <th className="p-2 text-left font-medium">Area</th>
                       {ACTIONS.map(a => <th key={a} className="p-2 text-center font-medium capitalize">{a}</th>)}
                     </tr>
@@ -469,7 +474,7 @@ export default function UsersPage() {
                               onClick={() => togglePerm(area, action)}
                               disabled={adminRole}
                               className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
-                                (adminRole || rolePerms[area]?.[action]) ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30' : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+                                (adminRole || rolePerms[area]?.[action]) ? 'bg-accent/20 text-accent hover:bg-accent/30' : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                               }`}
                             >
                               {(adminRole || rolePerms[area]?.[action]) ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
@@ -500,10 +505,10 @@ export default function UsersPage() {
 
 function PermissionsGrid({ perms }: { perms: PermMatrix }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="overflow-auto max-h-[60vh] rounded-lg border border-border">
       <table className="w-full text-xs">
-        <thead>
-          <tr className="bg-muted/50 text-muted-foreground">
+        <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_hsl(var(--border))]">
+          <tr className="bg-muted text-muted-foreground">
             <th className="p-1.5 text-left font-medium">Area</th>
             {ACTIONS.map(a => <th key={a} className="p-1.5 text-center font-medium capitalize">{a}</th>)}
           </tr>
@@ -514,7 +519,7 @@ function PermissionsGrid({ perms }: { perms: PermMatrix }) {
               <td className="p-1.5 font-medium text-foreground">{AREA_LABELS[area]}</td>
               {ACTIONS.map(action => (
                 <td key={action} className="p-1.5 text-center">
-                  {perms[area]?.[action] ? <Check className="w-3.5 h-3.5 text-green-400 mx-auto" /> : <span className="text-muted-foreground/40">—</span>}
+                  {perms[area]?.[action] ? <Check className="w-3.5 h-3.5 text-accent mx-auto" /> : <span className="text-muted-foreground/40">—</span>}
                 </td>
               ))}
             </tr>

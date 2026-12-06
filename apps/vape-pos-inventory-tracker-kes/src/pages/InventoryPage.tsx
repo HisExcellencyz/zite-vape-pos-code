@@ -1,7 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useBranch } from '../hooks/useBranch';
 import { keyOf, peek, remember } from '../lib/listCache';
-import { getProducts, getCategories, saveProduct, deleteRecord, exportCsv, importCsv, bulkUpdateProducts, bulkDeleteRecords, uploadProductImage } from 'zitejs/api';
+import { getProducts } from '../functions/getProducts.functions';
+import { getCategories } from '../functions/getCategories.functions';
+import { saveProduct } from '../functions/saveProduct.functions';
+import { deleteRecord } from '../functions/deleteRecord.functions';
+import { exportCsv } from '../functions/exportCsv.functions';
+import { importCsv } from '../functions/importCsv.functions';
+import { bulkUpdateProducts } from '../functions/bulkUpdateProducts.functions';
+import { bulkDeleteRecords } from '../functions/bulkDeleteRecords.functions';
+import { uploadProductImage } from '../functions/uploadProductImage.functions';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -11,14 +19,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@project/components/ui/alert-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
 import { Search, Plus, Download, Upload, Package, Pencil, Trash2, CheckSquare, ArrowUp, ArrowDown, FolderTree, Warehouse } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { downloadCsv } from '../lib/exportHelper';
 import { normalizeImageUrl, isDirectImageUrl, isHttpUrl } from '../lib/imageUrl';
 import ViewToggle, { useViewMode } from '../components/ViewToggle';
 import ImportDialog from '../components/ImportDialog';
 import ProductImage from '../components/ProductImage';
-import { getInventoryValuation, GetInventoryValuationOutputType, getProductSalesSummary } from 'zitejs/api';
+import { getInventoryValuation, type GetInventoryValuationOutputType } from '../functions/getInventoryValuation.functions';
+import { getProductSalesSummary } from '../functions/getProductSalesSummary.functions';
 import { useTableControls, TableControls, SortTh, FieldDef } from '../components/TableControls';
 import DateRangeFilter, { Range, eatBounds } from '../components/DateRangeFilter';
 import SummaryTiles from '../components/SummaryTiles';
@@ -116,7 +125,7 @@ export default function InventoryPage() {
     const hit = products.length === 0 ? peek<[any, any]>(key) : undefined;
     if (hit) apply(hit); else setLoading(true);
     try {
-      apply(await remember(key, Promise.all([getProducts(args), getCategories({})])));
+      apply(await remember(key, Promise.all([getProducts({ data: args ?? {} }), getCategories({ data: {} })])));
     } catch {
       toast.error('Failed to load products');
     } finally {
@@ -153,7 +162,7 @@ export default function InventoryPage() {
     }
     setSaving(true);
     try {
-      const res: any = await saveProduct({
+      const res: any = await saveProduct({ data: {
         branchId: currentBranch?.id,
         id: editing?.id,
         productName: formName,
@@ -163,7 +172,7 @@ export default function InventoryPage() {
         stockQuantity: Number(formStock),
         category: formCategory || undefined,
         description: formDescription || undefined,
-      });
+      } });
       const productId = editing?.id || res?.product?.id;
 
       const originalUrl = editing ? (photoOf(editing) || '') : '';
@@ -176,10 +185,10 @@ export default function InventoryPage() {
             if (!isHttpUrl(normalized)) {
               toast.warning('Product saved, but the photo link must start with http:// or https:// — photo not updated.');
             } else {
-              await uploadProductImage({ productId, imageUrl: normalized, filename: `${formSku}.jpg` });
+              await uploadProductImage({ data: { productId, imageUrl: normalized, filename: `${formSku}.jpg` } });
             }
           } else {
-            await uploadProductImage({ productId, remove: true });
+            await uploadProductImage({ data: { productId, remove: true } });
           }
         } catch (err: any) {
           toast.warning(`Product saved, but the photo failed: ${err.message || 'upload error'}`);
@@ -198,7 +207,7 @@ export default function InventoryPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      await deleteRecord({ table: 'products', id });
+      await deleteRecord({ data: { table: 'products', id } });
       toast.success('Product deleted');
       load();
     } catch {
@@ -208,14 +217,14 @@ export default function InventoryPage() {
 
   const handleExport = async () => {
     try {
-      const res = await exportCsv({ table: 'products' });
+      const res = await exportCsv({ data: { table: 'products' } });
       downloadCsv(res.csv, res.filename);
       toast.success('Exported');
     } catch { toast.error('Export failed'); }
   };
 
   const runImport = async (rows: Record<string, string>[]) => {
-    const res = await importCsv({ table: 'products', rows });
+    const res = await importCsv({ data: { table: 'products', rows } });
     return { imported: res.imported, updated: res.updated, errors: res.errors };
   };
 
@@ -225,17 +234,17 @@ export default function InventoryPage() {
     if (bulkAction === 'assignCategory' && !bulkCategory) return toast.error('Select a category');
     try {
       if (bulkAction === 'delete') {
-        const res = await bulkDeleteRecords({ table: 'products', ids: Array.from(selectedIds) });
+        const res = await bulkDeleteRecords({ data: { table: 'products', ids: Array.from(selectedIds) } });
         toast.success(`Deleted ${res.deleted} products`);
       } else {
-        await bulkUpdateProducts({
+        await bulkUpdateProducts({ data: {
           productIds: Array.from(selectedIds),
           action: bulkAction as any,
           stockQuantity: bulkAction === 'updateStock' ? Number(bulkStock) : undefined,
           costPrice: bulkAction === 'updatePrices' ? Number(bulkCost) || undefined : undefined,
           sellingPrice: bulkAction === 'updatePrices' ? Number(bulkSelling) || undefined : undefined,
           categoryId: bulkAction === 'assignCategory' ? bulkCategory : undefined,
-        });
+        } });
         toast.success(`Updated ${selectedIds.size} products`);
       }
       setSelectedIds(new Set());
@@ -265,9 +274,9 @@ export default function InventoryPage() {
     const end = range.end ? new Date(b.to).toISOString() : undefined;
     const productIds = categoryFilter ? shown.map(p => p.id) : undefined;
     let live = true;
-    getInventoryValuation({ branchId: currentBranch?.id, start, end, productIds })
+    getInventoryValuation({ data: { branchId: currentBranch?.id, start, end, productIds } })
       .then(v => { if (live) setValuation(v); }).catch(() => { if (live) setValuation(null); });
-    getProductSalesSummary({ branchId: currentBranch?.id, start, end })
+    getProductSalesSummary({ data: { branchId: currentBranch?.id, start, end } })
       .then(r => { if (live) setSold(r.byProduct); }).catch(() => {});
     return () => { live = false; };
   }, [range.start?.getTime(), range.end?.getTime(), currentBranch?.id, categoryFilter, shownKey]);
@@ -304,7 +313,7 @@ export default function InventoryPage() {
   );
 
   const statusBadge = (p: Product) => (
-    <Badge variant={p.status === 'Active' ? 'default' : 'secondary'} className={p.status === 'Active' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}>
+    <Badge variant={p.status === 'Active' ? 'default' : 'secondary'} className={p.status === 'Active' ? 'bg-accent/10 text-accent border-accent/20' : 'bg-destructive/10 text-destructive border-destructive/20'}>
       {p.status}
     </Badge>
   );
@@ -326,8 +335,8 @@ export default function InventoryPage() {
               <CheckSquare className="w-4 h-4 mr-1" /> Bulk Actions ({selectedIds.size})
             </Button>
           )}
-          {can('inventory', 'export') && <Button variant="outline" size="sm" className="border-pink-500 text-pink-400 hover:bg-pink-500/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
-          {can('inventory', 'import') && <Button variant="outline" size="sm" className="border-green-500 text-green-400 hover:bg-green-500/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
+          {can('inventory', 'export') && <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
+          {can('inventory', 'import') && <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
           {can('categories', 'view') && <Button asChild variant="outline" size="sm"><Link to="/categories"><FolderTree className="w-4 h-4 mr-1" /> Categories</Link></Button>}
           {can('inventory', 'view') && <Button asChild variant="outline" size="sm"><Link to="/storages"><Warehouse className="w-4 h-4 mr-1" /> Storages</Link></Button>}
           {can('inventory', 'create') && <Button size="sm" onClick={openNew}><Plus className="w-4 h-4 mr-1" /> Add Product</Button>}
@@ -412,7 +421,7 @@ export default function InventoryPage() {
                         <td className="p-3 text-right text-muted-foreground whitespace-nowrap">{fmt(p.costPrice)}</td>
                         <td className="p-3 text-right text-foreground whitespace-nowrap">{fmt(p.sellingPrice)}</td>
                         <td className="p-3 text-right">
-                          <span className={p.stockQuantity && p.stockQuantity > 0 ? 'text-emerald-400' : 'text-red-400'}>{p.stockQuantity || 0}</span>
+                          <span className={p.stockQuantity && p.stockQuantity > 0 ? 'text-accent' : 'text-destructive'}>{p.stockQuantity || 0}</span>
                         </td>
                         <td className="p-3 text-center">{statusBadge(p)}</td>
                         <td className="p-3 text-right">{renderActions(p)}</td>
@@ -471,7 +480,7 @@ export default function InventoryPage() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-muted-foreground">Stock</p>
-                      <p className={`font-semibold ${p.stockQuantity && p.stockQuantity > 0 ? 'text-emerald-400' : 'text-red-400'}`}>{p.stockQuantity || 0}</p>
+                      <p className={`font-semibold ${p.stockQuantity && p.stockQuantity > 0 ? 'text-accent' : 'text-destructive'}`}>{p.stockQuantity || 0}</p>
                     </div>
                   </div>
                   <div className="border-t border-border pt-1">{renderActions(p)}</div>
@@ -516,7 +525,7 @@ export default function InventoryPage() {
                   placeholder="https://example.com/photo.jpg"
                 />
                 {formImageUrl && !isDirectImageUrl(normalizedFormUrl) && (
-                  <p className="text-[11px] text-amber-400">
+                  <p className="text-[11px] text-secondary">
                     This looks like a page link rather than a direct image link. If the photo doesn't appear after saving, use the direct image address instead (right-click the photo → "Copy Image Address").
                   </p>
                 )}
@@ -557,7 +566,7 @@ export default function InventoryPage() {
               </div>
             </div>
             {(Number(formCost) === 0 || Number(formSelling) === 0) && formCost !== '' && formSelling !== '' && (
-              <p className="text-xs text-amber-400">A product with a 0 cost or selling price is saved as Inactive.</p>
+              <p className="text-xs text-secondary">A product with a 0 cost or selling price is saved as Inactive.</p>
             )}
           </div>
           <DialogFooter>

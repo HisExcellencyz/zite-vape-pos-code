@@ -1,10 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
+    /* Auto-restored theme variables */
+    --shadow-rgb: 0 0 0;
+
     /* Auto-restored theme variables */
     --shadow-x: 0px;
     --shadow-y: 1px;
@@ -23,69 +26,71 @@
 
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Cinzel', 'Plus Jakarta Sans', serif;
+  --font-brand: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
 
-  --background: 220 20% 97%;
-  --foreground: 230 25% 12%;
+  --background: 280 30% 97%;
+  --foreground: 275 40% 11%;
   --card: 0 0% 100%;
-  --card-foreground: 230 25% 12%;
+  --card-foreground: 275 40% 11%;
   --popover: 0 0% 100%;
-  --popover-foreground: 230 25% 12%;
-  --primary: 210 85% 48%;
+  --popover-foreground: 275 40% 11%;
+  --primary: 292 80% 50%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 40 95% 45%;
-  --secondary-foreground: 230 25% 10%;
-  --muted: 220 16% 92%;
-  --muted-foreground: 220 10% 42%;
-  --accent: 160 70% 36%;
+  --secondary: 42 88% 48%;
+  --secondary-foreground: 275 45% 8%;
+  --muted: 280 22% 93%;
+  --muted-foreground: 275 12% 42%;
+  --accent: 198 95% 45%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 0 75% 52%;
+  --destructive: 350 80% 52%;
   --destructive-foreground: 0 0% 100%;
-  --border: 220 15% 86%;
-  --input: 220 15% 86%;
-  --ring: 210 85% 48%;
-  --radius: 0.75rem;
+  --border: 280 20% 87%;
+  --input: 280 20% 87%;
+  --ring: 292 80% 50%;
+  --radius: 0.85rem;
 
-  --chart-1: 210 85% 58%;
-  --chart-2: 45 93% 52%;
-  --chart-3: 335 78% 58%;
-  --chart-4: 160 70% 42%;
-  --chart-5: 280 65% 60%;
+  --chart-1: 292 80% 55%;
+  --chart-2: 42 90% 52%;
+  --chart-3: 198 95% 52%;
+  --chart-4: 262 80% 62%;
+  --chart-5: 320 85% 60%;
 
   --sidebar-background: 0 0% 100%;
-  --sidebar-foreground: 230 25% 15%;
-  --sidebar-primary: 210 85% 58%;
+  --sidebar-foreground: 275 40% 14%;
+  --sidebar-primary: 292 80% 50%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 16% 92%;
-  --sidebar-accent-foreground: 230 25% 12%;
-  --sidebar-border: 220 15% 86%;
-  --sidebar-ring: 335 78% 58%;
+  --sidebar-accent: 280 22% 93%;
+  --sidebar-accent-foreground: 275 40% 11%;
+  --sidebar-border: 280 20% 87%;
+  --sidebar-ring: 42 88% 48%;
 }
 
 .dark {
-  --background: 230 25% 7%;
-  --foreground: 60 20% 94%;
-  --card: 230 25% 10%;
-  --card-foreground: 60 20% 94%;
-  --popover: 230 25% 10%;
-  --popover-foreground: 60 20% 94%;
-  --primary: 210 85% 58%;
+  --background: 275 45% 6%;
+  --foreground: 40 30% 95%;
+  --card: 276 40% 10%;
+  --card-foreground: 40 30% 95%;
+  --popover: 276 40% 10%;
+  --popover-foreground: 40 30% 95%;
+  --primary: 295 85% 62%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 45 93% 52%;
-  --secondary-foreground: 230 25% 7%;
-  --muted: 230 20% 15%;
-  --muted-foreground: 220 15% 55%;
-  --accent: 160 70% 42%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 84% 60%;
+  --secondary: 43 92% 56%;
+  --secondary-foreground: 275 45% 6%;
+  --muted: 276 32% 15%;
+  --muted-foreground: 280 15% 66%;
+  --accent: 196 95% 55%;
+  --accent-foreground: 275 45% 6%;
+  --destructive: 350 85% 60%;
   --destructive-foreground: 0 0% 100%;
-  --border: 230 20% 18%;
-  --input: 230 20% 18%;
-  --ring: 335 78% 58%;
-  --sidebar-background: 230 25% 8%;
-  --sidebar-foreground: 60 20% 88%;
-  --sidebar-accent: 230 20% 15%;
-  --sidebar-accent-foreground: 60 20% 94%;
-  --sidebar-border: 230 20% 15%;
+  --border: 278 30% 19%;
+  --input: 278 30% 19%;
+  --ring: 43 92% 56%;
+  --sidebar-background: 275 45% 7%;
+  --sidebar-foreground: 40 25% 90%;
+  --sidebar-accent: 276 32% 15%;
+  --sidebar-accent-foreground: 40 30% 95%;
+  --sidebar-border: 278 30% 16%;
 }
 
 @layer base {
@@ -106,10 +111,10 @@
 
 @layer base {
   :root {
-    --tone-gold: 45 95% 55%;
-    --tone-pink: 330 85% 62%;
-    --tone-blue: 205 90% 58%;
-    --tone-green: 150 70% 48%;
+    --tone-gold: 43 92% 54%;
+    --tone-pink: 300 85% 62%;
+    --tone-blue: 196 95% 55%;
+    --tone-green: 265 85% 66%;
     --aurora-a: 0.10;
     --aurora-b: 0.07;
   }
@@ -133,7 +138,7 @@
   h1, h2, h3 { letter-spacing: -0.02em; }
   main h1 {
     font-weight: 800;
-    background-image: linear-gradient(100deg, hsl(var(--foreground)) 10%, hsl(var(--primary)) 70%, hsl(var(--secondary)) 100%);
+    background-image: linear-gradient(100deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 45%, hsl(var(--secondary)) 100%);
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
 
@@ -158,7 +163,7 @@
 
   /* Brand gradient text for page titles and logos */
   .text-gradient {
-    background-image: linear-gradient(100deg, hsl(var(--foreground)) 10%, hsl(var(--primary)) 70%, hsl(var(--secondary)) 100%);
+    background-image: linear-gradient(100deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 45%, hsl(var(--secondary)) 100%);
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
 
@@ -186,7 +191,10 @@
   .nav-item:hover { background-color: hsl(var(--glow) / 0.14); color: hsl(var(--foreground)); }
   .nav-item.is-active, .nav-item[aria-current='page'] {
     color: hsl(var(--primary-foreground));
-    background-image: linear-gradient(135deg, hsl(var(--glow)), hsl(var(--glow) / 0.72));
+    background-color: hsl(var(--glow, var(--primary)));
+    background-image: none;
+    font-weight: 600;
+    opacity: 1;
     box-shadow: 0 10px 24px -12px hsl(var(--glow) / 0.9), inset 0 1px 0 hsl(0 0% 100% / 0.22);
   }
   .nav-item.is-active::before, .nav-item[aria-current='page']::before {
@@ -393,5 +401,47 @@
     background-color: hsl(var(--muted)) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Uptown Drinks O'Clock brand type: Cinzel gold serif for headings, Orbitron for the wordmark */
+@layer base {
+  main h1, [role='dialog'] h2, .card-title, .section-title { font-family: var(--font-display); letter-spacing: 0.02em; }
+  .text-gradient { font-family: var(--font-brand); letter-spacing: 0.04em; }
+  .dark .glass { background-color: hsl(var(--card) / 0.6); box-shadow: 0 0 0 1px hsl(var(--secondary) / 0.12), 0 20px 50px -30px hsl(var(--primary) / 0.7); }
+}
+
+/* Calm surfaces: plain cards and tiles — one neutral border, no rotating glows,
+   no coloured values or dots. Brand colour is kept for actions and navigation. */
+@layer components {
+  .bg-card.border, .tile, .stat-tile {
+    background-image: none !important;
+    background-clip: padding-box !important;
+    border-color: hsl(var(--border)) !important;
+  }
+  .bg-card.border:hover, .bg-card.rounded-xl:hover, .bg-card.rounded-2xl:hover, .tile:hover, .stat-tile:hover {
+    border-color: hsl(var(--primary) / 0.35) !important;
+    box-shadow: 0 6px 20px -14px hsl(var(--foreground) / 0.35) !important;
+    transform: none !important;
+  }
+  .stat-tile { box-shadow: 0 1px 2px hsl(var(--foreground) / 0.05) !important; }
+  .stat-tile::before, .stat-tile::after, .stat-tile .stat-label::before { display: none !important; }
+  .stat-tile .stat-value {
+    color: hsl(var(--foreground)) !important;
+    -webkit-text-fill-color: hsl(var(--foreground)) !important;
+    text-shadow: none !important;
+  }
+  /* Background artwork: heavily blurred and faint so it never competes with content */
+  .landing-img { filter: blur(28px) saturate(110%); opacity: 0.18 !important; transform: scale(1.1); animation: none !important; }
+}
+
+/* Distinct outlines on every tile and card, tinted with the selected outlet's brand colour */
+@layer components {
+  .bg-card.border, .tile, .stat-tile {
+    border-width: 1.5px !important;
+    border-color: hsl(var(--primary) / 0.4) !important;
+  }
+  .bg-card.border:hover, .tile:hover, .stat-tile:hover {
+    border-color: hsl(var(--primary) / 0.8) !important;
   }
 }

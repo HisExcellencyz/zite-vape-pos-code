@@ -1,5 +1,6 @@
 import { useState, useEffect, ReactNode } from 'react';
-import { getDashboard, GetDashboardOutputType } from 'zitejs/api';
+import { useQuery } from '@tanstack/react-query';
+import { getDashboard, type GetDashboardOutputType } from '../functions/getDashboard.functions';
 import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
 import { Skeleton } from '@project/components/ui/skeleton';
 import {
@@ -12,7 +13,7 @@ import { cn } from '@project/components/lib/utils';
 import { useBranch } from '../hooks/useBranch';
 
 const fmt = (n: number) => 'KES ' + n.toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-2))', 'hsl(var(--chart-5))', '#64748b', '#f97316', '#06b6d4'];
+const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-2))', 'hsl(var(--chart-5))', '#8b5cf6', '#f0b429', '#1cb5f2'];
 const AXIS = { fontSize: 10, fill: 'hsl(var(--muted-foreground))' };
 const GRID = 'hsl(var(--border))';
 const TIP = { background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' };
@@ -31,7 +32,7 @@ const BORDER = 2; // the card's 1px top + bottom border
 const rowHeight = (body: number) => HEADER_H + body + PAD_B + BORDER;
 
 type View = 'chart' | 'table';
-const KPI_BG: Record<string, string> = { sky: 'bg-sky-500/15', emerald: 'bg-emerald-500/15', red: 'bg-red-500/15', pink: 'bg-pink-500/15', amber: 'bg-amber-500/15' };
+const KPI_BG: Record<string, string> = { sky: 'bg-accent/15', emerald: 'bg-accent/15', red: 'bg-destructive/15', pink: 'bg-primary/15', amber: 'bg-secondary/15' };
 const KPI_BORDER: Record<string, string> = { sky: 'border-l-sky-500', emerald: 'border-l-emerald-500', red: 'border-l-red-500', pink: 'border-l-pink-500', amber: 'border-l-amber-500' };
 
 /** One row holding two tiles. The row's height is fixed, and both columns are exactly equal width. */
@@ -147,39 +148,35 @@ function useViews() {
 }
 
 export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' | 'business' }) {
-  const [data, setData] = useState<GetDashboardOutputType | null>(null);
-  const [loading, setLoading] = useState(true);
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
   const { currentBranch } = useBranch();
   const views = useViews();
   const branchId = scope === 'business' ? undefined : currentBranch?.id;
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      // Inclusive whole-day range in East African Time (UTC+3)
-      const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      setData(await getDashboard({
-        startDate: startDate ? new Date(`${day(startDate)}T00:00:00.000+03:00`).toISOString() : undefined,
-        endDate: endDate ? new Date(`${day(endDate)}T23:59:59.999+03:00`).toISOString() : undefined,
-        branchId,
-      }));
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
+  // Inclusive whole-day range in East African Time (UTC+3)
+  const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const args = {
+    startDate: startDate ? new Date(`${day(startDate)}T00:00:00.000+03:00`).toISOString() : undefined,
+    endDate: endDate ? new Date(`${day(endDate)}T23:59:59.999+03:00`).toISOString() : undefined,
+    branchId,
   };
-
-  // Reloads automatically whenever the outlet or the chosen dates change.
-  useEffect(() => { if (scope === 'business' || currentBranch) load(); }, [branchId, scope, startDate?.getTime(), endDate?.getTime()]);
+  // Reloads automatically whenever the outlet or the chosen dates change; revisits show the cached figures at once.
+  const query = useQuery({
+    queryKey: ['dashboard', scope, args],
+    queryFn: () => getDashboard({ data: args }),
+    enabled: scope === 'business' || !!currentBranch,
+  });
+  const data: GetDashboardOutputType | null = query.data ?? null;
+  const loading = query.isPending;
+  const load = () => { void query.refetch(); };
+  useEffect(() => { if (query.error) console.error(query.error); }, [query.error]);
 
   const kpis = data ? [
-    { label: 'Total Sales', value: fmt(data.totalRevenue), icon: ShoppingCart, color: 'text-sky-500', tint: 'sky', change: `${data.totalSales} orders, before discounts` },
-    { label: 'Profit / Loss', value: fmt(data.profitLoss), icon: data.profitLoss >= 0 ? TrendingUp : TrendingDown, color: data.profitLoss >= 0 ? 'text-emerald-500' : 'text-red-500', tint: data.profitLoss >= 0 ? 'emerald' : 'red', change: data.profitLoss >= 0 ? 'Profit' : 'Loss' },
-    { label: 'Total Expenses', value: fmt(data.totalExpenses), icon: DollarSign, color: 'text-pink-500', tint: 'pink', change: `Incl. ${fmt(data.totalPurchases)} purchases, ${fmt(data.totalDiscounts || 0)} discounts` },
-    { label: 'Stock Value', value: fmt(data.stockValue), icon: Package, color: 'text-amber-500', tint: 'amber', change: 'At cost price' },
+    { label: 'Total Sales', value: fmt(data.totalRevenue), icon: ShoppingCart, color: 'text-accent', tint: 'sky', change: `${data.totalSales} orders, before discounts` },
+    { label: 'Profit / Loss', value: fmt(data.profitLoss), icon: data.profitLoss >= 0 ? TrendingUp : TrendingDown, color: data.profitLoss >= 0 ? 'text-accent' : 'text-destructive', tint: data.profitLoss >= 0 ? 'emerald' : 'red', change: data.profitLoss >= 0 ? 'Profit' : 'Loss' },
+    { label: 'Total Expenses', value: fmt(data.totalExpenses), icon: DollarSign, color: 'text-primary', tint: 'pink', change: `Incl. ${fmt(data.totalPurchases)} purchases, ${fmt(data.totalDiscounts || 0)} discounts` },
+    { label: 'Stock Value', value: fmt(data.stockValue), icon: Package, color: 'text-secondary', tint: 'amber', change: 'At cost price' },
   ] : [];
 
   const d = data?.deliveryStats;

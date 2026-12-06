@@ -1,5 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
-import { getProducts, getCategories, getCustomers, getCustomerDetails, createSale, saveCustomer, getSales, manageHeldOrders, manageSupplierBills, getStorages, getProductSalesSummary } from 'zitejs/api';
+import { getProducts } from '../functions/getProducts.functions';
+import { getCategories } from '../functions/getCategories.functions';
+import { getCustomers } from '../functions/getCustomers.functions';
+import { getCustomerDetails } from '../functions/getCustomerDetails.functions';
+import { createSale } from '../functions/createSale.functions';
+import { saveCustomer } from '../functions/saveCustomer.functions';
+import { getSales } from '../functions/getSales.functions';
+import { manageHeldOrders } from '../functions/manageHeldOrders.functions';
+import { manageSupplierBills } from '../functions/manageSupplierBills.functions';
+import { getStorages } from '../functions/getStorages.functions';
+import { getProductSalesSummary } from '../functions/getProductSalesSummary.functions';
 import { StorageLite, StockMap, storageBreakdown } from '../lib/storageMath';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -206,10 +216,10 @@ function FeeTile({ label, on, onToggle, value, onValue, onCls, offCls, title }: 
   );
 }
 
-const AMBER_ON = 'border-amber-500 bg-amber-500 text-white';
-const AMBER_OFF = 'border-border text-muted-foreground hover:border-amber-500/60';
-const PINK_ON = 'border-pink-500 bg-pink-500 text-white';
-const PINK_OFF = 'border-border text-muted-foreground hover:border-pink-500/60';
+const AMBER_ON = 'border-secondary bg-secondary text-white';
+const AMBER_OFF = 'border-border text-muted-foreground hover:border-secondary/60';
+const PINK_ON = 'border-primary bg-primary text-white';
+const PINK_OFF = 'border-border text-muted-foreground hover:border-primary/60';
 
 export default function POSPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -280,7 +290,7 @@ export default function POSPage() {
   // Storages (Office, custom storages, own riders) and the stock each one holds.
   const [storages, setStorages] = useState<StorageLite[]>([]);
   const [stockMap, setStockMap] = useState<StockMap>({});
-  const loadStorages = () => getStorages({}).then(r => { setStorages((r.storages || []) as StorageLite[]); setStockMap((r.stock || {}) as StockMap); }).catch(() => {});
+  const loadStorages = () => getStorages({ data: {} }).then(r => { setStorages((r.storages || []) as StorageLite[]); setStockMap((r.stock || {}) as StockMap); }).catch(() => {});
   useEffect(() => { loadStorages(); }, []);
   const storageLine = (p: Product) =>
     storageBreakdown(storages, stockMap, p.id, p.stockQuantity || 0).map(x => `${x.storage.name} ${x.qty}`).join(' · ');
@@ -296,15 +306,15 @@ export default function POSPage() {
     if (!categoryFilter) return;
     const b = eatBounds(range);
     let live = true;
-    getProductSalesSummary({
+    getProductSalesSummary({ data: {
       branchId: currentBranch?.id,
       start: range.start ? new Date(b.from).toISOString() : undefined,
       end: range.end ? new Date(b.to).toISOString() : undefined,
-    }).then(r => { if (live) setCatSold(r.byProduct); }).catch(() => {});
+    } }).then(r => { if (live) setCatSold(r.byProduct); }).catch(() => {});
     return () => { live = false; };
   }, [categoryFilter, range.start?.getTime(), range.end?.getTime(), currentBranch?.id]);
   const [recentSales, setRecentSales] = useState<any[]>([]);
-  const loadSales = () => getSales({ branchId: currentBranch?.id }).then(r => setRecentSales(r.sales)).catch(() => {});
+  const loadSales = () => getSales({ data: { branchId: currentBranch?.id } }).then(r => setRecentSales(r.sales)).catch(() => {});
   useEffect(() => { loadSales(); }, [currentBranch?.id]);
 
   // ── On-hold (pending) orders ──
@@ -313,7 +323,7 @@ export default function POSPage() {
   const [holding, setHolding] = useState(false);
   const [mergedIds, setMergedIds] = useState<string[]>([]);
   const loadHeld = () =>
-    manageHeldOrders({ action: 'list', branchId: currentBranch?.id })
+    manageHeldOrders({ data: { action: 'list', branchId: currentBranch?.id } })
       .then(r => setHeldOrders(r.orders as HeldOrder[]))
       .catch(() => {});
   // Refresh held orders every 2 minutes, only while the POS tab is on screen,
@@ -364,14 +374,14 @@ export default function POSPage() {
     };
     const hit = peek<[any, any]>(key);
     if (hit) apply(hit);
-    remember(key, Promise.all([getProducts({ status: 'Active', branchId: currentBranch?.id }), getCustomers({})])).then(apply).catch(() => {});
+    remember(key, Promise.all([getProducts({ data: { status: 'Active', branchId: currentBranch?.id } }), getCustomers({ data: {} })])).then(apply).catch(() => {});
     return () => { live = false; };
   }, [currentBranch?.id]);
 
   useEffect(() => {
     const hit = peek<any>('categories');
     if (hit) setCategories(hit.categories as CategoryLite[]);
-    remember('categories', getCategories({})).then(r => setCategories(r.categories as CategoryLite[])).catch(() => {});
+    remember('categories', getCategories({ data: {} })).then(r => setCategories(r.categories as CategoryLite[])).catch(() => {});
   }, []);
 
   const filtered = products.filter(p =>
@@ -427,12 +437,15 @@ export default function POSPage() {
   const payable = total + deliveryFee + extraTotal;
 
   // Amount (KES) of a deduction on this order. The Rider Fee can be edited per order; the others follow the outlet setup.
+  // Own riders default to a rider charge of 0 (it can still be edited per order).
+  const baseDeduction = (d: Commission) =>
+    isRiderFeeName(d.name) && rider?.type === 'own' ? 0 : commissionAmount(d, total);
   const deductionAmountText = (d: Commission) =>
-    isRiderFeeName(d.name) && dedAmounts[d.name] !== undefined ? dedAmounts[d.name] : String(commissionAmount(d, total));
+    isRiderFeeName(d.name) && dedAmounts[d.name] !== undefined ? dedAmounts[d.name] : String(baseDeduction(d));
   const deductionAmount = (d: Commission) =>
     isRiderFeeName(d.name) && dedAmounts[d.name] !== undefined
       ? Math.max(0, Number(dedAmounts[d.name]) || 0)
-      : commissionAmount(d, total);
+      : baseDeduction(d);
 
   const appliedDeductions = outletDeductions.filter(d => selectedDeductions.includes(d.name));
   const deductionsTotal = appliedDeductions.reduce((s, d) => s + deductionAmount(d), 0);
@@ -476,7 +489,7 @@ export default function POSPage() {
     const quick = dropFor(c, id);
     if (quick) return quick;
     try {
-      const res: any = await getCustomerDetails({ customerId: c.id });
+      const res: any = await getCustomerDetails({ data: { customerId: c.id } });
       const rec = res?.customer;
       const f = rec?.fields || rec || {};
       const coords = f.coordinates ?? rec?.coordinates;
@@ -553,7 +566,7 @@ export default function POSPage() {
         distanceKm,
         pickupSelections,
       };
-      const res = await manageHeldOrders({ action: 'hold', branchId: currentBranch?.id, order });
+      const res = await manageHeldOrders({ data: { action: 'hold', branchId: currentBranch?.id, order } });
       setHeldOrders(res.orders as HeldOrder[]);
       resetOrder();
       toast.success('Order put on hold');
@@ -567,7 +580,7 @@ export default function POSPage() {
   const resumeHeld = async (h: HeldOrder) => {
     if (cart.length > 0) return toast.error('Hold or clear the current cart before resuming another order');
     try {
-      const res = await manageHeldOrders({ action: 'remove', id: h.id, branchId: currentBranch?.id });
+      const res = await manageHeldOrders({ data: { action: 'remove', id: h.id, branchId: currentBranch?.id } });
       setHeldOrders(res.orders as HeldOrder[]);
       setCart(h.items.map(i => {
         const live = products.find(p => p.id === i.productId);
@@ -615,7 +628,7 @@ export default function POSPage() {
   const deleteHeld = async (h: HeldOrder) => {
     if (!(await confirm({ title: 'Delete this pending order?', description: 'This cannot be undone.', confirmLabel: 'Delete', destructive: true }))) return;
     try {
-      const res = await manageHeldOrders({ action: 'remove', id: h.id, branchId: currentBranch?.id });
+      const res = await manageHeldOrders({ data: { action: 'remove', id: h.id, branchId: currentBranch?.id } });
       setHeldOrders(res.orders as HeldOrder[]);
       setMergedIds(prev => prev.filter(id => id !== h.id));
       setRoutePoints(pts => pts.filter(p => !String(p.id).startsWith(`m_${h.id}_`)));
@@ -691,7 +704,7 @@ export default function POSPage() {
       const stockArgs = { supplierPickedProductIds: supplierPicked, storagePicks, riderId };
 
       const saleDate = backdatedIso();
-      const activeRes = await createSale({
+      const activeRes = await createSale({ data: {
         ...stockArgs,
         saleDate,
         items: cart.map(c => ({ productId: c.product.id, quantity: c.quantity, unitPrice: c.unitPrice })),
@@ -706,7 +719,7 @@ export default function POSPage() {
         extraIncomes: appliedExtras,
         riderType: rider?.type,
         riderName: rider?.name,
-      });
+      } });
       const saleNo = (activeRes.sale as any)?.saleNumber;
 
       // Complete every merged pending order together with this one.
@@ -732,7 +745,7 @@ export default function POSPage() {
           const heldPoints: any[] = [...(h.routePoints || [])];
           const custDrop = routePoints.length > 0 ? await resolveDrop(h.customer, 'x') : null;
           if (custDrop && !heldPoints.some(p => p.tag === 'dropoff' && p.lat === custDrop.lat && p.lng === custDrop.lng)) heldPoints.push(custDrop);
-          await createSale({
+          await createSale({ data: {
             ...stockArgs,
             saleDate,
             items: h.items.map(i => ({ productId: i.productId, quantity: i.quantity, unitPrice: i.unitPrice })),
@@ -747,8 +760,8 @@ export default function POSPage() {
             riderType: rider?.type,
             riderName: rider?.name,
             notes: saleNo ? `Merged delivery with Sale #${saleNo}` : 'Merged delivery',
-          });
-          await manageHeldOrders({ action: 'remove', id: h.id, branchId: currentBranch?.id });
+          } });
+          await manageHeldOrders({ data: { action: 'remove', id: h.id, branchId: currentBranch?.id } });
           completed++;
         } catch (e: any) {
           failed.push(h.customer?.customerName || 'Pending order');
@@ -766,7 +779,7 @@ export default function POSPage() {
       // All pick-up bills are saved in one request.
       if (billable.length > 0) {
         try {
-          const res = await manageSupplierBills({
+          const res = await manageSupplierBills({ data: {
             action: 'addMany',
             bills: billable.map(b => ({
               supplierId: b.supplierId,
@@ -778,7 +791,7 @@ export default function POSPage() {
               saleNumber: saleNo || undefined,
               branchId: currentBranch?.id,
             })),
-          });
+          } });
           billsAdded = res.added || 0;
           const skipped = res.skipped || [];
           billable.filter(b => skipped.includes(b.supplierId)).forEach(b => billIssues.push(b.supplierName));
@@ -805,7 +818,7 @@ export default function POSPage() {
       loadSales();
       loadStorages();
       loadHeld();
-      getProducts({ status: 'Active', branchId: currentBranch?.id })
+      getProducts({ data: { status: 'Active', branchId: currentBranch?.id } })
         .then(prods => setProducts(prods.products as Product[]))
         .catch(() => {});
     } catch (e: any) {
@@ -823,7 +836,7 @@ export default function POSPage() {
     if (!phone) { setDuplicateMatch(null); return; }
     const normalized = normalizePhone(phone);
     try {
-      const res = await getCustomers({ search: normalized });
+      const res = await getCustomers({ data: { search: normalized } });
       const key = phoneDigits(normalized);
       // Same number whatever format it was saved in (0712…, +254 712…, +UDP712…).
       const match = (res.customers as Customer[]).find(c => phoneDigits(c.phoneNumber) === key);
@@ -852,12 +865,12 @@ export default function POSPage() {
     creatingRef.current = true;
     setCreatingCustomer(true);
     try {
-      const res = await saveCustomer({
+      const res = await saveCustomer({ data: {
         customerName: newCustName,
         phoneNumber: newCustPhone,
         address: newCustAddress || undefined,
         coordinates: newCustCoords || undefined,
-      });
+      } });
       const saved = res.customer as Customer;
       setCustomers(prev => (prev.some(c => c.id === saved.id) ? prev : [...prev, saved]));
       setSelectedCustomer(saved);
@@ -1030,7 +1043,7 @@ export default function POSPage() {
               className={`h-8 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${cartTab === 'pending' ? 'bg-background text-foreground shadow' : 'text-muted-foreground hover:text-foreground'}`}
             >
               <Clock className="w-3.5 h-3.5" /> Pending Orders
-              <Badge variant="secondary" className={`text-[10px] px-1.5 py-0 ${heldOrders.length > 0 ? 'bg-amber-500/20 text-amber-400' : ''}`}>{heldOrders.length}</Badge>
+              <Badge variant="secondary" className={`text-[10px] px-1.5 py-0 ${heldOrders.length > 0 ? 'bg-secondary/20 text-secondary' : ''}`}>{heldOrders.length}</Badge>
             </button>
           </div>
 
@@ -1047,9 +1060,9 @@ export default function POSPage() {
                       type="button"
                       onClick={() => setShowCustLocation(true)}
                       title="View or update this customer's saved location"
-                      className="w-6 h-6 rounded-md border border-amber-400/70 flex items-center justify-center hover:bg-amber-400/10"
+                      className="w-6 h-6 rounded-md border border-secondary/70 flex items-center justify-center hover:bg-secondary/10"
                     >
-                      <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                      <MapPin className="w-3.5 h-3.5 text-secondary" />
                     </button>
                     <button onClick={() => setSelectedCustomer(null)}><X className="w-3.5 h-3.5 text-muted-foreground" /></button>
                   </div>
@@ -1057,11 +1070,11 @@ export default function POSPage() {
               ) : (
                 <>
                   <CustomerPicker
-                    className="w-1/2 min-w-0 rounded-md ring-1 ring-pink-400/70"
+                    className="w-1/2 min-w-0 rounded-md ring-1 ring-primary/70"
                     placeholder="Link customer..."
                     onSelect={(c: PickableCustomer) => setSelectedCustomer(c as Customer)}
                   />
-                  <Button size="sm" variant="outline" onClick={() => setShowCustomerDialog(true)} className="h-9 w-1/2 border-amber-400/80 hover:border-amber-400 hover:shadow-[0_0_12px_hsl(45_95%_55%/0.35)]"><UserPlus className="w-3.5 h-3.5 mr-1" /> Add Customer</Button>
+                  <Button size="sm" variant="outline" onClick={() => setShowCustomerDialog(true)} className="h-9 w-1/2 border-secondary/80 hover:border-secondary hover:shadow-[0_0_12px_hsl(45_95%_55%/0.35)]"><UserPlus className="w-3.5 h-3.5 mr-1" /> Add Customer</Button>
                 </>
               )}
             </div>
@@ -1079,7 +1092,7 @@ export default function POSPage() {
               const t = heldTotals(h);
               const merged = mergedIds.includes(h.id);
               return (
-                <div key={h.id} className={`rounded-lg border px-3 py-2 space-y-1.5 ${merged ? 'border-emerald-500/70 bg-emerald-500/5' : 'border-border bg-muted/30'}`}>
+                <div key={h.id} className={`rounded-lg border px-3 py-2 space-y-1.5 ${merged ? 'border-accent/70 bg-accent/5' : 'border-border bg-muted/30'}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-foreground break-words">{h.customer?.customerName || 'Walk-in customer'}</p>
@@ -1094,7 +1107,7 @@ export default function POSPage() {
                     <span className="text-muted-foreground">Total{t.fee + t.extra > 0 ? ' (incl. fees)' : ''}</span>
                     <span className="font-bold text-primary">{fmt(t.payable)}</span>
                   </div>
-                  {merged && <p className="text-[10px] text-emerald-400">Merged</p>}
+                  {merged && <p className="text-[10px] text-accent">Merged</p>}
                   <div className="flex gap-1.5">
                     <Button size="sm" className="h-7 flex-1 text-xs" onClick={() => resumeHeld(h)}><Play className="w-3 h-3 mr-1" /> Resume</Button>
                     <Button size="sm" variant="ghost" className="h-7 text-destructive" onClick={() => deleteHeld(h)}><Trash2 className="w-3.5 h-3.5" /></Button>
@@ -1124,7 +1137,7 @@ export default function POSPage() {
                     <button onClick={() => updateQty(item.product.id, 1)} className="w-6 h-6 rounded bg-muted flex items-center justify-center hover:bg-border"><Plus className="w-3 h-3" /></button>
                   </div>
                   <p className="text-sm font-semibold text-foreground w-20 text-right shrink-0 break-words">{fmt(item.unitPrice * item.quantity)}</p>
-                  <button onClick={() => removeFromCart(item.product.id)} className="text-destructive hover:text-red-300 shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => removeFromCart(item.product.id)} className="text-destructive hover:text-destructive/80 shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
                 </div>
               ))}
             </div>
@@ -1139,7 +1152,7 @@ export default function POSPage() {
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Discount{discountType === '%' ? ` (${Math.min(Number(discountValue) || 0, 100)}%)` : ''}</span>
-                    <span className="text-sky-400">-{fmt(discountAmount)}</span>
+                    <span className="text-accent">-{fmt(discountAmount)}</span>
                   </div>
                 )}
                 {deliveryFee > 0 && (
@@ -1164,7 +1177,7 @@ export default function POSPage() {
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-muted-foreground shrink-0">Sale date</span>
                     <div className="flex-1 min-w-0"><DatePicker value={saleDay} onChange={d => d && d <= new Date() && setSaleDay(d)} /></div>
-                    {isBackdated && <span className="text-[10px] font-semibold text-amber-500 shrink-0">Backdated</span>}
+                    {isBackdated && <span className="text-[10px] font-semibold text-secondary shrink-0">Backdated</span>}
                   </div>
                 )}
 
@@ -1172,7 +1185,7 @@ export default function POSPage() {
                 <div className="grid grid-cols-2 gap-1.5">
                   {['Platform Pay', 'Cash/M-PESA'].map(m => (
                     <button key={m} type="button" onClick={() => setPaymentMethod(m)}
-                      className={`h-7 rounded-md border text-[11px] font-medium transition-all ${paymentMethod === m ? 'border-sky-500 bg-sky-500 text-white' : 'border-border text-muted-foreground hover:border-sky-500/60'}`}>
+                      className={`h-7 rounded-md border text-[11px] font-medium transition-all ${paymentMethod === m ? 'border-accent bg-accent text-white' : 'border-border text-muted-foreground hover:border-accent/60'}`}>
                       {m}
                     </button>
                   ))}
@@ -1193,7 +1206,7 @@ export default function POSPage() {
                     />
                   )}
                   {/* Discount: permanent label, amount in KES or % */}
-                  <div className={`h-7 rounded-md border flex items-center overflow-hidden transition-all ${discountAmount > 0 ? 'border-sky-500 bg-sky-500 text-white' : 'border-border text-muted-foreground hover:border-sky-500/60'}`}>
+                  <div className={`h-7 rounded-md border flex items-center overflow-hidden transition-all ${discountAmount > 0 ? 'border-accent bg-accent text-white' : 'border-border text-muted-foreground hover:border-accent/60'}`}>
                     <span className="flex-1 min-w-0 pl-2 text-[11px] font-medium truncate">Discount</span>
                     <input
                       type="number"
@@ -1259,7 +1272,7 @@ export default function POSPage() {
                         }
                         return (
                           <button key={d.name} type="button" onClick={() => toggleDeduction(d)}
-                            className={`flex-1 h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap transition-all ${on ? 'border-pink-500 bg-pink-500 text-white' : 'border-border text-muted-foreground hover:border-pink-500/60'}`}>
+                            className={`flex-1 h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap transition-all ${on ? 'border-primary bg-primary text-white' : 'border-border text-muted-foreground hover:border-primary/60'}`}>
                             {d.name} · {d.type === 'percent' ? `${d.value}%` : `KES ${d.value.toLocaleString()}`}
                           </button>
                         );
@@ -1268,7 +1281,7 @@ export default function POSPage() {
                   </div>
                 )}
                 {appliedDeductions.length > 0 && (
-                  <p className="text-[11px] text-pink-400">
+                  <p className="text-[11px] text-primary">
                     Deductions on this order: {fmt(deductionsTotal)}
                   </p>
                 )}
@@ -1286,7 +1299,7 @@ export default function POSPage() {
                           <DropdownMenuTrigger asChild>
                             <button
                               type="button"
-                              className={`h-7 px-2 rounded-md border text-[11px] font-medium flex items-center justify-between gap-1 transition-all ${active ? 'border-sky-500 bg-sky-500 text-white' : 'border-border text-muted-foreground hover:border-sky-500/60'}`}
+                              className={`h-7 px-2 rounded-md border text-[11px] font-medium flex items-center justify-between gap-1 transition-all ${active ? 'border-accent bg-accent text-white' : 'border-border text-muted-foreground hover:border-accent/60'}`}
                             >
                               <span className="flex items-center gap-1 min-w-0">
                                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1333,7 +1346,7 @@ export default function POSPage() {
                       {routePoints.map((pt: any, i: number) => (
                         <div key={pt.id} className="text-[10px] text-muted-foreground flex gap-1 items-start">
                           <span className="font-bold text-foreground shrink-0">{i + 1}.</span>
-                          <span className="capitalize font-medium shrink-0" style={{ color: pt.tag === 'start' ? '#22c55e' : pt.tag === 'pickup' ? '#3b82f6' : pt.tag === 'dropoff' ? '#ef4444' : pt.tag === 'end' ? '#a855f7' : '#6b7280' }}>{pt.tag || 'pin'}</span>
+                          <span className="capitalize font-medium shrink-0" style={{ color: pt.tag === 'start' ? '#f0b429' : pt.tag === 'pickup' ? '#1cb5f2' : pt.tag === 'dropoff' ? '#d946ef' : pt.tag === 'end' ? '#8b5cf6' : '#6b7280' }}>{pt.tag || 'pin'}</span>
                           <span className="min-w-0 break-words whitespace-normal">{pt.label}</span>
                         </div>
                       ))}
@@ -1346,17 +1359,17 @@ export default function POSPage() {
               {/* Frozen footer */}
               <div className="shrink-0 border-t border-border bg-card rounded-b-xl px-3 py-2.5 space-y-2">
                 {mergeList.length > 0 && (
-                  <div className="flex items-center gap-2 rounded-md border border-emerald-500/60 bg-emerald-500/5 px-2 py-1">
-                    <Layers className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <div className="flex items-center gap-2 rounded-md border border-accent/60 bg-accent/5 px-2 py-1">
+                    <Layers className="w-3 h-3 text-accent shrink-0" />
                     <p className="flex-1 min-w-0 text-[11px] truncate">
-                      <span className="font-medium text-emerald-400">{mergeList.length} merged</span>
+                      <span className="font-medium text-accent">{mergeList.length} merged</span>
                       <span className="text-muted-foreground"> · +{fmt(mergedPayable)}</span>
                     </p>
                     <Button
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="h-6 px-2 text-[10px] border-emerald-500/70 hover:border-emerald-500"
+                      className="h-6 px-2 text-[10px] border-accent/70 hover:border-accent"
                       onClick={unmergeAll}
                       title="Remove the merged pending orders from this checkout"
                     >
@@ -1367,7 +1380,7 @@ export default function POSPage() {
                 <div className="flex gap-2">
                   <Button
                     variant="outline"
-                    className="h-12 px-3 border-amber-400/80 hover:border-amber-400"
+                    className="h-12 px-3 border-secondary/80 hover:border-secondary"
                     onClick={handleHold}
                     disabled={holding || processing || cart.length === 0}
                     title="Put this order on hold"
@@ -1464,10 +1477,10 @@ export default function POSPage() {
               <Button
                 type="button"
                 variant="outline"
-                className="h-9 text-xs border-emerald-500/70 hover:border-emerald-500"
+                className="h-9 text-xs border-accent/70 hover:border-accent"
                 onClick={() => setShowMergeDialog(true)}
               >
-                <Layers className="w-3.5 h-3.5 mr-1.5 shrink-0 text-emerald-400" />
+                <Layers className="w-3.5 h-3.5 mr-1.5 shrink-0 text-accent" />
                 <span className="truncate">Merge Orders{mergeList.length > 0 ? ` (${mergeList.length})` : ''}</span>
               </Button>
             }
@@ -1483,7 +1496,7 @@ export default function POSPage() {
       <Dialog open={showMergeDialog} onOpenChange={setShowMergeDialog}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><Layers className="w-5 h-5 text-emerald-400" /> Merge pending orders</DialogTitle>
+            <DialogTitle className="flex items-center gap-2"><Layers className="w-5 h-5 text-accent" /> Merge pending orders</DialogTitle>
             <DialogDescription>Tick pending orders to deliver on the same route. Their drop-off pins are added to it.</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">

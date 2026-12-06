@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
-import { saveBranch, getSales } from 'zitejs/api';
-import { Link } from 'react-router-dom';
+import OutletBrandingFields from '../components/OutletBrandingFields';
+import { saveBranch } from '../functions/saveBranch.functions';
+import { getSales } from '../functions/getSales.functions';
+import { Link } from '@tanstack/react-router';
 import DashboardPage from './DashboardPage';
 import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
@@ -71,6 +73,9 @@ export default function SettingsPage() {
   const [outletTaxId, setOutletTaxId] = useState('');
   const [outletLogoUrl, setOutletLogoUrl] = useState('');
   const [outletCoverUrl, setOutletCoverUrl] = useState('');
+  const [outletBadgeUrl, setOutletBadgeUrl] = useState('');
+  const [outletPrimary, setOutletPrimary] = useState('');
+  const [outletAccent, setOutletAccent] = useState('');
   const [outletIncomes, setOutletIncomes] = useState<Commission[]>(defaultIncomes());
   const [outletIsMain, setOutletIsMain] = useState(false);
   const [outletActive, setOutletActive] = useState(true);
@@ -91,7 +96,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     loadRiders().then(setRiders).catch(() => {});
-    getSales({}).then(r => setSales(r.sales as any[])).catch(() => {});
+    getSales({ data: {} }).then(r => setSales(r.sales as any[])).catch(() => {});
   }, []);
 
   // Per category and per rider (matched by name) totals from the rider noted on each sale.
@@ -134,7 +139,7 @@ export default function SettingsPage() {
   const openNewOutlet = () => {
     setEditingOutlet(null);
     setOutletName(''); setOutletAddress(''); setOutletPhone(''); setOutletTaxId('');
-    setOutletLogoUrl(''); setOutletCoverUrl(''); setOutletIncomes(defaultIncomes());
+    setOutletLogoUrl(''); setOutletCoverUrl(''); setOutletBadgeUrl(''); setOutletPrimary(''); setOutletAccent(''); setOutletIncomes(defaultIncomes());
     setOutletIsMain(branches.length === 0); setOutletActive(true); setOutletCommissions(standardDeductions());
     setOutletDialogOpen(true);
   };
@@ -147,6 +152,9 @@ export default function SettingsPage() {
     setOutletTaxId(b.taxId || '');
     setOutletLogoUrl(b.logoUrl || '');
     setOutletCoverUrl(b.coverPhotoUrl || '');
+    setOutletBadgeUrl(b.badgeUrl || '');
+    setOutletPrimary(b.primaryColor || '');
+    setOutletAccent(b.accentColor || '');
     setOutletIncomes((b.incomes ?? defaultIncomes()).map(c => ({ ...c, enabled: autoOn(c) })));
     setOutletIsMain(!!b.isMainBranch);
     setOutletActive(b.active !== false);
@@ -159,7 +167,7 @@ export default function SettingsPage() {
     if (outletIncomes.some(c => c.name.trim() && (!Number.isFinite(c.value) || c.value < 0))) return toast.error('Enter valid amounts (0 or more) for the incomes');
     setSavingOutlet(true);
     try {
-      const res = await saveBranch({
+      const res = await saveBranch({ data: {
         id: editingOutlet?.id,
         branchName: outletName.trim(),
         address: outletAddress || undefined,
@@ -167,11 +175,14 @@ export default function SettingsPage() {
         taxId: outletTaxId || undefined,
         logoUrl: outletLogoUrl || undefined,
         coverPhotoUrl: outletCoverUrl || undefined,
+        badgeUrl: outletBadgeUrl || undefined,
+        primaryColor: outletPrimary || undefined,
+        accentColor: outletAccent || undefined,
         isMainBranch: outletIsMain,
         active: outletActive,
         incomes: outletIncomes.filter(c => c.name.trim()).map(c => ({ ...c, enabled: autoOn(c) })),
         commissions: outletCommissions.filter(c => c.name.trim() && c.value > 0).map(c => ({ ...c, enabled: autoOn(c) })),
-      });
+      } });
       toast.success(editingOutlet ? 'Outlet updated' : 'Outlet created');
       setOutletDialogOpen(false);
       await refreshBranches();
@@ -276,7 +287,7 @@ export default function SettingsPage() {
                         <td className="p-3 text-right text-foreground">{r.orders.toLocaleString()}</td>
                         <td className="p-3 text-right text-foreground whitespace-nowrap">{fmtKes(r.amount)}</td>
                         <td className="p-3 text-right text-foreground whitespace-nowrap">{fmtKm(r.km)}</td>
-                        <td className="p-3 text-right font-semibold text-emerald-400 whitespace-nowrap">{fmtKes(r.charge)}</td>
+                        <td className="p-3 text-right font-semibold text-accent whitespace-nowrap">{fmtKes(r.charge)}</td>
                         {showActions && (
                           <td className="p-3">
                             <div className="flex justify-end gap-0.5">
@@ -301,7 +312,7 @@ export default function SettingsPage() {
     const inc = (b.incomes ?? [])[0];
     if (!inc) return null;
     return (
-      <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400">
+      <span className="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">
         {inc.name} {inc.type === 'percent' ? `${inc.value}%` : `KES ${(inc.value || 0).toLocaleString()}`}
       </span>
     );
@@ -339,7 +350,7 @@ export default function SettingsPage() {
               <Card key={b.id} className={`bg-card ${b.id === currentBranch?.id ? 'border-primary' : 'border-border'}`}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start gap-3">
-                    <img src={b.logoUrl || DEFAULT_LOGO} alt={b.branchName} className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                    <img src={b.badgeUrl || b.logoUrl || DEFAULT_LOGO} alt={b.branchName} className="w-12 h-12 rounded-lg bg-white p-1 object-contain shrink-0 border border-border" />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-foreground break-words whitespace-normal leading-snug">{b.branchName}</p>
                       {b.address && <p className="text-xs text-muted-foreground break-words whitespace-normal mt-0.5">{b.address}</p>}
@@ -348,7 +359,7 @@ export default function SettingsPage() {
                   <div className="flex items-center gap-2 flex-wrap text-xs">
                     {b.isMainBranch && <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary">Main Outlet</span>}
                     {b.active === false && <span className="px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">Inactive</span>}
-                    {b.id === currentBranch?.id && <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center gap-1"><Check className="w-3 h-3" /> Active view</span>}
+                    {b.id === currentBranch?.id && <span className="px-2 py-0.5 rounded-full bg-accent/10 text-accent flex items-center gap-1"><Check className="w-3 h-3" /> Active view</span>}
                     {incomeChip(b)}
                   </div>
                   <div className="flex gap-2 pt-1 border-t border-border">
@@ -385,15 +396,13 @@ export default function SettingsPage() {
                     </Field>
                   </div>
                 </FormSection>
-                <FormSection title="Branding" description="Links to images already hosted online.">
-                  <div className="flex items-start gap-4">
-                    {outletLogoUrl && (
-                      <img src={outletLogoUrl} alt="Logo preview" className="w-14 h-14 rounded-lg object-cover border border-border shrink-0" onError={e => (e.currentTarget.style.display = 'none')} />
-                    )}
-                    <Field label="Logo URL" className="flex-1">
-                      <Input value={outletLogoUrl} onChange={e => setOutletLogoUrl(e.target.value)} placeholder="https://example.com/logo.png" />
-                    </Field>
-                  </div>
+                <FormSection title="Branding" description="Logo slots match the sidebar exactly. Colours apply to the whole app when this outlet is selected.">
+                  <OutletBrandingFields
+                    logoUrl={outletLogoUrl} setLogoUrl={setOutletLogoUrl}
+                    badgeUrl={outletBadgeUrl} setBadgeUrl={setOutletBadgeUrl}
+                    primary={outletPrimary} setPrimary={setOutletPrimary}
+                    accent={outletAccent} setAccent={setOutletAccent}
+                  />
                   <Field label="Cover Photo URL">
                     <Input value={outletCoverUrl} onChange={e => setOutletCoverUrl(e.target.value)} placeholder="https://example.com/cover.jpg" />
                     {outletCoverUrl && (

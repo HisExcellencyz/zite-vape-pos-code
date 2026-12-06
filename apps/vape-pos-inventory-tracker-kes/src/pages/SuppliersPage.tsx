@@ -1,7 +1,19 @@
 import { useState, useEffect } from 'react';
-import { managePettyCash } from 'zitejs/api';
+import { managePettyCash } from '../functions/managePettyCash.functions';
 import { useBranch } from '../hooks/useBranch';
-import { getSuppliers, saveSupplier, deleteRecord, exportCsv, importCsv, bulkDeleteRecords, getSupplierDetails, recordDeposit, manageSupplierBills, getAddresses, saveAddress, syncSupplierAddresses, getProducts } from 'zitejs/api';
+import { getSuppliers } from '../functions/getSuppliers.functions';
+import { saveSupplier } from '../functions/saveSupplier.functions';
+import { deleteRecord } from '../functions/deleteRecord.functions';
+import { exportCsv } from '../functions/exportCsv.functions';
+import { importCsv } from '../functions/importCsv.functions';
+import { bulkDeleteRecords } from '../functions/bulkDeleteRecords.functions';
+import { getSupplierDetails } from '../functions/getSupplierDetails.functions';
+import { recordDeposit } from '../functions/recordDeposit.functions';
+import { manageSupplierBills } from '../functions/manageSupplierBills.functions';
+import { getAddresses } from '../functions/getAddresses.functions';
+import { saveAddress } from '../functions/saveAddress.functions';
+import { syncSupplierAddresses } from '../functions/syncSupplierAddresses.functions';
+import { getProducts } from '../functions/getProducts.functions';
 import ProductMultiSearch from '../components/ProductMultiSearch';
 import { SurchargeRule, BillItem, priceBill, ruleIsActive } from '../lib/supplierSurcharge';
 import { Card, CardContent } from '@project/components/ui/card';
@@ -113,14 +125,14 @@ export default function SuppliersPage() {
   const [pettyBalance, setPettyBalance] = useState<number | null>(null);
   const loadPetty = async () => {
     if (!currentBranch?.id) return;
-    try { setPettyBalance((await managePettyCash({ action: 'list', branchId: currentBranch.id })).balance); } catch { setPettyBalance(null); }
+    try { setPettyBalance((await managePettyCash({ data: { action: 'list', branchId: currentBranch.id } })).balance); } catch { setPettyBalance(null); }
   };
   useEffect(() => { loadPetty(); }, [currentBranch?.id]);
 
   const load = async () => {
     setLoading(true);
     try {
-      const res = await getSuppliers({ search });
+      const res = await getSuppliers({ data: { search } });
       setSuppliers(res.suppliers as Supplier[]);
     } finally {
       setLoading(false);
@@ -130,15 +142,15 @@ export default function SuppliersPage() {
   useEffect(() => { load(); }, [search]);
 
   // Every supplier also has a Supplier-type location on the Addresses page: back-fill older ones once.
-  useEffect(() => { syncSupplierAddresses({}).then(r => { if (r.created > 0) load(); }).catch(() => {}); }, []);
+  useEffect(() => { syncSupplierAddresses({ data: {} }).then(r => { if (r.created > 0) load(); }).catch(() => {}); }, []);
 
   const refreshAcct = async (id: string) => {
     setAcctLoading(true);
     try {
       const [d, b, l] = await Promise.all([
-        getSupplierDetails({ supplierId: id }),
-        manageSupplierBills({ action: 'list', supplierId: id }),
-        getAddresses({ supplierId: id }),
+        getSupplierDetails({ data: { supplierId: id } }),
+        manageSupplierBills({ data: { action: 'list', supplierId: id } }),
+        getAddresses({ data: { supplierId: id } }),
       ]);
       setAcct(prev => (prev ? { ...prev, ...(d.supplier as Supplier), billsPending: b.pending } : prev));
       setTxs(d.transactions);
@@ -171,7 +183,7 @@ export default function SuppliersPage() {
     if (!(Number(depAmount) > 0)) return toast.error('Enter a deposit amount greater than 0');
     setBusy(true);
     try {
-      await recordDeposit({ supplierId: acct.id, amount: Number(depAmount), notes: depNotes || undefined });
+      await recordDeposit({ data: { supplierId: acct.id, amount: Number(depAmount), notes: depNotes || undefined } });
       toast.success('Deposit recorded');
       setDepositOpen(false); setDepAmount(''); setDepNotes('');
       await afterChange();
@@ -181,7 +193,7 @@ export default function SuppliersPage() {
   // Products with their cost prices, for adding items to a bill (loaded the first time a bill is opened).
   const loadCostProducts = () => {
     if (costProducts.length > 0) return;
-    getProducts({}).then(r => setCostProducts(r.products as CostProduct[])).catch(() => {});
+    getProducts({ data: {} }).then(r => setCostProducts(r.products as CostProduct[])).catch(() => {});
   };
 
   const resetBillForm = () => {
@@ -226,10 +238,10 @@ export default function SuppliersPage() {
       };
       if (editingBill) {
         // An empty item list on an itemised bill turns it back into a plain amount.
-        await manageSupplierBills({ action: 'update', billId: editingBill.id, ...common, items: billItems });
+        await manageSupplierBills({ data: { action: 'update', billId: editingBill.id, ...common, items: billItems } });
         toast.success('Bill updated');
       } else {
-        await manageSupplierBills({ action: 'add', supplierId: acct.id, ...common, source: 'manual' });
+        await manageSupplierBills({ data: { action: 'add', supplierId: acct.id, ...common, source: 'manual' } });
         toast.success('Bill recorded');
       }
       setBillOpen(false); resetBillForm();
@@ -242,7 +254,7 @@ export default function SuppliersPage() {
     if (!acct) return;
     setBusy(true);
     try {
-      const r = await manageSupplierBills({ action: 'setRule', supplierId: acct.id, minPieces: Number(ruleMin) || 0, perPiece: Number(rulePer) || 0 });
+      const r = await manageSupplierBills({ data: { action: 'setRule', supplierId: acct.id, minPieces: Number(ruleMin) || 0, perPiece: Number(rulePer) || 0 } });
       setRule((r.rule as SurchargeRule | null) ?? null);
       toast.success(r.rule ? 'Small-order charge saved' : 'Small-order charge turned off');
     } catch (e: any) { toast.error(e.message || 'Failed'); } finally { setBusy(false); }
@@ -251,7 +263,7 @@ export default function SuppliersPage() {
   const handlePayBill = async (b: Bill, fromDeposit: boolean, fromPettyCash = false) => {
     setBusy(true);
     try {
-      await manageSupplierBills({ action: 'pay', billId: b.id, fromDeposit, fromPettyCash, pettyCashBranchId: fromPettyCash ? currentBranch?.id : undefined });
+      await manageSupplierBills({ data: { action: 'pay', billId: b.id, fromDeposit, fromPettyCash, pettyCashBranchId: fromPettyCash ? currentBranch?.id : undefined } });
       toast.success(fromPettyCash ? 'Bill paid from petty cash' : fromDeposit ? 'Bill paid from deposit' : 'Bill marked as paid');
       if (fromPettyCash) loadPetty();
       await afterChange();
@@ -260,7 +272,7 @@ export default function SuppliersPage() {
 
   const handleDeleteBill = async (b: Bill) => {
     try {
-      await manageSupplierBills({ action: 'delete', billId: b.id });
+      await manageSupplierBills({ data: { action: 'delete', billId: b.id } });
       toast.success('Bill deleted');
       await afterChange();
     } catch (e: any) { toast.error(e.message || 'Failed'); }
@@ -271,13 +283,13 @@ export default function SuppliersPage() {
     if (!locName.trim()) return toast.error('Location name is required');
     setBusy(true);
     try {
-      await saveAddress({
+      await saveAddress({ data: {
         addressName: locName.trim(),
         type: 'supplier',
         supplierId: acct.id,
         fullAddress: locAddress || undefined,
         coordinates: locCoords || undefined,
-      });
+      } });
       toast.success('Location added (also shown on the Addresses page)');
       setLocOpen(false); setLocName(''); setLocAddress(''); setLocCoords('');
       setAcctTab('locations');
@@ -289,7 +301,7 @@ export default function SuppliersPage() {
   const handleDeleteLocation = async (id: string) => {
     if (!(await confirm({ title: 'Delete this location?', description: 'It is also removed from the Addresses page and POS saved addresses.', confirmLabel: 'Delete', destructive: true }))) return;
     try {
-      await deleteRecord({ table: 'addresses', id });
+      await deleteRecord({ data: { table: 'addresses', id } });
       toast.success('Location deleted');
       await afterChange();
     } catch { toast.error('Failed'); }
@@ -314,13 +326,13 @@ export default function SuppliersPage() {
     if (!formName) return toast.error('Supplier name is required');
     setSaving(true);
     try {
-      await saveSupplier({
+      await saveSupplier({ data: {
         id: editing?.id,
         supplierName: formName,
         phone: formPhone || undefined,
         email: formEmail || undefined,
         address: formAddress || undefined,
-      });
+      } });
       toast.success(editing ? 'Supplier updated' : 'Supplier created');
       setShowForm(false);
       load();
@@ -333,7 +345,7 @@ export default function SuppliersPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      await deleteRecord({ table: 'suppliers', id });
+      await deleteRecord({ data: { table: 'suppliers', id } });
       toast.success('Supplier deleted');
       load();
     } catch { toast.error('Failed'); }
@@ -341,14 +353,14 @@ export default function SuppliersPage() {
 
   const handleExport = async () => {
     try {
-      const res = await exportCsv({ table: 'suppliers' });
+      const res = await exportCsv({ data: { table: 'suppliers' } });
       downloadCsv(res.csv, res.filename);
       toast.success('Exported');
     } catch { toast.error('Export failed'); }
   };
 
   const runImport = async (rows: Record<string, string>[]) => {
-    const res = await importCsv({ table: 'suppliers', rows });
+    const res = await importCsv({ data: { table: 'suppliers', rows } });
     return { imported: res.imported, updated: res.updated, errors: res.errors };
   };
 
@@ -364,7 +376,7 @@ export default function SuppliersPage() {
 
   const handleBulkDelete = async () => {
     try {
-      const res = await bulkDeleteRecords({ table: 'suppliers', ids: Array.from(selectedIds) });
+      const res = await bulkDeleteRecords({ data: { table: 'suppliers', ids: Array.from(selectedIds) } });
       toast.success(`Deleted ${res.deleted} suppliers`);
       setSelectedIds(new Set());
       load();
@@ -422,8 +434,8 @@ export default function SuppliersPage() {
               </AlertDialogContent>
             </AlertDialog>
           )}
-          {can('suppliers', 'export') && <Button variant="outline" size="sm" className="border-pink-500 text-pink-400 hover:bg-pink-500/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
-          {can('suppliers', 'import') && <Button variant="outline" size="sm" className="border-green-500 text-green-400 hover:bg-green-500/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
+          {can('suppliers', 'export') && <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
+          {can('suppliers', 'import') && <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
           {can('suppliers', 'create') && <Button size="sm" onClick={openNew}><Plus className="w-4 h-4 mr-1" /> Add Supplier</Button>}
         </div>
       </div>
@@ -469,7 +481,7 @@ export default function SuppliersPage() {
                       <td className="p-3 text-muted-foreground whitespace-nowrap">{s.phone || '-'}</td>
                       <td className="p-3 text-muted-foreground break-all">{s.email || '-'}</td>
                       <td className="p-3 text-right font-semibold text-primary whitespace-nowrap">{fmt(s.depositBalance)}</td>
-                      <td className="p-3 text-right font-semibold whitespace-nowrap text-pink-400">{fmt(s.billsPending)}</td>
+                      <td className="p-3 text-right font-semibold whitespace-nowrap text-primary">{fmt(s.billsPending)}</td>
                       <td className="p-3 text-right">{renderActions(s)}</td>
                     </tr>
                   ))}
@@ -518,9 +530,9 @@ export default function SuppliersPage() {
                       <p className="font-semibold text-primary break-words">{fmt(s.depositBalance)}</p>
                     </div>
                     {/* Same design as the Deposit Balance tab, in pink */}
-                    <div className="rounded-md bg-pink-500/5 border border-pink-500/20 px-2 py-1.5">
+                    <div className="rounded-md bg-primary/5 border border-primary/20 px-2 py-1.5">
                       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Bills Pending{s.billCount ? ` (${s.billCount})` : ''}</p>
-                      <p className="font-semibold text-pink-500 break-words">{fmt(s.billsPending)}</p>
+                      <p className="font-semibold text-primary break-words">{fmt(s.billsPending)}</p>
                     </div>
                   </div>
                   <div className="border-t border-border pt-2">{renderActions(s)}</div>
@@ -593,14 +605,14 @@ export default function SuppliersPage() {
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Deposit Balance</p>
                   <p className="text-lg font-bold text-primary">{fmt(acct.depositBalance)}</p>
                 </div>
-                <div className="rounded-lg border border-pink-500/30 bg-pink-500/5 px-3 py-2">
+                <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Bills Pending</p>
-                  <p className="text-lg font-bold text-pink-500">{fmt(acctPending)}</p>
+                  <p className="text-lg font-bold text-primary">{fmt(acctPending)}</p>
                 </div>
               </div>
               {can('suppliers', 'edit') && <div className="flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => setDepositOpen(true)}><Plus className="w-4 h-4 mr-1" /> Add Deposit</Button>
-                <Button size="sm" variant="outline" className="border-pink-500 text-pink-400 hover:bg-pink-500/10" onClick={openNewBill}><Receipt className="w-4 h-4 mr-1" /> Add Bill</Button>
+                <Button size="sm" variant="outline" className="border-primary text-primary hover:bg-primary/10" onClick={openNewBill}><Receipt className="w-4 h-4 mr-1" /> Add Bill</Button>
                 <Button size="sm" variant="outline" onClick={() => setLocOpen(true)}><MapPin className="w-4 h-4 mr-1" /> Add Location</Button>
               </div>}
 
@@ -622,7 +634,7 @@ export default function SuppliersPage() {
                           <p className="text-muted-foreground break-words">{dateTxt(t.transactionDate)}{t.notes ? ` · ${t.notes}` : ''}</p>
                         </div>
                         <div className="text-right shrink-0">
-                          <p className={`font-semibold ${t.type === 'Deposit' ? 'text-emerald-400' : 'text-pink-400'}`}>{t.type === 'Deposit' ? '+' : '-'}{fmt(t.amount)}</p>
+                          <p className={`font-semibold ${t.type === 'Deposit' ? 'text-accent' : 'text-primary'}`}>{t.type === 'Deposit' ? '+' : '-'}{fmt(t.amount)}</p>
                           <p className="text-muted-foreground">Bal {fmt(t.runningBalance)}</p>
                         </div>
                       </div>
@@ -631,10 +643,10 @@ export default function SuppliersPage() {
 
                 <TabsContent value="bills" className="mt-3 space-y-1.5">
                   {/* Small-order charge this supplier adds to orders with few pieces */}
-                  <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs space-y-1.5">
+                  <div className="rounded-md border border-secondary/30 bg-secondary/5 px-3 py-2 text-xs space-y-1.5">
                     <p className="font-medium text-foreground">
                       Small-order charge:{' '}
-                      <span className="text-amber-500">
+                      <span className="text-secondary">
                         {ruleIsActive(rule) ? `KES ${rule.perPiece.toLocaleString()} per piece when an order has fewer than ${rule.minPieces} pieces` : 'none'}
                       </span>
                     </p>
@@ -659,7 +671,7 @@ export default function SuppliersPage() {
                             <p className="font-medium text-foreground flex items-center gap-1.5 flex-wrap">
                               <FileText className="w-3 h-3" /> {dateTxt(b.date)}
                               <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{b.source === 'pickup' ? 'POS pick-up' : 'Manual'}</Badge>
-                              <Badge variant="secondary" className={`text-[10px] px-1.5 py-0 ${b.status === 'paid' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-pink-500/10 text-pink-400'}`}>
+                              <Badge variant="secondary" className={`text-[10px] px-1.5 py-0 ${b.status === 'paid' ? 'bg-accent/10 text-accent' : 'bg-primary/10 text-primary'}`}>
                                 {b.status === 'paid' ? `Paid${b.paidFrom === 'deposit' ? ' (deposit)' : b.paidFrom === 'pettycash' ? ' (petty cash)' : ''}` : 'Pending'}
                               </Badge>
                             </p>
@@ -669,10 +681,10 @@ export default function SuppliersPage() {
                                 {b.items.map((i, idx) => (
                                   <p key={idx} className="break-words">
                                     {i.quantity}× {i.name} @ {fmt(i.unitCost)}
-                                    {!(i.unitCost > 0) && <span className="text-amber-500"> (no cost price)</span>}
+                                    {!(i.unitCost > 0) && <span className="text-secondary"> (no cost price)</span>}
                                   </p>
                                 ))}
-                                {(b.surcharge || 0) > 0 && <p className="text-amber-500 break-words">+ Small-order charge {fmt(b.surcharge || 0)}{b.surchargeNote ? ` · ${b.surchargeNote}` : ''}</p>}
+                                {(b.surcharge || 0) > 0 && <p className="text-secondary break-words">+ Small-order charge {fmt(b.surcharge || 0)}{b.surchargeNote ? ` · ${b.surchargeNote}` : ''}</p>}
                               </div>
                             )}
                           </div>
@@ -704,7 +716,7 @@ export default function SuppliersPage() {
                     : locs.length === 0 ? <p className="text-sm text-muted-foreground py-4 text-center">No locations yet. Locations added here also appear on the Addresses page.</p>
                     : locs.map(l => (
                       <div key={l.id} className="flex items-start gap-2 rounded-md bg-muted/40 px-3 py-2 text-xs">
-                        <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-400" />
+                        <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-secondary" />
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-foreground break-words">{l.addressName}</p>
                           {l.fullAddress && <p className="text-muted-foreground break-words">{l.fullAddress}</p>}
@@ -776,7 +788,7 @@ export default function SuppliersPage() {
                       <tr key={`${it.productId}-${idx}`} className="border-t border-border">
                         <td className="p-2 break-words">{it.name}</td>
                         <td className="p-1"><Input type="number" min={1} value={it.quantity || ''} onChange={e => setItem(idx, { quantity: Math.max(0, Math.round(Number(e.target.value) || 0)) })} className="h-7 text-xs" /></td>
-                        <td className="p-1"><Input type="number" min={0} value={it.unitCost || ''} onChange={e => setItem(idx, { unitCost: Math.max(0, Number(e.target.value) || 0) })} placeholder="0" className={`h-7 text-xs ${!(it.unitCost > 0) ? 'border-amber-500' : ''}`} /></td>
+                        <td className="p-1"><Input type="number" min={0} value={it.unitCost || ''} onChange={e => setItem(idx, { unitCost: Math.max(0, Number(e.target.value) || 0) })} placeholder="0" className={`h-7 text-xs ${!(it.unitCost > 0) ? 'border-secondary' : ''}`} /></td>
                         <td className="p-2 text-right whitespace-nowrap">{fmt((it.quantity || 0) * (it.unitCost || 0))}</td>
                         <td className="p-1"><Button size="sm" variant="ghost" className="h-6 px-1.5 text-destructive" onClick={() => setBillItems(prev => prev.filter((_, i) => i !== idx))}><Trash2 className="w-3 h-3" /></Button></td>
                       </tr>
@@ -787,7 +799,7 @@ export default function SuppliersPage() {
                   <div className="flex justify-between"><span className="text-muted-foreground">Items ({billPrice.pieces} pcs)</span><span>{fmt(billPrice.itemsTotal)}</span></div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Small-order charge{billPrice.surchargeNote ? ` (${billPrice.surchargeNote})` : ruleIsActive(rule) ? ` (none: ${rule.minPieces}+ pcs)` : ' (none set)'}</span>
-                    <span className={billPrice.surcharge > 0 ? 'text-amber-500' : ''}>{fmt(billPrice.surcharge)}</span>
+                    <span className={billPrice.surcharge > 0 ? 'text-secondary' : ''}>{fmt(billPrice.surcharge)}</span>
                   </div>
                   <div className="flex justify-between font-semibold text-sm pt-1"><span>Bill total</span><span>{fmt(billPrice.amount)}</span></div>
                 </div>
@@ -803,7 +815,7 @@ export default function SuppliersPage() {
               <Field label="Date"><DatePicker value={billDate} onChange={setBillDate} /></Field>
             </div>
             <Field label="Description / notes"><Input value={billNotes} onChange={e => setBillNotes(e.target.value)} placeholder="e.g. 20 disposables on credit" /></Field>
-            {billItems.some(i => !(i.unitCost > 0)) && <p className="text-[11px] text-amber-500">Some products have no cost price yet: enter it so the bill is complete.</p>}
+            {billItems.some(i => !(i.unitCost > 0)) && <p className="text-[11px] text-secondary">Some products have no cost price yet: enter it so the bill is complete.</p>}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => { setBillOpen(false); resetBillForm(); }}>Cancel</Button>

@@ -59,3 +59,4 @@ export function cleanItems(items: BillItem[] | undefined): BillItem[] {
     }))
     .filter(i => i.quantity > 0);
 }
+

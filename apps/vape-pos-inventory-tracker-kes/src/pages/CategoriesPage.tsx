@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react';
-import { getCategories, saveCategory, deleteRecord, bulkUpdateCategories, bulkDeleteRecords } from 'zitejs/api';
+import { getCategories } from '../functions/getCategories.functions';
+import { saveCategory } from '../functions/saveCategory.functions';
+import { deleteRecord } from '../functions/deleteRecord.functions';
+import { bulkUpdateCategories } from '../functions/bulkUpdateCategories.functions';
+import { bulkDeleteRecords } from '../functions/bulkDeleteRecords.functions';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -59,7 +63,7 @@ export default function CategoriesPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await getCategories({});
+      const res = await getCategories({ data: {} });
       setCategories(res.categories as Category[]);
     } catch { toast.error('Failed to load categories'); }
     setLoading(false);
@@ -93,13 +97,13 @@ export default function CategoriesPage() {
   const handleSave = async () => {
     if (!name.trim()) { toast.error('Name required'); return; }
     try {
-      await saveCategory({
+      await saveCategory({ data: {
         id: editing?.id,
         categoryName: name.trim(),
         description: description.trim() || undefined,
         active,
         parentId: parentId === NO_PARENT ? null : parentId,
-      });
+      } });
       toast.success(editing ? 'Category updated' : parentId !== NO_PARENT ? 'Subcategory created' : 'Category created');
       setDialogOpen(false);
       load();
@@ -108,7 +112,7 @@ export default function CategoriesPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      await deleteRecord({ table: 'categories', id });
+      await deleteRecord({ data: { table: 'categories', id } });
       toast.success('Deleted');
       load();
     } catch { toast.error('Delete failed'); }
@@ -139,7 +143,7 @@ export default function CategoriesPage() {
         let id = known.get(key);
         if (!id) {
           try {
-            const res = await saveCategory({ categoryName: part, active: true, parentId: parent || null });
+            const res = await saveCategory({ data: { categoryName: part, active: true, parentId: parent || null } });
             id = res.category.id as string;
             known.set(key, id);
             created++;
@@ -184,10 +188,10 @@ export default function CategoriesPage() {
     if (!bulkCatAction) return toast.error('Select an action');
     try {
       if (bulkCatAction === 'delete') {
-        const res = await bulkDeleteRecords({ table: 'categories', ids: Array.from(selectedIds) });
+        const res = await bulkDeleteRecords({ data: { table: 'categories', ids: Array.from(selectedIds) } });
         toast.success(`Deleted ${res.deleted} categories`);
       } else {
-        await bulkUpdateCategories({ categoryIds: Array.from(selectedIds), action: bulkCatAction as 'activate' | 'deactivate' });
+        await bulkUpdateCategories({ data: { categoryIds: Array.from(selectedIds), action: bulkCatAction as 'activate' | 'deactivate' } });
         toast.success(`Updated ${selectedIds.size} categories`);
       }
       setSelectedIds(new Set());
@@ -217,11 +221,11 @@ export default function CategoriesPage() {
   const renderActions = (c: Category) => (
     <div className="flex items-center gap-1 flex-wrap">
       {can('categories', 'create') && (
-        <Button variant="outline" size="sm" className="h-7 px-2 text-xs border-amber-400/70 hover:border-amber-400" title="Create a subcategory under this category" onClick={() => openNew(c.id)}>
+        <Button variant="outline" size="sm" className="h-7 px-2 text-xs border-secondary/70 hover:border-secondary" title="Create a subcategory under this category" onClick={() => openNew(c.id)}>
           <Plus className="w-3.5 h-3.5 mr-1" /> Subcategory
         </Button>
       )}
-      <Button variant="outline" size="sm" className="h-7 px-2 text-xs border-sky-500/70 hover:border-sky-500" title="View the subcategories of this category" onClick={() => setSubsForId(c.id)}>
+      <Button variant="outline" size="sm" className="h-7 px-2 text-xs border-accent/70 hover:border-accent" title="View the subcategories of this category" onClick={() => setSubsForId(c.id)}>
         <FolderOpen className="w-3.5 h-3.5 mr-1" /> Subs ({kidCount(c.id)})
       </Button>
       <div className="flex items-center ml-auto">
@@ -285,7 +289,7 @@ export default function CategoriesPage() {
                     <div className="min-w-0">
                       <h3 className="font-semibold text-foreground break-words whitespace-normal leading-snug">{c.categoryName}</h3>
                       <p className="text-[11px] text-muted-foreground mt-0.5">{kidCount(c.id)} subcategor{kidCount(c.id) === 1 ? 'y' : 'ies'}</p>
-                      {subMatchOnly(c) && <p className="text-[11px] text-sky-400 mt-0.5">Matches a subcategory</p>}
+                      {subMatchOnly(c) && <p className="text-[11px] text-accent mt-0.5">Matches a subcategory</p>}
                       {c.description && <p className="text-xs text-muted-foreground mt-1 break-words whitespace-normal">{c.description}</p>}
                     </div>
                   </div>
@@ -319,7 +323,7 @@ export default function CategoriesPage() {
                       <td className="p-3"><input type="checkbox" checked={selectedIds.has(c.id)} onChange={() => toggleSelect(c.id)} className="rounded" /></td>
                       <td className="p-3 font-medium text-foreground break-words whitespace-normal">
                         {c.categoryName}
-                        {subMatchOnly(c) && <span className="ml-2 text-[11px] font-normal text-sky-400">matches a subcategory</span>}
+                        {subMatchOnly(c) && <span className="ml-2 text-[11px] font-normal text-accent">matches a subcategory</span>}
                       </td>
                       <td className="p-3 text-muted-foreground break-words whitespace-normal max-w-md">{c.description || '-'}</td>
                       <td className="p-3 text-center text-muted-foreground">{kidCount(c.id)}</td>
@@ -340,7 +344,7 @@ export default function CategoriesPage() {
       <Dialog open={!!subsFor} onOpenChange={o => { if (!o) setSubsForId(null); }}>
         <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 break-words pr-6"><FolderOpen className="w-5 h-5 text-sky-400 shrink-0" /> Subcategories of {subsFor?.categoryName}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 break-words pr-6"><FolderOpen className="w-5 h-5 text-accent shrink-0" /> Subcategories of {subsFor?.categoryName}</DialogTitle>
             <DialogDescription>
               {subsPath.length > 0
                 ? <>Inside {subsPath.map(a => a.categoryName).join(' › ')}. Open a subcategory's Subs to go a level deeper.</>
@@ -363,11 +367,11 @@ export default function CategoriesPage() {
                     <p className="text-sm font-medium text-foreground break-words whitespace-normal">{k.categoryName}</p>
                     {(k as { description?: string }).description && <p className="text-xs text-muted-foreground break-words whitespace-normal">{(k as { description?: string }).description}</p>}
                     <div className="flex flex-wrap gap-1 mt-1.5">
-                      <Button variant="outline" size="sm" className="h-6 px-2 text-[11px] border-sky-500/70" title="Open the subcategories under this one" onClick={() => setSubsForId(k.id)}>
+                      <Button variant="outline" size="sm" className="h-6 px-2 text-[11px] border-accent/70" title="Open the subcategories under this one" onClick={() => setSubsForId(k.id)}>
                         <FolderOpen className="w-3 h-3 mr-1" /> Subs ({kidCount(k.id)})
                       </Button>
                       {can('categories', 'create') && (
-                        <Button variant="outline" size="sm" className="h-6 px-2 text-[11px] border-amber-400/70" title="Create a subcategory under this one" onClick={() => openNew(k.id)}>
+                        <Button variant="outline" size="sm" className="h-6 px-2 text-[11px] border-secondary/70" title="Create a subcategory under this one" onClick={() => openNew(k.id)}>
                           <Plus className="w-3 h-3 mr-1" /> Subcategory
                         </Button>
                       )}
