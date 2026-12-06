@@ -1,0 +1,12 @@
+{
+  "version": "1.0",
+  "integrations": {
+    "googlesheets": {
+      "idMappings": {
+        "spreadsheet": "17-25lnkeHR2cAP35foay00fbQ_GDDGIVT1WjwEG0tJ4",
+        "tables": {},
+        "fields": {}
+      }
+    }
+  }
+}

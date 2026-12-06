@@ -1,0 +1,17 @@
+{
+  "accessMode": "external",
+  "id": "osahgxzjfg",
+  "integrationSettings": {
+    "googlesheets": {
+      "spreadsheet": "17-25lnkeHR2cAP35foay00fbQ_GDDGIVT1WjwEG0tJ4"
+    }
+  },
+  "authentication": {
+    "signup": "open",
+    "authenticationMethods": {
+      "sso": false,
+      "emailSignIn": true,
+      "googleSignIn": true
+    }
+  }
+}

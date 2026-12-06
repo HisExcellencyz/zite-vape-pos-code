@@ -1,0 +1,211 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Search, Minus, Plus, Trash2, ShoppingBasket, Loader2 } from 'lucide-react';
+import { getCatalog, type GetCatalogOutputType } from '../functions/getCatalog.functions';
+import { getCustomers, type GetCustomersOutputType } from '../functions/getCustomers.functions';
+import { completeSale } from '../functions/completeSale.functions';
+import { Button } from '@project/components/ui/button';
+import { Input } from '@project/components/ui/input';
+import { Skeleton } from '@project/components/ui/skeleton';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
+import { cn } from '@project/components/lib/utils';
+import { toast } from 'sonner';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { catalogQuery, customersQuery } from '../lib/queries';
+import { PageHeader, EmptyState } from '../components/Common';
+import ReceiptDialog, { ReceiptData } from '../components/ReceiptDialog';
+import { kes, qty, errMsg, parseQty } from '../lib/format';
+import ViewToggle, { ProductThumb } from '../components/ViewToggle';
+import { useViewMode } from '../lib/prefs';
+import DeliveryBox, { type Delivery } from '../components/DeliveryBox';
+
+type Product = GetCatalogOutputType['products'][0];
+type Unit = Product['units'][0];
+type Line = { product: Product; unit: Unit; quantity: number };
+const METHODS = ['Cash', 'Mobile Payment', 'Store Credit'] as const;
+const QUICK = [['¼', '1/4'], ['½', '1/2'], ['¾', '3/4'], ['1', '1'], ['2', '2']];
+const fmtQ = (n: number) => String(Number(n.toFixed(3)));
+
+/** Cart quantity box: accepts decimals or fractions (0.75, 1/4, 1 1/2) and applies on Enter or blur. */
+function QtyInput({ value, onCommit }: { value: number; onCommit: (n: number) => void }) {
+  const [text, setText] = useState(fmtQ(value));
+  useEffect(() => setText(fmtQ(value)), [value]);
+  const commit = () => {
+    const n = parseQty(text);
+    if (Number.isFinite(n) && n >= 0) onCommit(n); else { toast.error('Enter a quantity like 2, 0.75 or 1/4'); setText(fmtQ(value)); }
+  };
+  return <Input inputMode="decimal" className="h-7 w-16 px-1 text-center" value={text} onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && commit()} />;
+}
+
+export default function Pos() {
+  const queryClient = useQueryClient();
+  const catalog = useQuery(catalogQuery);
+  const products: Product[] | null = useMemo(() => catalog.data?.products.filter((p) => p.active) ?? null, [catalog.data]);
+  const customers: GetCustomersOutputType['customers'] = useQuery(customersQuery).data?.customers ?? [];
+  useEffect(() => { if (catalog.error) toast.error(errMsg(catalog.error)); }, [catalog.error]);
+  const [search, setSearch] = useState('');
+  const [cat, setCat] = useState('All');
+  const [picked, setPicked] = useState<Product | null>(null);
+  const [cart, setCart] = useState<Line[]>([]);
+  const [customerId, setCustomerId] = useState<string>('');
+  const [method, setMethod] = useState<(typeof METHODS)[number]>('Cash');
+  const [busy, setBusy] = useState(false);
+  const [view, setView] = useViewMode('pos', 'grid');
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [addQty, setAddQty] = useState('1');
+  const [delivery, setDelivery] = useState<Delivery | null>(null);
+  const [resetKey, setResetKey] = useState(0);
+
+  const load = () => { queryClient.invalidateQueries(); };
+
+  const filtered = useMemo(() => (products ?? []).filter((p) =>
+    (cat === 'All' || p.category === cat) &&
+    (p.productName.toLowerCase().includes(search.toLowerCase()) || p.sku.toLowerCase().includes(search.toLowerCase()))), [products, search, cat]);
+
+  const usedBase = (pid: string, except?: number) =>
+    cart.reduce((a, l, i) => (l.product.id === pid && i !== except ? a + l.unit.baseMultiplier * l.quantity : a), 0);
+
+  const addUnit = (p: Product, u: Unit) => {
+    const q = parseQty(addQty);
+    if (!(q > 0)) return toast.error('Enter a quantity like 1, 0.75 or 1/4');
+    if (usedBase(p.id) + u.baseMultiplier * q > p.currentStock + 1e-6) return toast.error(`Not enough ${p.productName} in stock`);
+    setCart((c) => {
+      const i = c.findIndex((l) => l.unit.id === u.id);
+      if (i >= 0) return c.map((l, j) => (j === i ? { ...l, quantity: Number((l.quantity + q).toFixed(3)) } : l));
+      return [...c, { product: p, unit: u, quantity: q }];
+    });
+  };
+
+  const setQty = (i: number, q: number) => {
+    const l = cart[i];
+    if (q <= 0) return setCart((c) => c.filter((_, j) => j !== i));
+    if (usedBase(l.product.id, i) + l.unit.baseMultiplier * q > l.product.currentStock + 1e-6) return toast.error(`Only ${qty(l.product.currentStock, l.product.baseUnit)} of ${l.product.productName} in stock`);
+    setCart((c) => c.map((x, j) => (j === i ? { ...x, quantity: q } : x)));
+  };
+
+  const total = cart.reduce((a, l) => a + l.unit.sellingPrice * l.quantity, 0);
+  const customer = customers.find((c) => c.id === customerId);
+  const overLimit = method === 'Store Credit' && customer && customer.outstandingDebt + total > customer.creditLimit;
+
+  const checkout = async () => {
+    setBusy(true);
+    try {
+      const res = await completeSale({ data: { customerId: customerId || undefined, paymentMethod: method, items: cart.map((l) => ({ unitId: l.unit.id, quantity: l.quantity })), delivery: delivery ?? undefined } });
+      setReceipt({ ...res, method, customerName: customer?.customerName ?? 'Walk-in', lines: cart.map((l) => ({ name: l.product.productName, unit: l.unit.unitName, quantity: l.quantity, price: l.unit.sellingPrice })) });
+      setCart([]); setPicked(null); setMethod('Cash'); setCustomerId(''); setResetKey(k => k + 1);
+      load();
+    } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
+  };
+
+  return (
+    <div>
+      <PageHeader title="Point of Sale" subtitle="Tap a product, pick how it's sold, then check out" />
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            <div className="relative min-w-[200px] flex-1">
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input className="pl-9" placeholder="Search product or SKU" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+            {['All', 'Fruits', 'Vegetables', 'Herbs & Spices', 'Other'].map((c) => (
+              <Button key={c} size="sm" variant={cat === c ? 'default' : 'outline'} onClick={() => setCat(c)}>{c}</Button>
+            ))}
+            <ViewToggle mode={view} onChange={setView} />
+          </div>
+          {!products ? (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-20" />)}</div>
+          ) : filtered.length === 0 ? (
+            <EmptyState icon={<ShoppingBasket className="h-6 w-6" />} title="No products" text="Add products and their sell units in Inventory." />
+          ) : view === 'grid' ? (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+              {filtered.map((p) => (
+                <button key={p.id} onClick={() => setPicked(p)}
+                  className={cn('overflow-hidden rounded-xl border bg-card text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md',
+                    picked?.id === p.id && 'ring-2 ring-primary', p.currentStock <= 0 && 'opacity-50')}>
+                  <ProductThumb url={p.imageUrl} name={p.productName} className="aspect-[4/3] w-full rounded-none text-3xl" />
+                  <div className="p-3">
+                    <p className="font-bold leading-tight">{p.productName}</p>
+                    <p className={cn('mt-1 text-xs', p.lowStock ? 'font-semibold text-accent' : 'text-muted-foreground')}>{qty(p.currentStock, p.baseUnit)} in stock</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="divide-y rounded-xl border bg-card shadow-sm">
+              {filtered.map((p) => (
+                <button key={p.id} onClick={() => setPicked(p)}
+                  className={cn('flex w-full items-center gap-3 p-3 text-left transition hover:bg-secondary', picked?.id === p.id && 'bg-secondary', p.currentStock <= 0 && 'opacity-50')}>
+                  <ProductThumb url={p.imageUrl} name={p.productName} className="h-10 w-10 shrink-0" />
+                  <div className="min-w-0 flex-1"><p className="truncate font-bold">{p.productName}</p><p className="text-xs text-muted-foreground">{p.sku} · {p.units.length} units</p></div>
+                  <span className={cn('text-sm', p.lowStock ? 'font-semibold text-accent' : 'text-muted-foreground')}>{qty(p.currentStock, p.baseUnit)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {picked && (
+            <div className="rounded-xl border bg-card p-4 shadow-sm">
+              <p className="mb-3 font-display text-lg font-semibold">{picked.productName} — choose unit</p>
+              <div className="mb-3 flex flex-wrap items-center gap-1.5">
+                <span className="text-sm text-muted-foreground">Quantity</span>
+                <Input inputMode="decimal" className="h-8 w-20 text-center" value={addQty} onChange={(e) => setAddQty(e.target.value)} />
+                {QUICK.map(([label, v]) => <Button key={v} size="sm" variant={addQty === v ? 'default' : 'outline'} className="h-8 min-w-9 px-2" onClick={() => setAddQty(v)}>{label}</Button>)}
+              </div>
+              {picked.units.length === 0 ? <p className="text-sm text-muted-foreground">No sell units yet. Add them in Inventory.</p> : (
+                <div className="flex flex-wrap gap-2">
+                  {picked.units.map((u) => (
+                    <Button key={u.id} variant="outline" onClick={() => addUnit(picked, u)} className="h-auto flex-col items-start py-2">
+                      <span className="font-bold">{u.unitName}</span>
+                      <span className="text-xs text-muted-foreground">{qty(u.baseMultiplier, picked.baseUnit)} · {kes(u.sellingPrice)}</span>
+                      {parseQty(addQty) > 0 && parseQty(addQty) !== 1 && <span className="text-xs font-semibold text-primary">× {fmtQ(parseQty(addQty))} = {kes(u.sellingPrice * parseQty(addQty))}</span>}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <aside className="h-fit space-y-4 rounded-xl border bg-card p-5 shadow-md lg:sticky lg:top-6">
+          <p className="font-display text-xl font-semibold">Current Sale</p>
+          {cart.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">Cart is empty</p> : (
+            <div className="max-h-72 space-y-3 overflow-auto">
+              {cart.map((l, i) => (
+                <div key={l.unit.id} className="flex items-center gap-2 text-sm">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{fmtQ(l.quantity)} × {l.unit.unitName} · {l.product.productName}</p>
+                    <p className="text-xs text-muted-foreground">−{qty(l.unit.baseMultiplier * l.quantity, l.product.baseUnit)} · {kes(l.unit.sellingPrice * l.quantity)}</p>
+                  </div>
+                  <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => setQty(i, l.quantity > 1 ? l.quantity - 1 : Math.max(0, Number((l.quantity - 0.25).toFixed(3))))}><Minus className="h-3 w-3" /></Button>
+                  <QtyInput value={l.quantity} onCommit={(n) => setQty(i, n)} />
+                  <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => setQty(i, l.quantity < 1 ? Number((l.quantity + 0.25).toFixed(3)) : l.quantity + 1)}><Plus className="h-3 w-3" /></Button>
+                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setQty(i, 0)}><Trash2 className="h-3 w-3" /></Button>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="space-y-2 border-t pt-4">
+            <Select value={customerId || 'walkin'} onValueChange={(v) => setCustomerId(v === 'walkin' ? '' : v)}>
+              <SelectTrigger><SelectValue placeholder="Customer" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="walkin">Walk-in customer</SelectItem>
+                {customers.map((c) => <SelectItem key={c.id} value={c.id}>{c.customerName}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            {customer && <p className="text-xs text-muted-foreground">Owes {kes(customer.outstandingDebt)} / limit {kes(customer.creditLimit)}</p>}
+            <div className="grid grid-cols-3 gap-1">
+              {METHODS.map((m) => <Button key={m} size="sm" variant={method === m ? 'default' : 'outline'} onClick={() => setMethod(m)} className="px-1 text-xs">{m === 'Mobile Payment' ? 'Mobile' : m}</Button>)}
+            </div>
+            {method === 'Store Credit' && !customer && <p className="text-xs font-semibold text-destructive">Choose a customer for store credit.</p>}
+            {overLimit && <p className="text-xs font-semibold text-destructive">Over credit limit by {kes(customer!.outstandingDebt + total - customer!.creditLimit)}</p>}
+          </div>
+          <DeliveryBox total={total} onChange={setDelivery} resetKey={resetKey} />
+          {delivery && delivery.deliveryFee > 0 && <div className="flex justify-between text-sm"><span>Delivery fee</span><span>{kes(delivery.deliveryFee)}</span></div>}
+          <div className="flex items-center justify-between font-display text-2xl font-semibold"><span>Total</span><span>{kes(total + (delivery?.deliveryFee ?? 0))}</span></div>
+          <Button size="lg" className="w-full" disabled={busy || cart.length === 0 || overLimit || (method === 'Store Credit' && !customer)} onClick={checkout}>
+            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Complete Sale
+          </Button>
+        </aside>
+      </div>
+      <ReceiptDialog data={receipt} onClose={() => setReceipt(null)} />
+    </div>
+  );
+}
