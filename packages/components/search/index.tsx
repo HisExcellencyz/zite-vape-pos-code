@@ -23,7 +23,7 @@ export const SearchInput = forwardRef<HTMLInputElement, Props>(function SearchIn
   ref,
 ) {
   const [text, setText] = useState(value);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => { setText(value); }, [value]);
   useEffect(() => () => clearTimeout(timer.current), []);
 

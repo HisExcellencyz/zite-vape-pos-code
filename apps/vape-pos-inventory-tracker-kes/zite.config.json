@@ -3,7 +3,7 @@
   "authentication": {
     "signup": "disabled",
     "authenticationMethods": {
-      "magicLink": true,
+      "emailSignIn": true,
       "googleSignIn": true
     },
     "sessionDays": 7
@@ -11,12 +11,14 @@
   "seoSettings": {
     "title": "Uptown; Drinks - POS",
     "description": "Uptown; Drinks - POS & Inventory System",
-    "thumbnailUrl": "https://images.fillout.com/orgid-811092/flowpublicid-6hepsbbapu/widgetid-default/7YaiTPiz77w2NYyXmDCR1z/Uptown-Drinks-Merged-Coverpic.png",
-    "faviconUrl": "https://images.fillout.com/orgid-811092/flowpublicid-6hepsbbapu/widgetid-default/sy773YJvziReVT64uKzBai/Uptown-Drinks-Merged-Logo.png"
+    "thumbnailUrl": "https://images.fillout.com/orgid-811092/flowpublicid-6hepsbbapu/widgetid-default/azvBKarMqzUaMKsXgxKyHn/pasted-image-1794168784699-b68y3z95.png",
+    "faviconUrl": "https://images.fillout.com/orgid-811092/flowpublicid-6hepsbbapu/widgetid-default/bWyZFsJpmbC47dZ5wUVCyF/pasted-image-1794168784798-aa5mmocj.png"
   },
   "accessMode": "external",
   "integrationSettings": {
     "email": {},
-    "googlesheets": { "spreadsheet": "1bCRujv1eQXslPcZ7-yRWC4ExG75SSBri39b_-BEbDqg" }
+    "googlesheets": {
+      "spreadsheet": "1bCRujv1eQXslPcZ7-yRWC4ExG75SSBri39b_-BEbDqg"
+    }
   }
 }
