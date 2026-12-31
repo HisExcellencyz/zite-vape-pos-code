@@ -101,7 +101,7 @@ export default function Pos() {
 
   return (
     <div className="pb-16 lg:pb-0">
-      <PageHeader icon={PosIcon} title="Point of Sale" subtitle="Tap a product, pick how it's sold, then check out" />
+      <PageHeader subtitle="Tap a product, pick how it's sold, then check out" />
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-4">
           <div className="flex gap-2">
@@ -180,7 +180,7 @@ export default function Pos() {
           </button>
         )}
         {cartOpen && <button aria-label="Close sale" className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setCartOpen(false)} />}
-        <aside className={cn('h-fit space-y-4 border bg-card p-5 shadow-md transition-transform duration-300 lg:visible lg:sticky lg:top-6 lg:z-0 lg:max-h-none lg:translate-y-0 lg:rounded-2xl',
+        <aside className={cn('h-fit space-y-4 border bg-card p-5 shadow-md transition-transform duration-300 lg:visible lg:sticky lg:top-[calc(var(--head,0px)+1rem)] lg:z-0 lg:max-h-none lg:translate-y-0 lg:rounded-2xl',
           'fixed inset-x-0 bottom-0 z-40 max-h-[90dvh] overflow-y-auto rounded-t-3xl pb-[max(1.25rem,env(safe-area-inset-bottom))]', cartOpen ? 'translate-y-0' : 'invisible translate-y-full')}>
           <div className="flex items-center justify-between"><p className="font-display text-xl font-semibold">Current Sale</p>
             <Button size="icon" variant="ghost" className="lg:hidden" aria-label="Close sale" onClick={() => setCartOpen(false)}><X className="h-5 w-5" /></Button></div>

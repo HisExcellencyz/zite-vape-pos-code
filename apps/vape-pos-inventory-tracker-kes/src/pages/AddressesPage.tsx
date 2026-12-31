@@ -22,6 +22,7 @@ import DeliveriesPanel from '../components/DeliveriesPanel';
 import { parseCoordinates } from '../lib/geocode';
 import { ADDR_TYPES, AddrType, addrPinColor, normalizeAddrType } from '../lib/addressTypes';
 import { Field, FormSection, SubmitButton, DESTRUCTIVE } from '../components/DialogKit';
+import { PageHeader } from '../components/PageFrame';
 
 // Every map on this page uses red teardrop pins at 70% of the standard size.
 const PIN_COLOR = '#d946ef';
@@ -192,19 +193,9 @@ export default function AddressesPage() {
   return (
     <div className="p-3 space-y-2">
       <Tabs value={tab} onValueChange={setTab}>
-        {/* Row 1: title (and add button), frozen at the top. Row 2: the ribbon tabs, below the title */}
-        <div className="sticky top-0 z-20 -mx-3 -mt-3 px-3 pt-3 pb-2 bg-background border-b border-border flex items-center justify-between gap-3">
-          <div className="flex items-baseline gap-3 flex-wrap">
-            <h1 className="text-xl font-bold text-foreground leading-tight">Addresses</h1>
-            <span className="text-xs text-muted-foreground">
-              {tab === 'branches' ? `${addresses.length} locations saved` : 'Where your orders are delivered'}
-            </span>
-          </div>
-          {tab === 'branches' && can('addresses', 'create') && (
-            <Button size="sm" className="h-8" onClick={openNew}><Plus className="w-4 h-4 mr-1" /> Add Location</Button>
-          )}
-        </div>
-        <TabsList className="bg-muted mt-1.5">
+        <PageHeader subtitle={tab === 'branches' ? `${addresses.length} locations saved` : 'Where your orders are delivered'}
+          actions={tab === 'branches' && can('addresses', 'create') && <Button size="sm" onClick={openNew}><Plus className="w-4 h-4 mr-1" /> Add Location</Button>} />
+        <TabsList className="bg-muted">
           <TabsTrigger value="branches">Branches</TabsTrigger>
           {can('deliveries', 'view') && <TabsTrigger value="deliveries">Deliveries</TabsTrigger>}
         </TabsList>
@@ -212,7 +203,7 @@ export default function AddressesPage() {
         <TabsContent value="branches" className="mt-2">
           <div className="grid gap-3 lg:grid-cols-[minmax(170px,220px)_1fr]">
             {/* Left: narrow location tiles (type is not shown) */}
-            <div className="space-y-1.5 lg:max-h-[calc(100vh-112px)] lg:overflow-y-auto lg:pr-1 order-2 lg:order-1">
+            <div className="space-y-1.5 lg:max-h-[calc(100vh-170px)] lg:overflow-y-auto lg:pr-1 order-2 lg:order-1">
               {loading ? (
                 [...Array(5)].map((_, i) => (
                   <Card key={i} className="bg-card border-border"><CardContent className="p-2"><div className="h-8 bg-muted rounded animate-pulse" /></CardContent></Card>
@@ -254,7 +245,7 @@ export default function AddressesPage() {
                 pinColor={PIN_COLOR}
                 pinScale={PIN_SCALE}
                 focus={focus}
-                className="h-[320px] lg:h-[calc(100vh-112px)]"
+                className="h-[320px] lg:h-[calc(100vh-170px)]"
               />
             </div>
           </div>

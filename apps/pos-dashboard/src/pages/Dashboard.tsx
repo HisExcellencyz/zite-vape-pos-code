@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import { dashboardQuery } from '../lib/queries';
 import { PageHeader, StatCard, EmptyState } from '../components/Common';
 import { compact, kes, qty, errMsg, AGING_LABEL } from '../lib/format';
-import { DashboardIcon, InventoryIcon, LowStockIcon, ProfitIcon, PurchasesIcon, RevenueIcon, SpoilageIcon, ValueIcon } from '../components/AppIcons';
+import { InventoryIcon, LowStockIcon, ProfitIcon, PurchasesIcon, RevenueIcon, SpoilageIcon, ValueIcon } from '../components/AppIcons';
 
 type Preset = 'today' | '7' | '30' | 'custom';
 
@@ -40,7 +40,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <PageHeader icon={DashboardIcon} title="Dashboard" subtitle="Live profit & loss, stock alerts and customer debt" />
+      <PageHeader subtitle="Live profit & loss, stock alerts and customer debt" />
       <div className="mb-4 flex gap-1.5 sm:gap-2">
         {(['today', '7', '30', 'custom'] as Preset[]).map((p) => (
           <Button key={p} size="sm" className="flex-1 sm:flex-none" variant={preset === p ? 'default' : 'outline'} onClick={() => setPreset(p)}>

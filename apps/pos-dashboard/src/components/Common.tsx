@@ -4,20 +4,7 @@ import { Button, type ButtonProps } from '@project/components/ui/button';
 import { cn } from '@project/components/lib/utils';
 import type { AppIcon } from './AppIcons';
 
-export function PageHeader({ title, subtitle, actions, icon: Icon }: { title: string; subtitle?: string; actions?: ReactNode; icon?: AppIcon }) {
-  return (
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-3 sm:mb-6 sm:items-end">
-      <div className="flex min-w-0 items-center gap-3">
-        {Icon && <Icon className="hidden h-8 w-8 shrink-0 text-primary sm:block" />}
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{title}</h1>
-          {subtitle && <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">{subtitle}</p>}
-        </div>
-      </div>
-      {actions && <div className="flex min-w-0 flex-wrap justify-end gap-2 sm:shrink-0">{actions}</div>}
-    </div>
-  );
-}
+export { PageHeader } from './PageFrame';
 
 /** An icon with its name: small and underneath on phones, beside it on larger screens. `short` is the phone name. */
 export function ActionButton({ icon: Icon, label, short, busy, className, ...props }: { icon: ComponentType<{ className?: string }>; label: string; short?: string; busy?: boolean } & Omit<ButtonProps, 'children'>) {

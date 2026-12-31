@@ -41,6 +41,7 @@ import { parseCoordinates, geocode } from '../lib/geocode';
 import { RiderType, Riders, RIDER_LABELS, DEFAULT_DELIVERY_FEE, DEFAULT_RIDER_FEE, loadRiders } from '../lib/delivery';
 import { Field, SubmitButton, useConfirm } from '../components/DialogKit';
 import { SearchInput, matchesQuery, phoneDigits } from '@project/components/search';
+import { PageHeader } from '../components/PageFrame';
 
 interface Product {
   id: string;
@@ -902,18 +903,15 @@ export default function POSPage() {
     iso ? new Date(iso).toLocaleTimeString('en-KE', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Nairobi' }) : '';
 
   return (
-    <div className="pos-screen p-6 lg:h-[calc(100vh-0px)] lg:flex gap-6">
+    <div className="pos-screen p-6 lg:h-full lg:flex gap-6">
       {/* Left: Product Catalog */}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
-          <h1 className="text-2xl font-bold text-foreground">Point of Sale</h1>
-          <div className="flex items-center gap-2">
-            <ViewToggle value={catalogView} onChange={setCatalogView} />
-            <Button variant="outline" size="sm" onClick={() => setShowOtherIncome(true)}>
-              <DollarSign className="w-4 h-4 mr-1" /> Other Income
-            </Button>
-          </div>
-        </div>
+        <PageHeader subtitle="Pick the products, then check out" actions={<>
+          <ViewToggle value={catalogView} onChange={setCatalogView} />
+          <Button variant="outline" size="sm" onClick={() => setShowOtherIncome(true)}>
+            <DollarSign className="w-4 h-4 mr-1" /> Other Income
+          </Button>
+        </>} />
 
         <div className="mb-3 space-y-2">
           <DateRangeFilter value={range} onChange={setRange} />

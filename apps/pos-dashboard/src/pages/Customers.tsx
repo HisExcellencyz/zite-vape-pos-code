@@ -54,7 +54,7 @@ export default function Customers() {
 
   return (
     <div>
-      <PageHeader icon={CustomersIcon} title="Customers & Debt" subtitle={list ? `Total outstanding: ${kes(totalOwed)}` : 'Credit limits and repayments'}
+      <PageHeader subtitle={list ? `Total outstanding: ${kes(totalOwed)}` : 'Credit limits and repayments'}
         actions={<>
           <ImportExport entity="Customers" headers={['Customer Name', 'Phone Number', 'Credit Limit', 'Notes', 'Outstanding Debt', 'Debt Since']}
             example={[['Mama Wanjiku', '0712345678', 10000, 'Market stall 14', '', '']]}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { getUsers } from '../functions/getUsers.functions';
 import { saveRole } from '../functions/saveRole.functions';
 import { inviteUser } from '../functions/inviteUser.functions';
@@ -20,9 +20,10 @@ import { toast } from 'sonner';
 import { downloadCsv } from '../lib/exportHelper';
 import ViewToggle, { useViewMode } from '../components/ViewToggle';
 
-import { AREAS, ACTIONS, AREA_LABELS, Area, Action, PermMatrix, emptyPermissions, fullPermissions, normalizePerms, isAdminRoleName, canBackdateSalesRole } from '../lib/permissionAreas';
+import { AREAS, AREA_GROUPS, ACTIONS, AREA_LABELS, Area, Action, PermMatrix, emptyPermissions, fullPermissions, normalizePerms, isAdminRoleName, canBackdateSalesRole } from '../lib/permissionAreas';
 import { Field, SubmitButton, DESTRUCTIVE } from '../components/DialogKit';
 import { SearchInput, matchesQuery } from '@project/components/search';
+import { PageHeader } from '../components/PageFrame';
 
 const emptyPerms = (): PermMatrix => emptyPermissions();
 
@@ -248,13 +249,7 @@ export default function UsersPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 pt-6 pb-4 bg-background border-b border-border flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Users & Roles</h1>
-          <p className="text-sm text-muted-foreground">Invite team members, assign roles and control access</p>
-        </div>
-        <ViewToggle value={viewMode} onChange={setViewMode} />
-      </div>
+      <PageHeader subtitle="Invite team members, assign roles and control access" actions={<ViewToggle value={viewMode} onChange={setViewMode} />} />
 
       <Tabs defaultValue="users" className="space-y-4">
         <TabsList>
@@ -460,17 +455,21 @@ export default function UsersPage() {
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_hsl(var(--border))]">
                     <tr className="bg-muted text-muted-foreground">
-                      <th className="p-2 text-left font-medium">Area</th>
+                      <th className="p-2 text-left font-medium">Page and tab</th>
                       {ACTIONS.map(a => <th key={a} className="p-2 text-center font-medium capitalize">{a}</th>)}
                     </tr>
                   </thead>
                   <tbody>
-                    {AREAS.map(area => (
+                    {AREA_GROUPS.map(g => (
+                      <Fragment key={g.page}>
+                      <tr className="border-t border-border bg-muted/60"><td colSpan={ACTIONS.length + 1} className="p-2 text-xs font-bold uppercase tracking-wide text-foreground">{g.page}</td></tr>
+                      {g.areas.map(area => (
                       <tr key={area} className="border-t border-border/50 hover:bg-muted/20">
-                        <td className="p-2 font-medium text-foreground">{AREA_LABELS[area]}</td>
+                        <td className="p-2 pl-5 font-medium text-foreground">{AREA_LABELS[area]}</td>
                         {ACTIONS.map(action => (
                           <td key={action} className="p-2 text-center">
                             <button
+                              aria-label={`${AREA_LABELS[area]}: ${action}`}
                               onClick={() => togglePerm(area, action)}
                               disabled={adminRole}
                               className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
@@ -482,12 +481,14 @@ export default function UsersPage() {
                           </td>
                         ))}
                       </tr>
+                      ))}
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
               </div>
               <div className="text-xs text-muted-foreground mt-2 space-y-1">
-                <p>"view" controls whether the menu item and page are visible. "create", "edit" and "delete" control adding, changing (including bulk deductions / revenues and customer locations) and removing entries; "export" and "import" control the Export and Import buttons.</p>
+                <p>"view" shows the tab. A page is in the menu when the role can view at least one of its tabs. "create", "edit" and "delete" control adding, changing (including bulk deductions / revenues and customer locations) and removing entries; "export" and "import" control the Export and Import buttons.</p>
                 <p>Changing an entry's date (backdate) and importing dated or backdated entries are not in this matrix: they are reserved for the Owner and Admin. The one exception is the "Can backdate POS sales" switch above, which lets a role record new POS sales on an earlier date.</p>
                 <p>Areas added since a role was created start with the rights of the older area they came from (for example Income from POS) until the role is saved again.</p>
               </div>
@@ -509,20 +510,25 @@ function PermissionsGrid({ perms }: { perms: PermMatrix }) {
       <table className="w-full text-xs">
         <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_hsl(var(--border))]">
           <tr className="bg-muted text-muted-foreground">
-            <th className="p-1.5 text-left font-medium">Area</th>
+            <th className="p-1.5 text-left font-medium">Page and tab</th>
             {ACTIONS.map(a => <th key={a} className="p-1.5 text-center font-medium capitalize">{a}</th>)}
           </tr>
         </thead>
         <tbody>
-          {AREAS.map(area => (
+          {AREA_GROUPS.map(g => (
+            <Fragment key={g.page}>
+            <tr className="border-t border-border bg-muted/60"><td colSpan={ACTIONS.length + 1} className="p-1.5 font-bold uppercase tracking-wide text-foreground">{g.page}</td></tr>
+            {g.areas.map(area => (
             <tr key={area} className="border-t border-border/50">
-              <td className="p-1.5 font-medium text-foreground">{AREA_LABELS[area]}</td>
+              <td className="p-1.5 pl-4 font-medium text-foreground">{AREA_LABELS[area]}</td>
               {ACTIONS.map(action => (
                 <td key={action} className="p-1.5 text-center">
                   {perms[area]?.[action] ? <Check className="w-3.5 h-3.5 text-accent mx-auto" /> : <span className="text-muted-foreground/40">—</span>}
                 </td>
               ))}
             </tr>
+            ))}
+            </Fragment>
           ))}
         </tbody>
       </table>

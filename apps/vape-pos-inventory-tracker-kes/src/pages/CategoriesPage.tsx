@@ -21,6 +21,7 @@ import { buildCategoryTree, flattenCategories } from '../components/CategoryRibb
 import { usePermissions } from '../hooks/usePermissions';
 import { Field, SubmitButton, DESTRUCTIVE } from '../components/DialogKit';
 import { SearchInput, matchesQuery } from '@project/components/search';
+import { PageHeader } from '../components/PageFrame';
 
 interface Category {
   id: string;
@@ -242,12 +243,7 @@ export default function CategoriesPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 pt-6 pb-4 bg-background border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Categories</h1>
-          <p className="text-sm text-muted-foreground">{tree.tops.length} main categories · open a category's Subs to see the levels under it</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
+      <PageHeader subtitle={<>{tree.tops.length} main categories · open a category's Subs to see the levels under it</>} actions={<>
           <ViewToggle value={viewMode} onChange={setViewMode} />
           {selectedIds.size > 0 && can('categories', 'edit') && (
             <Button variant="outline" size="sm" onClick={() => setShowBulkCat(true)}>
@@ -262,8 +258,7 @@ export default function CategoriesPage() {
               <Plus className="w-4 h-4 mr-1" /> Add Category
             </Button>
           </>}
-        </div>
-      </div>
+      </>} />
 
       <SearchInput placeholder="Search categories and subcategories..." value={search} onChange={setSearch} className="max-w-sm" />
 

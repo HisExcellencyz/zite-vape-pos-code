@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -7,7 +7,7 @@ import { Input } from '@project/components/ui/input';
 import { Checkbox } from '@project/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
 import { getFruitRoles, saveFruitRoles } from '../functions/fruitSettings.functions';
-import { ACTIONS, AREAS, AREA_LABELS, FruitRole, normalizePerms } from '../lib/fruitConfig';
+import { ACTIONS, AREA_GROUPS, AREA_LABELS, FruitRole, normalizePerms } from '../lib/fruitConfig';
 import { errMsg } from '../lib/format';
 
 const rolesQuery = { queryKey: ['roles', 'all'], queryFn: () => getFruitRoles() };
@@ -60,13 +60,18 @@ export default function RolesSettings({ canEdit }: { canEdit: boolean }) {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead><tr><th className="p-2 text-left">Area</th>{ACTIONS.map(a => <th key={a} className="p-2 capitalize">{a}</th>)}</tr></thead>
-                <tbody>{AREAS.map(a => (
-                  <tr key={a} className="border-t"><td className="p-2 font-medium">{AREA_LABELS[a]}</td>
-                    {ACTIONS.map(ac => <td key={ac} className="p-2 text-center"><Checkbox disabled={!canEdit} checked={role.perms[a]?.[ac] === true} onCheckedChange={v => toggle(a, ac, v === true)} /></td>)}
-                  </tr>))}</tbody>
+                <thead><tr><th className="p-2 text-left">Page and tab</th>{ACTIONS.map(a => <th key={a} className="p-2 capitalize">{a}</th>)}</tr></thead>
+                <tbody>{AREA_GROUPS.map(g => (
+                  <Fragment key={g.page}>
+                    <tr className="border-t bg-secondary/60"><td colSpan={ACTIONS.length + 1} className="p-2 text-xs font-bold uppercase tracking-wide">{g.page}</td></tr>
+                    {g.areas.map(a => (
+                      <tr key={a} className="border-t"><td className="p-2 pl-5 font-medium">{AREA_LABELS[a]}</td>
+                        {ACTIONS.map(ac => <td key={ac} className="p-2 text-center"><Checkbox aria-label={`${AREA_LABELS[a]}: ${ac}`} disabled={!canEdit} checked={role.perms[a]?.[ac] === true} onCheckedChange={v => toggle(a, ac, v === true)} /></td>)}
+                      </tr>))}
+                  </Fragment>))}</tbody>
               </table>
             </div>
+            <p className="mt-2 text-xs text-muted-foreground">“view” shows the tab. A page is in the menu when the role can view at least one of its tabs.</p>
           </>
         ) : <p className="text-sm text-muted-foreground">No roles yet.{canEdit && ' Add one to limit what some people can do.'}</p>}
       </div>

@@ -87,7 +87,7 @@ export default function Sales() {
 
   return (
     <div>
-      <PageHeader icon={SalesIcon} title="Sales History" subtitle={data ? `${data.total} sales` : 'Every completed transaction'}
+      <PageHeader subtitle={data ? `${data.total} sales` : 'Every completed transaction'}
         actions={<ImportExport entity="Sales" headers={['Receipt Number', 'Sale Date', 'Customer', 'Payment Method', 'Total Amount']} getRows={exportRows} />} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative min-w-[220px] flex-1">

@@ -50,6 +50,7 @@ const fmt = (n?: number) => `KES ${(n || 0).toLocaleString()}`;
 import { useTableControls, TableControls, SortTh, FieldDef } from '../components/TableControls';
 import HistoryDialog, { HistoryTarget, rowTap } from '../components/HistoryDialog';
 import { Field, SubmitButton, DESTRUCTIVE } from '../components/DialogKit';
+import { PageHeader } from '../components/PageFrame';
 
 const FIELDS: FieldDef<Customer>[] = [{ key: 'customerName', label: 'Name' }, { key: 'phoneNumber', label: 'Phone' }, { key: 'email', label: 'Email' }, { key: 'address', label: 'Address' }, { key: 'notes', label: 'Notes' }, { key: 'orderCount', label: 'Orders' }, { key: 'totalSpent', label: 'Total Spent' }];
 
@@ -238,13 +239,8 @@ export default function CustomersPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 pt-6 pb-4 space-y-4 bg-background/95 backdrop-blur border-b border-border">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Customers</h1>
-          <p className="text-sm text-muted-foreground">{customers.length} customers</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
+      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 py-4 space-y-4 bg-background/95 backdrop-blur border-b border-border">
+      <PageHeader subtitle={<>{customers.length} customers</>} actions={<>
           <ViewToggle value={viewMode} onChange={setViewMode} />
           {selectedIds.size > 0 && can('customers', 'delete') && (
             <AlertDialog>
@@ -268,8 +264,7 @@ export default function CustomersPage() {
           {can('customers', 'export') && <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
           {can('customers', 'import') && <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
           {can('customers', 'create') && <Button size="sm" onClick={openNew}><Plus className="w-4 h-4 mr-1" /> Add Customer</Button>}
-        </div>
-      </div>
+      </>} />
 
       <TableControls c={tc} />
       </div>

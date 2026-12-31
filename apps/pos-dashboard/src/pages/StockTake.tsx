@@ -73,7 +73,7 @@ export default function StockTake() {
 
   return (
     <div>
-      <PageHeader icon={StockTakeIcon} title="Stock Take" subtitle="Count what is there and see what it is worth"
+      <PageHeader subtitle="Count what is there and see what it is worth"
         actions={<>
           <ImportExport entity="Valuation" headers={['Product', 'SKU', 'Batch', 'Arrived', 'Supplier', 'Left', 'Unit', 'Cost per Unit', 'Value']}
             getRows={() => rows.flatMap((p) => p.batches.map((b) => [p.productName, p.sku, b.batchNumber, b.arrivedAt.slice(0, 10), b.supplierName, b.remaining, p.baseUnit, b.cost, Math.round(b.remaining * b.cost * 100) / 100]))} />

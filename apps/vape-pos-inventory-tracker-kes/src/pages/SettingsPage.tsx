@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import OutletBrandingFields from '../components/OutletBrandingFields';
 import { saveBranch } from '../functions/saveBranch.functions';
 import { getSales } from '../functions/getSales.functions';
-import { Link } from '@tanstack/react-router';
 import DashboardPage from './DashboardPage';
 import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
 import { Button } from '@project/components/ui/button';
@@ -11,7 +10,7 @@ import { Label } from '@project/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@project/components/ui/tabs';
 import { Switch } from '@project/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@project/components/ui/dialog';
-import { Store, Plus, Pencil, Trash2, Check, Shield, Truck, Bike, Phone } from 'lucide-react';
+import { Store, Plus, Pencil, Trash2, Check, Truck, Bike, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 import { useBranch, Branch, autoOn } from '../hooks/useBranch';
 import { Rider, Riders, RiderType, RIDER_LABELS, DEFAULT_DELIVERY_FEE, loadRiders, persistRiders, newRiderId } from '../lib/delivery';
@@ -25,6 +24,7 @@ import DatabaseSettings from '../components/DatabaseSettings';
 import type { Commission } from '../hooks/useBranch';
 import { usePermissions } from '../hooks/usePermissions';
 import { Field, FormSection, SubmitButton, useConfirm } from '../components/DialogKit';
+import { PageHeader } from '../components/PageFrame';
 
 const defaultIncomes = (): Commission[] => [{ name: 'Delivery Fee', type: 'fixed', value: DEFAULT_DELIVERY_FEE, enabled: true }];
 
@@ -321,13 +321,7 @@ export default function SettingsPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 pt-6 pb-4 bg-background border-b border-border flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Settings</h1>
-          <p className="text-sm text-muted-foreground">Manage your outlets, business overview and delivery</p>
-        </div>
-        {can('users', 'view') && <Button asChild variant="outline" size="sm"><Link to="/users"><Shield className="w-4 h-4 mr-1" /> Users</Link></Button>}
-      </div>
+      <PageHeader subtitle="Manage your outlets, business overview and delivery" />
 
       <Tabs defaultValue="outlets">
         <TabsList className="bg-muted max-w-full justify-start overflow-x-auto">

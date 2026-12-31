@@ -145,7 +145,7 @@
   }
 
   h1, h2, h3 { letter-spacing: -0.02em; }
-  main h1 {
+  :is(main, .page-bar) h1 {
     font-weight: 800;
     background-image: linear-gradient(100deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 45%, hsl(var(--secondary)) 100%);
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
@@ -309,15 +309,15 @@
   :root { --title-gradient: linear-gradient(100deg, hsl(var(--foreground)) 0%, hsl(var(--primary)) 48%, hsl(var(--secondary)) 100%); }
 
   /* Page, section, card and dialog titles */
-  main h1, main h2, main h3, .card-title, .section-title, [role='dialog'] h2, [role='dialog'] h3, .text-gradient {
+  :is(main, .page-bar) h1, main h2, main h3, .card-title, .section-title, [role='dialog'] h2, [role='dialog'] h3, .text-gradient {
     background-image: var(--title-gradient) !important;
     -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent;
     width: fit-content; max-width: 100%;
   }
-  :is(main h1, main h2, main h3, .card-title, .section-title, [role='dialog'] h2, [role='dialog'] h3).text-center { margin-inline: auto; }
+  :is(:is(main, .page-bar) h1, main h2, main h3, .card-title, .section-title, [role='dialog'] h2, [role='dialog'] h3).text-center { margin-inline: auto; }
   /* Badges and chips inside a title keep their own colours */
-  :is(main h1, main h2, main h3, .card-title, .section-title, [role='dialog'] h2, [role='dialog'] h3) [class*='bg-'] { -webkit-text-fill-color: currentColor; }
+  :is(:is(main, .page-bar) h1, main h2, main h3, .card-title, .section-title, [role='dialog'] h2, [role='dialog'] h3) [class*='bg-'] { -webkit-text-fill-color: currentColor; }
 
   /* Gradient edges on cards and tiles */
   .bg-card.border, .tile, .stat-tile {
@@ -338,7 +338,7 @@
 /* Compact, refined sizing: slightly smaller type everywhere and slimmer summary tiles */
 @layer base {
   html { font-size: 15px; }
-  main h1 { font-size: 1.4rem !important; line-height: 1.2 !important; }
+  :is(main, .page-bar) h1 { font-size: 1.4rem !important; line-height: 1.2 !important; }
 }
 @layer components {
   /* Summary tiles (every page except the Dashboard): centred text and the same
@@ -415,7 +415,7 @@
 
 /* Uptown Drinks O'Clock brand type: Cinzel gold serif for headings, Orbitron for the wordmark */
 @layer base {
-  main h1, [role='dialog'] h2, .card-title, .section-title { font-family: var(--font-display); letter-spacing: 0.02em; }
+  :is(main, .page-bar) h1, [role='dialog'] h2, .card-title, .section-title { font-family: var(--font-display); letter-spacing: 0.02em; }
   .text-gradient { font-family: var(--font-brand); letter-spacing: 0.04em; }
   .dark .glass { background-color: hsl(var(--card) / 0.6); box-shadow: 0 0 0 1px hsl(var(--secondary) / 0.12), 0 20px 50px -30px hsl(var(--primary) / 0.7); }
 }
@@ -491,11 +491,11 @@
   /* Tab rows wider than the screen scroll sideways instead of stretching the page. */
   [role='tablist'] { max-width: 100%; overflow-x: auto; justify-content: flex-start !important; scrollbar-width: none; }
   [role='tablist'] > * { flex-shrink: 0; }
-  main > div > .p-6 > .sticky :is(button, a):has(> svg):not(.rounded-full):not([role='tab']):not([role='combobox']) {
+  main > div > .p-6 > :is(.sticky, .page-actions) :is(button, a):has(> svg):not(.rounded-full):not([role='tab']):not([role='combobox']) {
     flex-direction: column; justify-content: center; gap: 0.25rem; width: auto; min-width: 3.25rem; height: 3rem; padding: 0 0.375rem;
     font-size: 10px; font-weight: 500; line-height: 1; white-space: nowrap;
   }
-  main > div > .p-6 > .sticky :is(button, a):not(.rounded-full):not([role='tab']):not([role='combobox']) > svg { width: 1.25rem; height: 1.25rem; margin: 0; }
+  main > div > .p-6 > :is(.sticky, .page-actions) :is(button, a):not(.rounded-full):not([role='tab']):not([role='combobox']) > svg { width: 1.25rem; height: 1.25rem; margin: 0; }
 }
 
 /* Zite's Free plan badge floats over the bottom right corner. While it is shown (html.zite-badge),
@@ -506,21 +506,14 @@
   html.zite-badge [role='dialog'].rounded-t-3xl { padding-bottom: 5rem; }
   html.zite-badge main .fixed.bottom-0.z-40 { padding-bottom: 4.5rem; }
 }
-@media (min-width: 1024px) { html.zite-badge main { padding-bottom: 3rem; } html.zite-badge .pos-screen { height: calc(100vh - 3rem); } }
+@media (min-width: 1024px) { html.zite-badge main { padding-bottom: 3rem; } }
 
-/* Short screens: a tighter side panel, so the last option (Tutorial) shows without scrolling. */
-@media (max-height: 890px) {
-  .panel-nav a { padding-block: 0.36rem !important; }
-  .panel-logo { height: 4rem !important; }
-  .panel-nav { padding-bottom: 0.25rem; }
-  .panel-nav > * + * { margin-top: 0.4rem !important; }
-  .panel-nav > * > * + * { margin-top: 0.05rem !important; }
-}
-@media (max-height: 740px) {
-  .panel-nav a { padding-block: 0.18rem !important; font-size: 0.8125rem; }
-  .panel-nav > * + * { margin-top: 0.2rem !important; }
-  .panel-logo { height: 3.5rem !important; }
-}
+/* The side panel's spacing grows with the window's height, so it is roomy on normal screens and
+   the last option (Tutorial) still shows without scrolling on short ones. */
+.panel-nav a { padding-block: clamp(0.3rem, calc(3.2vh - 0.75rem), 0.8rem) !important; }
+.panel-nav > * > * + * { margin-top: clamp(0.125rem, calc(1.6vh - 0.45rem), 0.5rem) !important; }
+.panel-nav > * + * { margin-top: clamp(0.4rem, calc(6vh - 1.5rem), 1.75rem) !important; }
+.panel-logo { height: clamp(2.75rem, calc(16vh - 3.1rem), 7rem) !important; }
 
 /* Phones: long content wraps or scrolls inside a pop-up instead of running off its right edge. */
 @media (max-width: 639px) {
@@ -538,9 +531,6 @@
   html.zite-badge main { padding-bottom: 3rem; }
   html.zite-badge main .tile-cellar.sticky { bottom: 1.25rem; }
 }
-/* Very short windows: no group names in the side panel. */
-@media (max-height: 635px) {
-  .panel-nav > * > *:not(a) { display: none; }
-  .panel-nav > * + * { margin-top: 0 !important; }
-  .panel-logo { height: 2.75rem !important; }
-}
+
+/* A frozen filter strip with nothing in it (Petty Cash) takes no space. */
+main .sticky.-mx-6:empty { display: none; }

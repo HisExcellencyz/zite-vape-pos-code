@@ -8,6 +8,7 @@ import DateRangeFilter, { Range } from '../components/DateRangeFilter';
 import { useBranch } from '../hooks/useBranch';
 import { usePermissions } from '../hooks/usePermissions';
 import { downloadDailyReport } from '../functions/downloadDailyReport.functions';
+import { PageHeader } from '../components/PageFrame';
 
 const INCLUDED = ['Products sold per day', 'Sales, discounts & payment methods', 'Commissions & rider charges', 'Other income & delivery fees', 'Expenses by type', 'Purchases', 'Petty cash & bills paid'];
 
@@ -31,10 +32,7 @@ export default function ReportsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-4 max-w-3xl">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Reports</h1>
-        <p className="text-sm text-muted-foreground">Download a day-by-day PDF for {currentBranch?.branchName || 'all outlets'}. Several days come as one compiled PDF.</p>
-      </div>
+      <PageHeader subtitle={<>Download a day-by-day PDF for {currentBranch?.branchName || 'all outlets'}. Several days come as one compiled PDF.</>} />
       <div className="rounded-xl border border-border bg-card p-4 space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <DateRangeFilter value={range} onChange={setRange} />

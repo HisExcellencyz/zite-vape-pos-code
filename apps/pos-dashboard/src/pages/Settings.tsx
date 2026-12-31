@@ -3,7 +3,6 @@ import { PageHeader } from '../components/Common';
 import DeliverySettings from '../components/DeliverySettings';
 import RolesSettings from '../components/RolesSettings';
 import DatabaseSettings from '../components/DatabaseSettings';
-import { SettingsIcon } from '../components/AppIcons';
 import { useAccess } from '../lib/access';
 
 export default function Settings() {
@@ -12,7 +11,7 @@ export default function Settings() {
   if (!tabs.length) return <p className="text-sm text-muted-foreground">Your role has no access to settings.</p>;
   return (
     <div>
-      <PageHeader icon={SettingsIcon} title="Settings" subtitle="Riders, delivery fees, commissions, who can do what, and storage space" />
+      <PageHeader subtitle="Riders, delivery fees, commissions, who can do what, and storage space" />
       <Tabs defaultValue={tabs[0]}>
         <TabsList className="mb-4">
           {can('settings') && <TabsTrigger value="delivery">Riders & delivery</TabsTrigger>}

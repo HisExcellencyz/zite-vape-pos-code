@@ -13,6 +13,7 @@ import { compact } from '../lib/compact';
 import DateRangeFilter from '../components/DateRangeFilter';
 import { cn } from '@project/components/lib/utils';
 import { useBranch } from '../hooks/useBranch';
+import { PageHeader } from '../components/PageFrame';
 
 const fmt = (n: number) => 'KES ' + n.toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-2))', 'hsl(var(--chart-5))', '#7A8F3C', '#A8642F', '#5B8A9A'];
@@ -181,23 +182,17 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
   ] : [];
 
   const d = data?.deliveryStats;
+  const dates = <DateRangeFilter value={{ start: startDate, end: endDate }} onChange={r => { setStartDate(r.start); setEndDate(r.end); }} />;
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 pt-6 pb-4 bg-background border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">{scope === 'business' ? 'Business Overview' : 'Dashboard'}</h1>
-          <p className="text-sm text-muted-foreground flex items-center gap-1.5">
-            {scope === 'business'
-              ? <><Building2 className="w-3.5 h-3.5" /> All outlets combined — business and customer totals</>
-              : <><Store className="w-3.5 h-3.5" /> {currentBranch?.branchName || 'Outlet'} — this outlet only</>}
-          </p>
+      {/* Business Overview is shown inside Settings, so its title stays in the page. */}
+      {scope === 'business' ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><Building2 className="w-3.5 h-3.5" /> All outlets combined: business and customer totals</p>
+          {dates}
         </div>
-        <DateRangeFilter
-          value={{ start: startDate, end: endDate }}
-          onChange={r => { setStartDate(r.start); setEndDate(r.end); }}
-        />
-      </div>
+      ) : <PageHeader subtitle={<span className="flex items-center gap-1.5"><Store className="w-3.5 h-3.5" /> {currentBranch?.branchName || 'Outlet'}, this outlet only</span>} actions={dates} />}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {loading || !data

@@ -10,30 +10,14 @@ import { applyStoredTheme } from './hooks/useTheme';
 import LandingBackdrop from './components/LandingBackdrop';
 import { ConfirmProvider } from './components/DialogKit';
 import { LANDING_BG } from './lib/brand';
-
-// Each screen belongs to a permission "area" (see the roles matrix on the Users page).
-// `alt` is an extra area that also unlocks the screen (Expenses now holds Purchases too).
-const ROUTES: { path: string; area: string; alt?: string }[] = [
-  { path: '/', area: 'reports' },
-  { path: '/pos', area: 'pos' },
-  { path: '/inventory', area: 'inventory' },
-  { path: '/income', area: 'income' },
-  { path: '/purchase-orders', area: 'purchaseOrders' },
-  { path: '/expenses', area: 'expenses', alt: 'purchases' },
-  { path: '/customers', area: 'customers' },
-  { path: '/suppliers', area: 'suppliers' },
-  { path: '/categories', area: 'categories' },
-  { path: '/storages', area: 'inventory' },
-  { path: '/addresses', area: 'addresses' },
-  { path: '/users', area: 'users' },
-  { path: '/settings', area: 'settings' },
-];
+import { pagesFor } from './lib/pages';
 
 function useAccess() {
   const { can } = usePermissions();
   const allowed = (r: { area: string; alt?: string }) => can(r.area, 'view') || (!!r.alt && can(r.alt, 'view'));
-  const visible = ROUTES.filter(allowed);
-  return { allowed, visible, home: visible[0]?.path ?? '/' };
+  // Everything this person's role opens (the Tutorial is open to all, so it does not count). Reports is nobody's first screen.
+  const visible = pagesFor(can).flatMap((p) => p.tabs).filter((t) => t.areas.length);
+  return { allowed, visible, home: (visible.find((t) => t.to !== '/reports') ?? visible[0])?.to ?? '/' };
 }
 
 /** Sends people to their first allowed screen (old and unknown links land here). */
@@ -60,7 +44,7 @@ function AccessPending() {
         <p className="text-sm text-muted-foreground break-words">
           You are signed in as <span className="font-medium text-foreground break-all">{user?.email}</span>, but no
           role has been assigned to this account yet{roleName && roleName !== 'No role assigned' ? ` (current role: ${roleName})` : ''}.
-          Please ask an administrator to assign you a role on the Users page, then check again.
+          Please ask an administrator to assign you a role in Settings, under Users & Roles, then check again.
         </p>
         <div className="flex gap-2 justify-center flex-wrap">
           <Button onClick={() => refresh()} disabled={loading}>{loading ? 'Checking...' : 'Check again'}</Button>

@@ -151,16 +151,12 @@
 html.zite-badge main { padding-bottom: 10rem; }
 @media (min-width: 1024px) { html.zite-badge main { padding-bottom: 5rem; } }
 
-/* Short screens: a tighter side panel, so the last option (Tutorial) shows without scrolling. */
-@media (max-height: 860px) {
-  .panel-nav a { padding-block: 0.4rem !important; }
-  .panel-logo { height: 4.75rem !important; }
-  .panel-nav > * + * { margin-top: 0.1rem !important; }
-}
-@media (max-height: 700px) {
-  .panel-nav a { padding-block: 0.28rem !important; font-size: 0.8125rem; }
-  .panel-logo { height: 3.5rem !important; }
-}
+/* The side panel's spacing grows with the window's height, so it is roomy on normal screens and
+   the last option (Tutorial) still shows without scrolling on short ones. */
+.panel-nav a { padding-block: clamp(0.3rem, calc(3.2vh - 0.75rem), 0.8rem) !important; }
+.panel-nav > * > * + * { margin-top: clamp(0.125rem, calc(1.6vh - 0.45rem), 0.5rem) !important; }
+.panel-nav > * + * { margin-top: clamp(0.4rem, calc(6vh - 1.5rem), 1.75rem) !important; }
+.panel-logo { height: clamp(2.75rem, calc(16vh - 3.1rem), 6rem) !important; }
 
 /* Phones: long content wraps or scrolls inside a pop-up instead of running off its right edge. */
 @media (max-width: 639px) {
@@ -177,9 +173,4 @@ html.zite-badge main { padding-bottom: 10rem; }
   main .above-bar.fixed { left: calc(var(--side) + 0.75rem); bottom: 1rem; }
   main .above-bar.sticky { bottom: 1rem; }
   html.zite-badge main .above-bar { bottom: 4.5rem; }
-}
-/* Very short windows: the tightest side panel. */
-@media (max-height: 635px) {
-  .panel-nav a { padding-block: 0.16rem !important; }
-  .panel-logo { height: 2.75rem !important; }
 }

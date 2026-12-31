@@ -100,7 +100,7 @@ export default function Spoilage() {
 
   return (
     <div>
-      <PageHeader icon={SpoilageIcon} title="Spoilage Log" subtitle="Waste is valued at cost and counted in the P&L"
+      <PageHeader subtitle="Waste is valued at cost and counted in the P&L"
         actions={<>
           <ImportExport entity="Spoilage" headers={['Date', 'SKU', 'Product Name', 'Quantity', 'Base Unit', 'Reason', 'Lost Value']}
             example={[[toDateStr(new Date()), 'FR-TOM', 'Tomatoes', 6, 'kg', 'Over-ripe', '']]}

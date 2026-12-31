@@ -19,11 +19,10 @@ import { Badge } from '@project/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@project/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@project/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
-import { Plus, Download, Upload, ShoppingBag, Trash2, Search, FileText, BadgePercent, Wallet, Pencil } from 'lucide-react';
+import { Plus, Download, Upload, ShoppingBag, Trash2, Search, BadgePercent, Wallet, Pencil } from 'lucide-react';
 import { DatePicker } from '@project/components/ui/date-picker';
 import { EditEntryDialog, DeleteEntryDialog, EntryKind } from '../components/EntryDialogs';
 import { usePermissions } from '../hooks/usePermissions';
-import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { downloadCsv } from '../lib/exportHelper';
@@ -36,6 +35,7 @@ import SummaryTiles from '../components/SummaryTiles';
 import PettyCashPanel from '../components/PettyCashPanel';
 import { Field, FormSection, SubmitButton } from '../components/DialogKit';
 import { SearchInput, matchesQuery } from '@project/components/search';
+import { PageHeader } from '../components/PageFrame';
 
 interface Expense { id: string; expenseNumber?: number; expenseDate?: string; description?: string; amount?: number; notes?: string; }
 interface Purchase { id: string; purchaseNumber?: number; purchaseDate?: string; total?: number; paymentType?: string; notes?: string; }
@@ -293,19 +293,13 @@ export default function ExpensesPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 pt-6 pb-4 space-y-4 bg-background/95 backdrop-blur border-b border-border">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Expenses</h1>
-          <p className="text-sm text-muted-foreground">Total: {fmt(grandTotal)}</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
+      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 py-4 space-y-4 bg-background/95 backdrop-blur border-b border-border">
+      <PageHeader subtitle={<>Total: {fmt(grandTotal)}</>} actions={<>
           <ViewToggle value={viewMode} onChange={setViewMode} />
           {tab !== 'pettycash' && allow(tab === 'purchases' ? 'purchase' : 'expense', 'export') && <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
           {tab === 'purchases' && (
             <>
               {allow('purchase', 'import') && <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
-              {can('purchaseOrders', 'view') && <Button asChild variant="outline" size="sm"><Link to="/purchase-orders"><FileText className="w-4 h-4 mr-1" /> Purchase Orders</Link></Button>}
               {allow('purchase', 'create') && <Button size="sm" onClick={() => setShowPurchaseForm(true)}><Plus className="w-4 h-4 mr-1" /> Add Purchase</Button>}
             </>
           )}
@@ -315,8 +309,7 @@ export default function ExpensesPage() {
               {allow('expense', 'create') && <Button size="sm" onClick={() => setShowForm(true)}><Plus className="w-4 h-4 mr-1" /> Add Expense</Button>}
             </>
           )}
-        </div>
-      </div>
+      </>} />
 
       {tab !== 'pettycash' && (
         <>

@@ -257,7 +257,7 @@ export default function DeliveriesPanel() {
 
       {/* List column is 0.65 of its former width (300–380px → 195–247px); the map takes all the freed space. */}
       <div className="grid gap-4 lg:grid-cols-[minmax(195px,247px)_1fr]">
-        <div className="space-y-2 lg:max-h-[calc(100vh-190px)] lg:overflow-y-auto lg:pr-1 order-2 lg:order-1">
+        <div className="space-y-2 lg:max-h-[calc(100vh-250px)] lg:overflow-y-auto lg:pr-1 order-2 lg:order-1">
           {loading ? (
             [...Array(4)].map((_, i) => (
               <Card key={i} className="bg-card border-border"><CardContent className="p-3"><div className="h-12 bg-muted rounded animate-pulse" /></CardContent></Card>
@@ -334,7 +334,7 @@ export default function DeliveriesPanel() {
             metric={metric}
             focus={focus}
             onSelect={fromMarker}
-            className="h-[300px] lg:h-[calc(100vh-190px)]"
+            className="h-[300px] lg:h-[calc(100vh-250px)]"
           />
         </div>
       </div>

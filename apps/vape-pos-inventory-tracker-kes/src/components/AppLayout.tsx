@@ -12,46 +12,16 @@ import {
 } from '@project/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { useConfirm } from './DialogKit';
-import {
-  AddressesIcon, ArchiveIcon, CustomersIcon, DashboardIcon, ExpensesIcon, IncomeIcon, InventoryIcon, MoreIcon, PosIcon, ReportsIcon,
-  SettingsIcon, SuppliersIcon, TutorialIcon, type BarIcon,
-} from './BarIcons';
+import { ArchiveIcon, MoreIcon, SettingsIcon, TutorialIcon } from './BarIcons';
+import { PageBar, PageFrame, PhoneTitle } from './PageFrame';
+import { isTab, PAGES, pagesFor } from '../lib/pages';
 import { usePermissions } from '../hooks/usePermissions';
 import { useBranch } from '../hooks/useBranch';
 import { useTheme } from '../hooks/useTheme';
 import { BRAND_BADGE, BRAND_WORDMARK } from '../lib/brand';
 import { usePanel } from '../hooks/usePanel';
 
-// `area` links each menu item to the permission matrix on the Users page.
-// No `area` = open to everyone. Tutorial stays last.
-// `alt` is an extra area that also shows the item. `tone` colours the item. `main` puts it in the phone's bottom bar.
-type NavItem = { to: string; icon: BarIcon; label: string; area?: string; alt?: string; tone: string; main?: boolean };
-const navGroups: { title: string; items: NavItem[] }[] = [
-  { title: 'Overview', items: [
-    { to: '/', icon: DashboardIcon, label: 'Dashboard', area: 'reports', tone: 'gold', main: true },
-    { to: '/pos', icon: PosIcon, label: 'POS', area: 'pos', tone: 'blue', main: true },
-  ] },
-  { title: 'Money', items: [
-    { to: '/income', icon: IncomeIcon, label: 'Income', area: 'income', tone: 'green', main: true },
-    { to: '/expenses', icon: ExpensesIcon, label: 'Expenses', area: 'expenses', alt: 'purchases', tone: 'pink' },
-    { to: '/reports', icon: ReportsIcon, label: 'Reports', area: 'dailyReports', tone: 'blue' },
-  ] },
-  { title: 'Stock & people', items: [
-    { to: '/inventory', icon: InventoryIcon, label: 'Inventory', area: 'inventory', tone: 'blue', main: true },
-    { to: '/customers', icon: CustomersIcon, label: 'Customers', area: 'customers', tone: 'gold' },
-    { to: '/suppliers', icon: SuppliersIcon, label: 'Suppliers', area: 'suppliers', tone: 'pink' },
-    { to: '/addresses', icon: AddressesIcon, label: 'Addresses', area: 'addresses', tone: 'green' },
-  ] },
-  { title: 'Admin', items: [
-    { to: '/settings', icon: SettingsIcon, label: 'Settings', area: 'settings', tone: 'gold' },
-  ] },
-  { title: 'Help', items: [
-    { to: '/tutorial', icon: TutorialIcon, label: 'Tutorial', tone: 'gold' },
-  ] },
-];
-
-const allItems = navGroups.flatMap(g => g.items);
-const toneFor = (path: string) => allItems.find(i => i.to === '/' + (path.split('/')[1] || ''))?.tone || 'gold';
+const toneFor = (path: string) => PAGES.flatMap((p) => p.tabs).find((t) => isTab(path, t.to))?.tone || 'gold';
 
 export default function AppLayout({ children, landing }: { children: ReactNode; landing?: boolean }) {
   const { user } = useAuth();
@@ -64,8 +34,11 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const { theme, toggle } = useTheme();
   const location = useLocation();
 
-  const visible = (item: { area?: string; alt?: string }) => !item.area || can(item.area, 'view') || (!!item.alt && can(item.alt, 'view'));
-  const groups = navGroups.map(g => ({ ...g, items: g.items.filter(visible) })).filter(g => g.items.length);
+  const path = location.pathname;
+  const items = pagesFor(can);
+  const sections = [...new Set(items.map(p => p.section))];
+  const isOn = (p: typeof items[number]) => p.tabs.some(t => isTab(path, t.to));
+  const page = items.find(isOn);
   // Open sidebar: the wide logo. Closed sidebar: the square badge. Logos always sit on black: they have white lettering.
   const outletLogo = currentBranch?.logoUrl || BRAND_WORDMARK;
   const outletBadge = currentBranch?.badgeUrl || currentBranch?.logoUrl || BRAND_BADGE;
@@ -73,9 +46,8 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const canArchive = can('archive', 'view');
   const initial = (user?.firstName?.[0] || user?.email?.[0] || 'U').toUpperCase();
 
-  const items = allItems.filter(visible);
-  const mainItems = items.filter(i => i.main), restItems = items.filter(i => !i.main && i.area);
-  const isOn = (to: string) => (to === '/' ? location.pathname === '/' : location.pathname.startsWith(to));
+  const mainItems = items.filter(p => p.main), restItems = items.filter(p => !p.main && p.tabs[0].areas.length);
+  const onTutorial = isTab(path, '/tutorial');
   const tab = 'relative flex h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium leading-none transition';
   const tabOn = 'font-bold text-primary', tabOff = 'text-muted-foreground';
   const moreTile = 'flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 text-center text-xs font-semibold';
@@ -124,21 +96,22 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   );
 
   return (
+    <PageFrame>
     <div className="h-dvh overflow-hidden comp-row flex flex-col lg:flex-row">
       {/* Phones and tablets: outlet logo on top */}
-      <header className="side-cellar flex shrink-0 items-center gap-2 px-3 py-2 shadow-md phone-only">
+      <header className="side-cellar page-bar flex shrink-0 items-center gap-2 px-3 py-2 phone-only">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="flex items-center gap-1.5" title={branches.length > 1 ? `${outletName}: switch outlet` : outletName}>
-              <span className="rounded-xl bg-black px-2 py-1 shadow-md"><img src={outletLogo} alt={outletName} className="h-10 max-w-[11rem] object-contain" /></span>
+            <button className="flex shrink-0 items-center gap-1" title={branches.length > 1 ? `${outletName}: switch outlet` : outletName}>
+              <span className="rounded-xl bg-black px-2 py-1 shadow-md"><img src={outletLogo} alt={outletName} className="h-10 max-w-[7rem] object-contain" /></span>
               <ChevronsUpDown className="h-4 w-4" />
             </button>
           </DropdownMenuTrigger>
           {outletMenu}
         </DropdownMenu>
-        <span className="flex-1" />
+        <PhoneTitle label={page?.label ?? ''} />
         {archiving && <Loader2 className="h-6 w-6 animate-spin" aria-label="Archiving" />}
-        <button onClick={toggle} className="flex h-10 w-10 items-center justify-center rounded-xl" aria-label="Toggle light / dark mode">{theme === 'dark' ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}</button>
+        <button onClick={toggle} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" aria-label="Toggle light / dark mode">{theme === 'dark' ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}</button>
       </header>
 
       {/* Larger screens: floating cellar sidebar */}
@@ -149,7 +122,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
         )}
       >
         {/* Outlet switcher */}
-        <div className={collapsed ? 'px-1.5 py-3' : 'p-3'}>
+        <div className={collapsed ? 'px-1.5 py-2' : 'p-3'}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className={cn('group flex w-full items-center gap-1.5 rounded-xl transition-colors hover:bg-muted/70', collapsed ? 'justify-center p-0' : 'p-0 pr-1')} title={branches.length > 1 ? `${outletName}: switch outlet` : outletName}>
@@ -163,30 +136,21 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
           </DropdownMenu>
         </div>
 
-        {/* Open: icons and names. Collapsed: icons only. */}
-        <div className="px-3 pb-3">
-        <button onClick={togglePanel} aria-expanded={!collapsed} aria-label={collapsed ? 'Open the menu' : 'Collapse the menu'} title={collapsed ? 'Open the menu: icons and names' : 'Collapse the menu: icons only'} data-tour="panel"
-          className={cn('flex h-9 w-full items-center gap-3 rounded-xl border border-border text-xs font-semibold transition hover:bg-muted', collapsed ? 'justify-center' : 'px-3')}>
-          {collapsed ? <PanelLeftOpen className="h-5 w-5 shrink-0" /> : <PanelLeftClose className="h-5 w-5 shrink-0" />}{!collapsed && 'Collapse menu'}
-        </button>
-        </div>
-
         {/* Navigation */}
-        <nav className="panel-nav flex-1 overflow-y-auto px-3 pb-3 space-y-3">
-          {groups.map(g => (
-            <div key={g.title} className="space-y-1">
+        <nav className="panel-nav flex-1 overflow-y-auto px-3 pb-1 space-y-3" aria-label="Menu">
+          {sections.map(name => (
+            <div key={name} className="space-y-1">
               {!collapsed
-                ? <p className="px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/80">{g.title}</p>
+                ? <p className="px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/80">{name}</p>
                 : <div className="mx-auto h-px w-6 bg-border" />}
-              {g.items.map(item => (
+              {items.filter(p => p.section === name).map(item => (
                 <Link
-                  key={item.to}
-                  to={item.to as '/'}
-                  activeOptions={{ exact: item.to === '/' }}
+                  key={item.label}
+                  to={item.tabs[0].to as '/'}
+                  aria-current={isOn(item) ? 'page' : undefined}
                   data-tone="gold"
                   title={item.label}
-                  className={cn('nav-item', collapsed && 'justify-center px-0')}
-                  activeProps={{ className: 'is-active' }}
+                  className={cn('nav-item', collapsed && 'justify-center px-0', isOn(item) && 'is-active')}
                 >
                   <item.icon className="h-5 w-5 shrink-0" />
                   {!collapsed && <span className="truncate">{item.label}</span>}
@@ -212,7 +176,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
         )}
 
         {/* Profile + controls */}
-        <div className={cn('m-3 mt-1 rounded-xl border border-border/60 bg-background/40 p-2 flex gap-1', collapsed ? 'flex-col items-center' : 'items-center')}>
+        <div className={cn('m-3 mt-2 rounded-xl border border-border/60 bg-background/40 p-2 flex', collapsed ? 'flex-col items-center gap-2' : 'items-center gap-1')}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className={cn('flex items-center gap-2 min-w-0 rounded-lg p-1 hover:bg-muted/70 transition-colors', !collapsed && 'flex-1')}>
@@ -236,36 +200,46 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
             </DropdownMenuContent>
           </DropdownMenu>
           <Button variant="ghost" size="icon" onClick={toggle} className="h-8 w-8 shrink-0 hover:bg-muted hover:text-foreground" title="Toggle light / dark mode">
-            {theme === 'dark' ? <Sun /> : <Moon />}
+            {theme === 'dark' ? <Sun className="!h-5 !w-5" /> : <Moon className="!h-5 !w-5" />}
           </Button>
+          {/* Open: icons and names. Collapsed: icons only. The right-most button when open, the lowest when collapsed. */}
+          <button onClick={togglePanel} aria-expanded={!collapsed} aria-label={collapsed ? 'Open the menu' : 'Collapse the menu'} title={collapsed ? 'Open the menu: icons and names' : 'Collapse the menu: icons only'} data-tour="panel"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition hover:bg-muted hover:text-foreground">
+            {collapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
+          </button>
         </div>
       </aside>
 
       {/* Main content */}
-      <main data-tone={toneFor(location.pathname)} className="flex-1 min-w-0 min-h-0 overflow-y-auto">
-        <div key={location.pathname} className={cn('animate-rise min-h-full', landing && 'landing')}>{children}</div>
-      </main>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {/* Frozen: the page scrolls under it. */}
+        {page && <PageBar page={page} path={path} />}
+        <main data-tone={toneFor(path)} className="flex-1 min-w-0 min-h-0 overflow-y-auto">
+          <div key={path} className={cn('animate-rise min-h-full', path === '/pos' && 'lg:h-full', landing && 'landing')}>{children}</div>
+        </main>
+      </div>
 
       {/* Phones and tablets: named icons at the bottom, everything else under More */}
       <nav className="relative z-30 flex shrink-0 gap-1 border-t bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(60_10_30/0.18)] phone-only" aria-label="Main">
         {mainItems.map(item => (
-          <Link key={item.to} to={item.to as '/'} aria-label={item.label} title={item.label} className={cn(tab, isOn(item.to) ? tabOn : tabOff)}><item.icon className="h-6 w-6" />{item.label}</Link>
+          <Link key={item.label} to={item.tabs[0].to as '/'} aria-label={item.label} title={item.label} aria-current={isOn(item) ? 'page' : undefined} className={cn(tab, isOn(item) ? tabOn : tabOff)}><item.icon className="h-6 w-6" />{item.label}</Link>
         ))}
-        <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, restItems.some(i => isOn(i.to)) || isOn('/tutorial') ? tabOn : tabOff)}><MoreIcon className="h-6 w-6" />More</button>
+        <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, restItems.some(isOn) || onTutorial ? tabOn : tabOff)}><MoreIcon className="h-6 w-6" />More</button>
       </nav>
       <Sheet open={more} onOpenChange={setMore}>
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl">
           <SheetHeader><SheetTitle className="truncate">{user?.firstName || 'More'}</SheetTitle><SheetDescription className="truncate">{roleName || user?.email}</SheetDescription></SheetHeader>
           <div className="mt-4 grid grid-cols-3 gap-3">
             {restItems.map(item => (
-              <Link key={item.to} to={item.to as '/'} onClick={() => setMore(false)} className={cn(moreTile, isOn(item.to) && 'ring-2 ring-primary')}><item.icon className="h-6 w-6 text-primary" />{item.label}</Link>
+              <Link key={item.label} to={item.tabs[0].to as '/'} onClick={() => setMore(false)} className={cn(moreTile, isOn(item) && 'ring-2 ring-primary')}><item.icon className="h-6 w-6 text-primary" />{item.label}</Link>
             ))}
             {canArchive && <button className={moreTile} disabled={archiving} onClick={() => { setMore(false); handleArchive(); }}><ArchiveIcon className="h-6 w-6 text-primary" />Archive Now</button>}
             <button className={cn(moreTile, 'text-destructive')} onClick={() => logout()}><LogOut className="h-6 w-6" />Sign Out</button>
-            <Link to={'/tutorial' as '/'} onClick={() => setMore(false)} className={cn(moreTile, isOn('/tutorial') && 'ring-2 ring-primary')}><TutorialIcon className="h-6 w-6 text-primary" />Tutorial</Link>
+            <Link to={'/tutorial' as '/'} onClick={() => setMore(false)} className={cn(moreTile, onTutorial && 'ring-2 ring-primary')}><TutorialIcon className="h-6 w-6 text-primary" />Tutorial</Link>
           </div>
         </SheetContent>
       </Sheet>
     </div>
+    </PageFrame>
   );
 }

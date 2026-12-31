@@ -6,7 +6,6 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '@project/components/ui/button';
 import { DatePicker } from '@project/components/ui/date-picker';
 import { PageHeader } from '../components/Common';
-import { ReportsIcon } from '../components/AppIcons';
 import { downloadFruitReport } from '../functions/downloadFruitReport.functions';
 import { useAccess } from '../lib/access';
 import { errMsg } from '../lib/format';
@@ -30,7 +29,7 @@ export default function Reports() {
   });
   return (
     <div className="max-w-3xl">
-      <PageHeader icon={ReportsIcon} title="Reports" subtitle="Download a day-by-day PDF. Several days come as one compiled PDF." />
+      <PageHeader subtitle="Download a day-by-day PDF. Several days come as one compiled PDF." />
       <div className="space-y-4 rounded-xl border bg-card p-5 shadow-sm">
         <div className="flex flex-wrap gap-2">
           {presets.map(([l, a, b]) => (

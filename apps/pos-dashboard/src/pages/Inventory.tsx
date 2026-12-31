@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { Plus, Search, Truck, ArrowUpDown, AlertTriangle } from 'lucide-react';
+import { Plus, Search, ArrowUpDown, AlertTriangle } from 'lucide-react';
 import { getCatalog, type GetCatalogOutputType } from '../functions/getCatalog.functions';
 import { importProducts } from '../functions/importProducts.functions';
 import { Button } from '@project/components/ui/button';
@@ -15,7 +15,6 @@ import { catalogQuery } from '../lib/queries';
 import { ActionButton, PageHeader, EmptyState, RowCard, SortChips } from '../components/Common';
 import { InventoryIcon } from '../components/AppIcons';
 import { inUnits } from '../lib/units';
-import { useAccess } from '../lib/access';
 import ProductDialog from '../components/ProductDialog';
 import ProductSheet from '../components/ProductSheet';
 
@@ -52,7 +51,6 @@ export default function Inventory() {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'productName', dir: 1 });
   const [page, setPage] = useState(0);
   const [adding, setAdding] = useState(false);
-  const { can } = useAccess();
   const [view, setView] = useViewMode('inventory', 'list');
 
   const load = () => { queryClient.invalidateQueries(); };
@@ -72,7 +70,7 @@ export default function Inventory() {
 
   return (
     <div>
-      <PageHeader icon={InventoryIcon} title="Inventory" subtitle="Products, units, batches and stock levels"
+      <PageHeader subtitle="Products, units, batches and stock levels"
         actions={<>
           <ImportExport entity="Products" headers={HEADERS}
             example={[
@@ -91,7 +89,7 @@ export default function Inventory() {
               load();
               return `${r.created} added, ${r.updated} updated${r.skipped ? `, ${r.skipped} skipped` : ''}. Opening stock was added for new products only.`;
             }} />
-          {can('purchases') && <ActionButton icon={Truck} label="Purchases" variant="outline" onClick={() => navigate({ to: '/purchases' })} />}
+          
           <ActionButton icon={Plus} label="Add Product" short="Add" onClick={() => setAdding(true)} />
         </>} />
       <div className="mb-3 flex gap-2">

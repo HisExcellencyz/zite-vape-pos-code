@@ -55,7 +55,7 @@ export default function Purchases() {
 
   return (
     <div>
-      <PageHeader icon={PurchasesIcon} title="Purchases" subtitle="One person buys, someone else confirms what arrived"
+      <PageHeader subtitle="One person buys, someone else confirms what arrived"
         actions={<>
           <ImportExport entity="Purchases" headers={['Purchase Number', 'Date', 'Supplier', 'Status', 'Made By', 'Confirmed By', 'Product', 'Batch', 'Ordered', 'Arrived', 'Unit', 'Cost per Unit', 'Left in Stock']}
             getRows={() => (list ?? []).flatMap((p) => p.items.map((i) => [p.purchaseNumber, p.date, p.supplierName, p.status, p.createdBy, p.confirmedBy, i.productName, i.batchNumber, i.ordered, i.arrived, i.unitName, i.unitCost, i.remaining]))} />

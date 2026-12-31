@@ -112,10 +112,10 @@ export default function TutorialPlayer({ steps }: { steps: Step[] }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <section ref={top} className={cn('h-fit min-w-0 scroll-mt-20 overflow-hidden rounded-2xl border bg-card shadow-md lg:scroll-mt-3', phone && 'sm:flex')} aria-label="Lesson">
+        <section ref={top} className={cn('h-fit min-w-0 scroll-mt-[calc(var(--head,0px)+0.75rem)] overflow-hidden rounded-2xl border bg-card shadow-md', phone && 'sm:flex')} aria-label="Lesson">
           <div className={cn('flex justify-center bg-neutral-900 p-3 sm:p-4', phone && 'sm:shrink-0')}>
             <button ref={stage} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} data-tour="screen"
-              className={cn('relative block overflow-hidden bg-neutral-800', phone ? 'h-[max(15rem,calc(100dvh-30rem))] w-full rounded-lg ring-1 ring-neutral-700 sm:aspect-[1/2] sm:h-[min(78vh,40rem)] sm:w-auto sm:rounded-[1.5rem] sm:ring-4' : 'aspect-[1280/760] w-full rounded-lg ring-1 ring-neutral-700 lg:max-w-[max(26rem,calc((100dvh-18rem)*1.684))]')}>
+              className={cn('relative block overflow-hidden bg-neutral-800', phone ? 'h-[max(15rem,calc(100dvh-30rem))] w-full rounded-lg ring-1 ring-neutral-700 sm:aspect-[1/2] sm:h-[min(78vh,40rem)] sm:w-auto sm:rounded-[1.5rem] sm:ring-4' : 'aspect-[1280/760] w-full rounded-lg ring-1 ring-neutral-700 lg:max-w-[max(26rem,calc((100dvh-22rem)*1.684))]')}>
               <div className="absolute transition-all duration-700 ease-out" style={place}>
                 <img src={TUTORIAL_MEDIA + beat.img} alt={beat.say} className="h-full w-full object-cover object-top" />
                 {beat.spot && <span className="pointer-events-none absolute rounded-lg ring-[3px] ring-amber-400 transition-all duration-500" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, boxShadow: '0 0 0 3px #fbbf24, 0 0 0 2000px rgb(0 0 0 / 0.45)' }} />}

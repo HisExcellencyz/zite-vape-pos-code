@@ -17,25 +17,35 @@ export type Action = typeof ACTIONS[number];
 export type PermMatrix = Record<string, Record<string, boolean>>;
 
 export const AREA_LABELS: Record<Area, string> = {
-  pos: 'POS',
+  pos: 'Selling',
   income: 'Income (sales, delivery fees, other income)',
   customers: 'Customers (incl. locations)',
-  inventory: 'Inventory',
+  inventory: 'Products and Storages',
   categories: 'Categories',
-  purchases: 'Purchases',
+  purchases: 'Expenses: Purchases tab',
   purchaseOrders: 'Purchase Orders (LPOs)',
   suppliers: 'Suppliers (deposits, bills, locations)',
-  expenses: 'Expenses (purchases, deductions, other)',
+  expenses: 'Expenses (deductions, discounts, other)',
   entryTypes: 'Expense & Income Types',
-  pettyCash: 'Petty Cash',
+  pettyCash: 'Expenses: Petty Cash tab',
   addresses: 'Addresses',
-  deliveries: 'Deliveries (heat map)',
-  reports: 'Dashboard',
+  deliveries: 'Addresses: Deliveries tab (heat map)',
+  reports: 'Overview',
   dailyReports: 'Reports (daily PDF downloads)',
   users: 'Users & Roles',
-  settings: 'Settings (outlets, riders)',
+  settings: 'Outlets & Delivery (outlets, riders, database)',
   archive: 'Archive to Google Sheets',
 };
+
+/** The roles table, grouped like the menu: each page with the areas behind its tabs. Every area is listed once. */
+export const AREA_GROUPS: { page: string; areas: Area[] }[] = [
+  { page: 'Dashboard', areas: ['reports', 'dailyReports'] },
+  { page: 'POS', areas: ['pos'] },
+  { page: 'Money', areas: ['income', 'expenses', 'purchases', 'pettyCash', 'entryTypes', 'purchaseOrders'] },
+  { page: 'Inventory', areas: ['inventory', 'categories'] },
+  { page: 'People', areas: ['customers', 'suppliers', 'addresses', 'deliveries'] },
+  { page: 'Settings', areas: ['settings', 'users', 'archive'] },
+];
 
 /**
  * Areas that were added after roles were first set up. A role saved before an area existed

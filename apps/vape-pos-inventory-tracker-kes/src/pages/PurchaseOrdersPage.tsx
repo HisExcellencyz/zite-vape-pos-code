@@ -33,6 +33,7 @@ import { useBranch } from '../hooks/useBranch';
 import { usePermissions } from '../hooks/usePermissions';
 import { keyOf, peek, remember } from '../lib/listCache';
 import { Field, FormSection, SubmitButton, DESTRUCTIVE } from '../components/DialogKit';
+import { PageHeader } from '../components/PageFrame';
 
 interface LPOItem {
   productId: string;
@@ -292,17 +293,11 @@ export default function PurchaseOrdersPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 pt-6 pb-4 bg-background border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Purchase Orders</h1>
-          <p className="text-sm text-muted-foreground">{orders.length} LPOs</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
+      <PageHeader subtitle={<>{orders.length} LPOs</>} actions={<>
           <ViewToggle value={viewMode} onChange={setViewMode} />
           {can('purchaseOrders', 'import') && <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent/10" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1" /> Import</Button>}
           {can('purchaseOrders', 'create') && <Button size="sm" onClick={openNewForm}><Plus className="w-4 h-4 mr-1" /> New LPO</Button>}
-        </div>
-      </div>
+      </>} />
 
       {viewMode === 'list' ? (
         <Card className="bg-card border-border">

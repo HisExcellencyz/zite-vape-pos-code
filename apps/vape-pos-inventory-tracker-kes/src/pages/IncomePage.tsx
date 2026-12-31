@@ -29,6 +29,7 @@ import SummaryTiles from '../components/SummaryTiles';
 import { TEMPLATE_HEADERS, exportDate, toCsv } from '../lib/exportFormat';
 import { isCashPayment, paymentLabel } from '../lib/payments';
 import { isDeliveryFeeIncome, parseRider } from '../lib/delivery';
+import { PageHeader } from '../components/PageFrame';
 
 interface Sale {
   id: string;
@@ -295,15 +296,8 @@ export default function IncomePage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 pt-6 pb-4 space-y-4 bg-background/95 backdrop-blur border-b border-border">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Income</h1>
-          <p className="text-sm text-muted-foreground">
-            {tab === 'sales' ? `${rows.length} of ${sales.length} sales records` : tab === 'delivery' ? `${fees.length} delivery fees` : `${other.length} other income records`}
-          </p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
+      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 py-4 space-y-4 bg-background/95 backdrop-blur border-b border-border">
+      <PageHeader subtitle={tab === 'sales' ? `${rows.length} of ${sales.length} sales records` : tab === 'delivery' ? `${fees.length} delivery fees` : `${other.length} other income records`} actions={<>
           {tab === 'sales' && selected.length > 0 && canEdit && (
             <>
               <Button size="sm" variant="outline" className="border-accent text-accent" onClick={() => setBulkOpen(true)}>
@@ -322,8 +316,7 @@ export default function IncomePage() {
           {tab === 'other' && can('income', 'create') && (
             <Button size="sm" onClick={() => setShowIncome(true)}><TrendingUp className="w-4 h-4 mr-1" /> Add Other Income</Button>
           )}
-        </div>
-      </div>
+      </>} />
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 flex flex-wrap gap-2 items-center">

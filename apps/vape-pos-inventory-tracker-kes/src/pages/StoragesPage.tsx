@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Link } from '@tanstack/react-router';
 import { getStorages } from '../functions/getStorages.functions';
 import { saveStorage } from '../functions/saveStorage.functions';
 import { transferStock } from '../functions/transferStock.functions';
@@ -13,7 +12,7 @@ import { Label } from '@project/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@project/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@project/components/ui/alert-dialog';
-import { Plus, Pencil, Trash2, ArrowRightLeft, ArrowLeft, Search, Eye, PackagePlus, CheckSquare, Download, Upload, X } from 'lucide-react';
+import { Plus, Pencil, Trash2, ArrowRightLeft, Search, Eye, PackagePlus, CheckSquare, Download, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePermissions } from '../hooks/usePermissions';
 import { OFFICE_ID, StockMap, StorageLite, qtyIn } from '../lib/storageMath';
@@ -23,6 +22,7 @@ import ImportDialog from '../components/ImportDialog';
 import { peek, remember } from '../lib/listCache';
 import ViewToggle, { useViewMode } from '../components/ViewToggle';
 import { Field, FormSection, SubmitButton, DESTRUCTIVE } from '../components/DialogKit';
+import { PageHeader } from '../components/PageFrame';
 
 interface Product { id: string; productName?: string; sku?: string; stockQuantity?: number; status?: string; }
 interface Line { productId: string; quantity: string; }
@@ -345,10 +345,7 @@ export default function StoragesPage() {
 
   return (
     <div className="p-6 space-y-5">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 pt-6 pb-4 bg-background border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-foreground">Storages</h1>
-        <div className="flex items-center gap-2 flex-wrap">
-          <Button asChild variant="outline" size="sm"><Link to="/inventory"><ArrowLeft className="w-4 h-4 mr-1" /> Inventory</Link></Button>
+      <PageHeader subtitle={'Where your stock is kept'} actions={<>
           <ViewToggle value={viewMode} onChange={setViewMode} />
           {can('inventory', 'edit') && (
             <Button variant="outline" size="sm" onClick={() => openTransfer()}>
@@ -367,8 +364,7 @@ export default function StoragesPage() {
             </Button>
           )}
           {canBackdate && <Button size="sm" onClick={() => openAdjust()}><PackagePlus className="w-4 h-4 mr-1" /> Add Stock</Button>}
-        </div>
-      </div>
+      </>} />
 
       {/* Storage tiles: same grid, card padding and minimum height as the tiles on Expenses > Deductions */}
       {viewMode === 'grid' ? (

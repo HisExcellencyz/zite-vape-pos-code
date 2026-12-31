@@ -7,20 +7,29 @@ export type Action = typeof ACTIONS[number];
 export type PermMatrix = Record<string, Record<string, boolean>>;
 
 export const AREA_LABELS: Record<Area, string> = {
-  dashboard: 'Dashboard',
-  pos: 'Point of Sale',
-  inventory: 'Inventory (products, units, stock)',
+  dashboard: 'Overview',
+  pos: 'Selling',
+  inventory: 'Products (units, stock, batches)',
   purchases: 'Purchases (create = buy, edit = confirm arrivals and change costs)',
-  stocktake: 'Stock Take & Valuation',
+  stocktake: 'Stock Take (count and value)',
   customers: 'Customers & Debt',
   sales: 'Sales History',
-  spoilage: 'Spoilage Log',
+  spoilage: 'Spoilage',
   deliveries: 'Deliveries (riders, fees, commissions on sales)',
   reports: 'Reports (daily PDF downloads)',
-  settings: 'Settings (riders & delivery defaults)',
+  settings: 'Riders, delivery & database',
   users: 'Users & Roles',
   archive: 'Archive to Google Sheets',
 };
+
+/** The roles table, grouped like the menu: each page with the areas behind its tabs. Every area is listed once. */
+export const AREA_GROUPS: { page: string; areas: Area[] }[] = [
+  { page: 'Dashboard', areas: ['dashboard', 'reports'] },
+  { page: 'Point of Sale', areas: ['pos', 'deliveries'] },
+  { page: 'Inventory', areas: ['inventory', 'purchases', 'stocktake', 'spoilage'] },
+  { page: 'Sales & Customers', areas: ['sales', 'customers'] },
+  { page: 'Settings', areas: ['settings', 'users', 'archive'] },
+];
 
 export type Rider = { id: string; name: string; phone?: string };
 export type FruitRole = { id: string; name: string; perms: PermMatrix };
