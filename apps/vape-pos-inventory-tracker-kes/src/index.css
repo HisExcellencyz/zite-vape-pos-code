@@ -497,3 +497,13 @@
   }
   main > div > .p-6 > .sticky :is(button, a):not(.rounded-full):not([role='tab']):not([role='combobox']) > svg { width: 1.25rem; height: 1.25rem; margin: 0; }
 }
+
+/* Zite's Free plan badge floats over the bottom right corner. While it is shown (html.zite-badge),
+   the phone bar, pop-ups and page ends stay clear of it. */
+@media (max-width: 1023px) {
+  html.zite-badge nav[aria-label='Main'] { padding-bottom: 4.25rem; }
+  html.zite-badge [role='dialog']:not(.rounded-t-3xl) { max-height: calc(100dvh - 9rem) !important; overflow-y: auto; }
+  html.zite-badge [role='dialog'].rounded-t-3xl { padding-bottom: 5rem; }
+  html.zite-badge main .fixed.bottom-0.z-40 { padding-bottom: 4.5rem; }
+}
+@media (min-width: 1024px) { html.zite-badge main { padding-bottom: 3rem; } html.zite-badge .pos-screen { height: calc(100vh - 3rem); } }

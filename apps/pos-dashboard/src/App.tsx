@@ -117,6 +117,7 @@ function MobileBars({ arrivals }: { arrivals: number }) {
   const { can } = useAccess();
   const [dark, setDark] = useTheme();
   const [more, setMore] = useState(false);
+  useEffect(() => { document.documentElement.classList.toggle('zite-badge', !!(window as { __ziteBranding?: boolean }).__ziteBranding); }, []);
   const archive = useArchive();
   const items = useNav();
   const main = items.filter((n) => n.main), rest = items.filter((n) => !n.main);

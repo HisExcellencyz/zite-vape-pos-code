@@ -902,7 +902,7 @@ export default function POSPage() {
     iso ? new Date(iso).toLocaleTimeString('en-KE', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Nairobi' }) : '';
 
   return (
-    <div className="p-6 lg:h-[calc(100vh-0px)] lg:flex gap-6">
+    <div className="pos-screen p-6 lg:h-[calc(100vh-0px)] lg:flex gap-6">
       {/* Left: Product Catalog */}
       <div className="flex-1 flex flex-col min-w-0">
         <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">

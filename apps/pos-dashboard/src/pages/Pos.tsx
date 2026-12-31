@@ -175,7 +175,7 @@ export default function Pos() {
         </div>
 
         {cart.length > 0 && (
-          <button onClick={() => setCartOpen(true)} className="tile-hero fixed inset-x-3 bottom-[4.75rem] z-30 flex items-center gap-3 rounded-2xl px-4 py-2 text-white shadow-lg lg:hidden">
+          <button onClick={() => setCartOpen(true)} className="above-bar tile-hero fixed inset-x-3 bottom-[4.75rem] z-30 flex items-center gap-3 rounded-2xl px-4 py-2 text-white shadow-lg lg:hidden">
             <PosIcon className="h-6 w-6" /><span className="flex-1 text-left font-semibold">{cart.length} item{cart.length === 1 ? '' : 's'}</span><span className="font-display text-xl font-semibold">{kes(total)}</span>
           </button>
         )}

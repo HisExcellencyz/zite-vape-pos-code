@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { useEffect, ReactNode, useState } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { useAuth, logout } from 'zitejs/auth';
 import { syncToGoogleSheets } from '../functions/syncToGoogleSheets.functions';
@@ -54,6 +54,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const { branches, currentBranch, setCurrentBranchId } = useBranch();
   const [collapsed, setCollapsed] = useState(false);
   const [more, setMore] = useState(false);
+  useEffect(() => { document.documentElement.classList.toggle('zite-badge', !!(window as { __ziteBranding?: boolean }).__ziteBranding); }, []);
   const [archiving, setArchiving] = useState(false);
   const { theme, toggle } = useTheme();
   const location = useLocation();

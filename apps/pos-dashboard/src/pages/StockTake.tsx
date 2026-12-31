@@ -155,7 +155,7 @@ export default function StockTake() {
       )}
 
       {counting && (
-        <div className="sticky bottom-20 z-20 mt-4 space-y-2 rounded-2xl border bg-card p-3 shadow-lg lg:bottom-4">
+        <div className="above-bar sticky bottom-20 z-20 mt-4 space-y-2 rounded-2xl border bg-card p-3 shadow-lg lg:bottom-4">
           <div className="flex items-center gap-2">
             <p className="min-w-0 flex-1 text-sm"><b>{results.length} counted</b><span className={cn('block font-display text-lg font-semibold', diff < 0 ? 'text-destructive' : 'text-primary')}>{signed(diff)}</span></p>
             <Button variant="ghost" onClick={() => { setEntries({}); setCounting(false); }}>Discard</Button>
