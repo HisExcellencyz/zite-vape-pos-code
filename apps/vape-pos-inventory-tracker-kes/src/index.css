@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -26,78 +26,78 @@
 
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  --font-display: 'Cinzel', 'Plus Jakarta Sans', serif;
+  --font-display: 'Playfair Display', 'Plus Jakarta Sans', serif;
   --font-brand: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
 
-  /* The bar by day: cobalt and sky blue, with plum and amber sparks. Each section adds its own colour below. */
-  --background: 218 72% 97%;
+  /* The bar by day: whisky amber and red wine, bottle green for good news, on champagne, with a touch of ice blue. */
+  --background: 38 60% 96%;
   --foreground: 0 0% 0%;
   --card: 0 0% 100%;
   --card-foreground: 0 0% 0%;
   --popover: 0 0% 100%;
   --popover-foreground: 0 0% 0%;
-  --primary: 217 88% 45%;
+  --primary: 344 72% 33%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 322 72% 42%;
+  --secondary: 28 66% 35%;
   --secondary-foreground: 0 0% 100%;
-  --muted: 220 46% 92%;
-  --muted-foreground: 222 20% 33%;
-  --accent: 204 94% 33%;
+  --muted: 36 42% 91%;
+  --muted-foreground: 345 14% 36%;
+  --accent: 158 45% 26%;
   --accent-foreground: 0 0% 100%;
   --destructive: 4 82% 45%;
   --destructive-foreground: 0 0% 100%;
-  --border: 220 40% 84%;
-  --input: 220 32% 75%;
-  --ring: 217 88% 45%;
+  --border: 34 34% 82%;
+  --input: 34 30% 76%;
+  --ring: 344 72% 33%;
   --radius: 0.85rem;
 
-  --chart-1: 217 88% 54%;
-  --chart-2: 38 96% 54%;
-  --chart-3: 172 70% 38%;
-  --chart-4: 350 82% 60%;
-  --chart-5: 262 74% 62%;
+  --chart-1: 344 49% 40%;
+  --chart-2: 38 68% 52%;
+  --chart-3: 158 40% 36%;
+  --chart-4: 18 62% 54%;
+  --chart-5: 204 60% 48%;
 
   --sidebar-background: 0 0% 100%;
   --sidebar-foreground: 0 0% 0%;
-  --sidebar-primary: 217 88% 45%;
+  --sidebar-primary: 344 52% 33%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 46% 92%;
+  --sidebar-accent: 36 42% 91%;
   --sidebar-accent-foreground: 0 0% 0%;
-  --sidebar-border: 220 40% 84%;
-  --sidebar-ring: 199 95% 52%;
+  --sidebar-border: 34 34% 82%;
+  --sidebar-ring: 38 68% 52%;
 }
 
 .dark {
-  /* The bar by night: neon on midnight blue. */
-  --background: 228 50% 8%;
+  /* The bar by night: amber light on dark cellar wood. */
+  --background: 342 38% 7%;
   --foreground: 0 0% 100%;
-  --card: 227 42% 13%;
+  --card: 342 32% 11%;
   --card-foreground: 0 0% 100%;
-  --popover: 227 42% 14%;
+  --popover: 342 32% 12%;
   --popover-foreground: 0 0% 100%;
-  --primary: 207 100% 66%;
+  --primary: 38 95% 58%;
   --primary-foreground: 0 0% 0%;
-  --secondary: 42 100% 64%;
+  --secondary: 40 71% 62%;
   --secondary-foreground: 0 0% 0%;
-  --muted: 227 34% 20%;
-  --muted-foreground: 222 30% 78%;
-  --accent: 196 92% 60%;
+  --muted: 342 24% 17%;
+  --muted-foreground: 30 22% 72%;
+  --accent: 158 40% 46%;
   --accent-foreground: 0 0% 0%;
   --destructive: 6 88% 66%;
   --destructive-foreground: 0 0% 0%;
-  --border: 227 32% 27%;
-  --input: 227 28% 35%;
-  --ring: 207 100% 66%;
-  --chart-1: 207 100% 66%;
-  --chart-2: 42 100% 62%;
-  --chart-3: 168 70% 50%;
-  --chart-4: 350 92% 70%;
-  --chart-5: 258 95% 77%;
-  --sidebar-background: 228 50% 9%;
+  --border: 342 22% 23%;
+  --input: 342 20% 30%;
+  --ring: 38 95% 58%;
+  --chart-1: 38 68% 58%;
+  --chart-2: 347 59% 66%;
+  --chart-3: 158 37% 48%;
+  --chart-4: 18 65% 60%;
+  --chart-5: 200 66% 66%;
+  --sidebar-background: 342 38% 8%;
   --sidebar-foreground: 0 0% 100%;
-  --sidebar-accent: 227 34% 20%;
+  --sidebar-accent: 342 24% 17%;
   --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-border: 227 32% 24%;
+  --sidebar-border: 342 22% 19%;
 }
 
 @layer base {
@@ -118,16 +118,16 @@
 
 @layer base {
   :root {
-    --tone-gold: 40 96% 56%;
-    --tone-pink: 344 70% 40%;
-    --tone-blue: 18 84% 41%;
-    --tone-green: 156 56% 48%;
+    --tone-gold: 40 69% 56%;
+    --tone-pink: 344 50% 40%;
+    --tone-blue: 18 60% 41%;
+    --tone-green: 156 40% 48%;
     --aurora-a: 0.10;
     --aurora-b: 0.07;
   }
   .dark {
-    --tone-pink: 347 82% 70%;
-    --tone-blue: 20 92% 62%;
+    --tone-pink: 347 59% 70%;
+    --tone-blue: 20 66% 62%;
     --aurora-a: 0.16;
     --aurora-b: 0.10;
   }
@@ -139,7 +139,7 @@
     background-color: hsl(var(--background));
     background-image:
       radial-gradient(1100px 620px at 105% -12%, hsl(var(--primary) / var(--aurora-a)), transparent 62%),
-      radial-gradient(900px 520px at -8% 108%, hsl(200 95% 52% / var(--aurora-a)), transparent 60%);
+      radial-gradient(900px 520px at -8% 108%, hsl(200 95% 52% / var(--aurora-b)), transparent 60%);
     background-attachment: fixed;
     letter-spacing: -0.005em;
   }
@@ -265,12 +265,12 @@
     background: radial-gradient(circle, hsl(var(--glow) / 0.22), transparent 70%);
     pointer-events: none;
   }
-  .stat-tile .stat-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: hsl(var(--muted-foreground)); white-space: nowrap; }
+  .stat-tile .stat-label { font-size: 10px; font-weight: 700;  color: hsl(var(--muted-foreground)); white-space: nowrap; }
   .stat-tile .stat-value { margin-top: 2px; font-size: 0.95rem; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; color: hsl(var(--foreground)); }
 
   /* Raw HTML tables (pages that don't use the Table component) */
   main table thead th {
-    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    font-size: 11px; font-weight: 700; 
     color: hsl(var(--muted-foreground));
   }
   main table tbody tr { transition: background-color .15s ease; }
@@ -339,7 +339,7 @@
 /* Compact, refined sizing: slightly smaller type everywhere and slimmer summary tiles */
 @layer base {
   html { font-size: 15px; }
-  :is(main, .page-bar) h1 { font-size: 1.4rem !important; line-height: 1.2 !important; }
+  main h1 { font-size: 1.4rem !important; line-height: 1.2 !important; }
 }
 @layer components {
   /* Summary tiles (every page except the Dashboard): centred text and the same
@@ -357,7 +357,7 @@
   .stat-tile:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px hsl(var(--primary) / 0.22), 0 14px 34px -18px hsl(var(--primary) / 0.55); }
   .stat-tile .stat-label {
     display: flex; align-items: center; justify-content: center; gap: 0.35rem;
-    font-size: 11.25px; line-height: 1.3; letter-spacing: .1em; overflow: hidden; text-overflow: ellipsis;
+    font-size: 11.25px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis;
   }
   .stat-tile .stat-label::before {
     content: ''; flex: none; width: 6px; height: 6px; border-radius: 999px;
@@ -414,9 +414,9 @@
   }
 }
 
-/* Uptown Drinks O'Clock brand type: Cinzel gold serif for headings, Orbitron for the wordmark */
+/* Uptown Drinks O'Clock brand type: Playfair Display serif for headings, Orbitron for the wordmark */
 @layer base {
-  :is(main, .page-bar) h1, [role='dialog'] h2, .card-title, .section-title { font-family: var(--font-display); letter-spacing: 0.02em; }
+  :is(main, .page-bar) h1, [role='dialog'] h2, .card-title, .section-title { font-family: var(--font-display); letter-spacing: 0; }
   .text-gradient { font-family: var(--font-brand); letter-spacing: 0.04em; }
   .dark .glass { background-color: hsl(var(--card) / 0.6); box-shadow: 0 0 0 1px hsl(var(--secondary) / 0.12), 0 20px 50px -30px hsl(var(--primary) / 0.7); }
 }
@@ -456,42 +456,42 @@
   }
 }
 
-/* The bar theme: a midnight-blue menu, and full-colour tiles for the numbers. */
+/* The bar theme: a wine-cellar menu, and full-colour tiles for the numbers. */
 @layer components {
   /* Always dark, so its own light-on-dark tokens apply to everything inside. */
   .side-cellar {
-    --foreground: 0 0% 100%; --muted-foreground: 0 0% 100%; --muted: 222 54% 34%; --border: 220 46% 42%; --background: 228 60% 14%;
+    --foreground: 0 0% 100%; --muted-foreground: 0 0% 100%; --muted: 344 42% 28%; --border: 344 34% 34%; --background: 344 55% 14%;
     --primary: 42 100% 64%; --primary-foreground: 0 0% 0%; --secondary: 40 96% 60%; --secondary-foreground: 0 0% 0%;
     color: hsl(var(--foreground));
-    background-color: hsl(228 62% 13%) !important;
-    background-image: radial-gradient(circle at 100% 0%, hsl(196 95% 48% / 0.5), transparent 44%), radial-gradient(circle at 0% 100%, hsl(280 80% 46% / 0.4), transparent 42%), linear-gradient(170deg, hsl(222 78% 28%), hsl(232 64% 12%) 70%);
+    background-color: hsl(344 38% 13%) !important;
+    background-image: radial-gradient(circle at 100% 0%, hsl(28 55% 36% / 0.6), transparent 46%), radial-gradient(circle at 0% 100%, hsl(204 59% 42% / 0.4), transparent 40%), linear-gradient(170deg, hsl(344 44% 24%), hsl(340 38% 11%) 70%);
   }
   .side-cellar .nav-item { padding-block: 0.55rem; }
 
-  .tile-cellar.tile-cellar.tile-cellar, .tile-gold.tile-gold.tile-gold { border-color: transparent !important; box-shadow: 0 14px 30px -18px hsl(224 70% 24% / 0.9) !important; }
-  .tile-cellar.tile-cellar.tile-cellar { --foreground: 0 0% 100%; --muted-foreground: 0 0% 100%; color: #fff; background: radial-gradient(circle at 96% 4%, hsl(196 95% 52% / 0.5), transparent 42%), linear-gradient(135deg, hsl(var(--sec-l)), hsl(228 78% 26%)) !important; }
-  .tile-gold.tile-gold.tile-gold { --foreground: 0 0% 0%; --muted-foreground: 0 0% 0%; color: #000; background: linear-gradient(135deg, hsl(46 100% 66%), hsl(34 98% 56%)) !important; }
+  .tile-cellar.tile-cellar.tile-cellar, .tile-gold.tile-gold.tile-gold { border-color: transparent !important; box-shadow: 0 14px 30px -18px hsl(344 60% 20% / 0.9) !important; }
+  .tile-cellar.tile-cellar.tile-cellar { --foreground: 0 0% 100%; --muted-foreground: 0 0% 100%; color: #fff; background: radial-gradient(circle at 96% 4%, hsl(36 50% 58% / 0.28), transparent 42%), linear-gradient(135deg, hsl(var(--sec-l)), color-mix(in srgb, hsl(var(--sec-l)), #000 45%)) !important; }
+  .tile-gold.tile-gold.tile-gold { --foreground: 0 0% 0%; --muted-foreground: 0 0% 0%; color: #000; background: linear-gradient(135deg, hsl(44 66% 78%), hsl(34 62% 70%)) !important; }
   /* The other tiles: five bright colours with black text, in both themes. */
   .tile-bright.tile-bright.tile-bright { --foreground: 0 0% 0%; --muted-foreground: 0 0% 0%; color: #000; border-color: transparent !important; background: linear-gradient(135deg, hsl(var(--v1)), hsl(var(--v2))) !important; box-shadow: 0 14px 30px -20px hsl(var(--v2)) !important; }
-  .tile-sky { --v1: 199 96% 72%; --v2: 212 96% 68%; }
-  .tile-mint { --v1: 160 72% 66%; --v2: 176 70% 56%; }
-  .tile-mango { --v1: 46 100% 64%; --v2: 32 100% 60%; }
-  .tile-lilac { --v1: 262 96% 84%; --v2: 246 96% 78%; }
-  .tile-rose { --v1: 350 96% 82%; --v2: 334 88% 74%; }
+  .tile-sky { --v1: 196 56% 81%; --v2: 206 56% 77%; }
+  .tile-mint { --v1: 128 35% 80%; --v2: 152 31% 71%; }
+  .tile-mango { --v1: 30 60% 78%; --v2: 14 58% 77%; }
+  .tile-blush { --v1: 350 58% 87%; --v2: 340 53% 81%; }
+  .tile-rose { --v1: 8 58% 82%; --v2: 356 54% 78%; }
   :is(.tile-cellar, .tile-gold) :is(.text-muted-foreground, .text-foreground) { color: inherit; }
   .stat-tile.tile-cellar :is(.stat-label, .stat-value, .stat-sub) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
 }
 
-/* One colour per section of the menu, on a blue base. <html data-page> colours the open section's buttons, tabs, tables
+/* One colour per section of the menu, on the bar base. <html data-page> colours the open section's buttons, tabs, tables
    and main tile; the same attribute on a menu link colours that link. --sec-l is for light screens, --sec-d for dark ones. */
-:root { --sec-l: 217 88% 45%; --sec-d: 207 100% 66%; --soft-l: 214 95% 92%; --soft-d: 217 50% 22%; }
-[data-page='dashboard'] { --sec-l: 217 88% 45%; --sec-d: 207 100% 66%; --soft-l: 214 95% 92%; --soft-d: 217 50% 22%; }
-[data-page='pos'] { --sec-l: 174 84% 25%; --sec-d: 168 76% 52%; --soft-l: 168 60% 88%; --soft-d: 174 45% 18%; }
-[data-page='money'] { --sec-l: 258 62% 50%; --sec-d: 255 95% 77%; --soft-l: 256 90% 94%; --soft-d: 256 38% 25%; }
-[data-page='inventory'] { --sec-l: 20 90% 38%; --sec-d: 30 98% 62%; --soft-l: 32 95% 90%; --soft-d: 24 42% 20%; }
-[data-page='people'] { --sec-l: 326 72% 41%; --sec-d: 326 90% 74%; --soft-l: 326 85% 94%; --soft-d: 326 36% 22%; }
-[data-page='settings'] { --sec-l: 196 90% 28%; --sec-d: 188 86% 56%; --soft-l: 192 80% 90%; --soft-d: 196 48% 19%; }
-[data-page='tutorial'] { --sec-l: 231 64% 50%; --sec-d: 228 100% 77%; --soft-l: 229 90% 94%; --soft-d: 230 40% 25%; }
+:root { --sec-l: 30 64% 32%; --sec-d: 38 58% 64%; --soft-l: 38 59% 88%; --soft-d: 32 26% 19%; }
+[data-page='dashboard'] { --sec-l: 30 64% 32%; --sec-d: 38 58% 64%; --soft-l: 38 59% 88%; --soft-d: 32 26% 19%; }
+[data-page='pos'] { --sec-l: 344 49% 34%; --sec-d: 347 53% 76%; --soft-l: 345 52% 93%; --soft-d: 344 25% 21%; }
+[data-page='money'] { --sec-l: 158 44% 25%; --sec-d: 152 34% 58%; --soft-l: 152 33% 88%; --soft-d: 156 23% 17%; }
+[data-page='inventory'] { --sec-l: 16 57% 37%; --sec-d: 20 58% 71%; --soft-l: 20 59% 91%; --soft-d: 18 27% 20%; }
+[data-page='people'] { --sec-l: 206 57% 33%; --sec-d: 201 55% 72%; --soft-l: 202 55% 91%; --soft-d: 206 27% 21%; }
+[data-page='settings'] { --sec-l: 318 39% 33%; --sec-d: 320 46% 76%; --soft-l: 320 39% 93%; --soft-d: 318 20% 21%; }
+[data-page='tutorial'] { --sec-l: 206 57% 33%; --sec-d: 201 55% 72%; --soft-l: 202 55% 91%; --soft-d: 206 27% 21%; }
 html:root { --primary: var(--sec-l); --ring: var(--sec-l); }
 html:root.dark { --primary: var(--sec-d); --ring: var(--sec-d); }
 .menu-link svg { color: hsl(var(--sec-d)); }
@@ -505,9 +505,19 @@ html:root.dark { --primary: var(--sec-d); --ring: var(--sec-d); }
 .dark .bar-link[aria-current='page'] { background-color: hsl(var(--sec-d)); color: #000; }
 .dark .bar-link[aria-current='page'] svg { color: #000; }
 
-/* The frozen header carries a wash of the section's colour into blue. */
-.page-bar.page-bar:not(.side-fresh):not(.side-cellar) { background-image: linear-gradient(100deg, hsl(var(--primary) / 0.2), hsl(204 95% 55% / 0.12) 55%, hsl(var(--primary) / 0.06)); border-bottom-color: hsl(var(--primary) / 0.35); }
+/* The frozen header carries a wash of the section's colour with a hint of blue. */
+.page-bar.page-bar:not(.side-fresh):not(.side-cellar) { background-image: linear-gradient(100deg, hsl(var(--primary) / 0.2), hsl(204 95% 55% / 0.07) 60%, hsl(var(--primary) / 0.06)); border-bottom-color: hsl(var(--primary) / 0.35); }
 .page-bar [data-tour='tabs'] [aria-current='page'] { background-color: hsl(var(--primary) / 0.16); border-radius: 0.6rem 0.6rem 0 0; }
+
+/* The page's name in the header: large, in the same gradient as the other titles. */
+.page-bar h1 { font-size: 1.6rem; line-height: 1.2; padding-bottom: 0.1em; }
+/* The phone's top bar is always dark, so its title needs its own light gradient in both themes. */
+.side-cellar { --title-gradient: linear-gradient(100deg, #fff, hsl(var(--sec-d)) 55%, hsl(40 72% 68%)); }
+.side-cellar h1 { margin-inline: auto; }
+@media (max-width: 1023px) { .side-cellar.page-bar h1 { font-size: 1.3rem !important; } }
+
+/* Headings and labels use normal letters, not all capitals. */
+main table thead th, main table thead th button { text-transform: none !important; letter-spacing: normal !important; }
 
 /* Tables: a coloured heading row, and faint stripes. */
 main table thead tr { background-color: hsl(var(--primary) / 0.14); }

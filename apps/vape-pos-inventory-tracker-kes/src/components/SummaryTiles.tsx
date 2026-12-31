@@ -1,5 +1,5 @@
 // The first tile takes the section's own colour; the rest take turns.
-const COLOURS = ['tile-sky', 'tile-mint', 'tile-lilac', 'tile-mango'];
+const COLOURS = ['tile-mango', 'tile-mint', 'tile-blush', 'tile-sky'];
 
 export interface Tile { label: string; value: string; sub?: string }
 

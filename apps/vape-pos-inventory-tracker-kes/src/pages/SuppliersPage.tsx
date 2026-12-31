@@ -521,12 +521,12 @@ export default function SuppliersPage() {
                   </div>
                   <div className="mt-auto space-y-2">
                     <div className="rounded-md bg-primary/5 border border-primary/20 px-2 py-1.5">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Deposit Balance</p>
+                      <p className="text-[10px] text-muted-foreground">Deposit Balance</p>
                       <p className="font-semibold text-primary break-words">{fmt(s.depositBalance)}</p>
                     </div>
                     {/* Same design as the Deposit Balance tab, in pink */}
                     <div className="rounded-md bg-primary/5 border border-primary/20 px-2 py-1.5">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Bills Pending{s.billCount ? ` (${s.billCount})` : ''}</p>
+                      <p className="text-[10px] text-muted-foreground">Bills Pending{s.billCount ? ` (${s.billCount})` : ''}</p>
                       <p className="font-semibold text-primary break-words">{fmt(s.billsPending)}</p>
                     </div>
                   </div>
@@ -597,11 +597,11 @@ export default function SuppliersPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Deposit Balance</p>
+                  <p className="text-[10px] text-muted-foreground">Deposit Balance</p>
                   <p className="text-lg font-bold text-primary">{fmt(acct.depositBalance)}</p>
                 </div>
                 <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Bills Pending</p>
+                  <p className="text-[10px] text-muted-foreground">Bills Pending</p>
                   <p className="text-lg font-bold text-primary">{fmt(acctPending)}</p>
                 </div>
               </div>

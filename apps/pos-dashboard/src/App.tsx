@@ -68,7 +68,7 @@ function Sidebar({ collapsed, onToggle, arrivals }: { collapsed: boolean; onTogg
       <nav className="panel-nav flex-1 space-y-3 overflow-y-auto px-3" aria-label="Menu">
         {sections.map((name) => (
           <div key={name} className="space-y-1">
-            {collapsed ? <div className="mx-auto h-px w-6 bg-sidebar-border" /> : <p className="px-3 text-[10px] font-bold uppercase tracking-[0.14em] opacity-70">{name}</p>}
+            {collapsed ? <div className="mx-auto h-px w-6 bg-sidebar-border" /> : <p className="px-3 text-[10px] font-bold opacity-70">{name}</p>}
             {items.filter((p) => p.section === name).map((p) => (
               <Link key={p.label} to={p.tabs[0].to as '/'} title={p.label} data-page={p.label.toLowerCase()} aria-current={onPage(p, path) ? 'page' : undefined}
                 className={cn('menu-link relative flex items-center gap-3 rounded-xl py-2.5 text-sm font-semibold transition-colors', collapsed ? 'justify-center px-0' : 'px-3')}>
@@ -107,13 +107,13 @@ function Sidebar({ collapsed, onToggle, arrivals }: { collapsed: boolean; onTogg
 }
 
 /** Phones and tablets: logo, page name and bell on top. */
-function PhoneTop({ arrivals, label }: { arrivals: number; label: string }) {
+function PhoneTop({ arrivals, label, tab }: { arrivals: number; label: string; tab?: string }) {
   const nav = useNavigate();
   const { can } = useAccess();
   return (
     <header className="side-fresh flex items-center gap-2 px-3 py-2 text-sidebar-foreground phone-only">
       <span className="shrink-0 rounded-xl bg-white px-1.5 py-0.5"><img src={LOGO_URL} alt="Sayari Matunda" className="h-11" /></span>
-      <PhoneTitle label={label} />
+      <PhoneTitle label={label} tab={tab} />
       {can('purchases') ? (
         <button onClick={() => nav({ to: '/purchases' })} className="relative flex shrink-0 flex-col items-center gap-0.5 px-1 text-[10px] font-medium leading-none" aria-label={arrivals ? `${arrivals} deliveries to confirm` : 'No deliveries to confirm'} title="Deliveries to confirm">
           <BellIcon className="h-6 w-6" />Arrivals<Count n={arrivals} className="absolute right-0 -top-1.5" />
@@ -140,7 +140,7 @@ function MobileBars({ arrivals }: { arrivals: number }) {
   const tile = 'flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 text-center text-xs font-semibold shadow-sm';
   return (
     <>
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t bg-card/95 px-2 pt-1 shadow-[0_-6px_20px_rgb(16_42_90/0.16)] backdrop-blur pb-[max(0.25rem,env(safe-area-inset-bottom))] phone-only" aria-label="Main">
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t bg-card/95 px-2 pt-1 shadow-[0_-6px_20px_rgb(20_60_20/0.14)] backdrop-blur pb-[max(0.25rem,env(safe-area-inset-bottom))] phone-only" aria-label="Main">
         {main.map((p) => (
           <Link key={p.label} to={p.tabs[0].to as '/'} aria-label={p.label} title={p.label} data-page={p.label.toLowerCase()} aria-current={onPage(p, path) ? 'page' : undefined} className={cn(tab, 'bar-link', onPage(p, path) && 'font-bold')}>
             <span className="relative"><p.icon className="h-6 w-6" />{holdsArrivals(p) && <Count n={arrivals} className="absolute -right-3.5 -top-1.5" />}</span>{p.label}
@@ -209,7 +209,7 @@ function Layout() {
         <div className="min-w-0 flex-1">
           {/* Frozen: stays in view while the page scrolls under it. */}
           <div ref={head} className="sticky top-0 z-30 shadow-sm">
-            <PhoneTop arrivals={arrivals} label={page?.label ?? ''} />
+            <PhoneTop arrivals={arrivals} label={page?.label ?? ''} tab={page && page.tabs.length > 1 ? page.tabs.find((t) => isTab(path, t.to))?.label : undefined} />
             {page && <PageBar path={path} page={{ ...page, tabs: page.tabs.map((t) => ({ ...t, count: t.to === '/purchases' ? arrivals : 0 })) }} />}
           </div>
           <MobileBars arrivals={arrivals} />

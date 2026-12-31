@@ -63,7 +63,7 @@ export default function RolesSettings({ canEdit }: { canEdit: boolean }) {
                 <thead><tr><th className="p-2 text-left">Page and tab</th>{ACTIONS.map(a => <th key={a} className="p-2 capitalize">{a}</th>)}</tr></thead>
                 <tbody>{AREA_GROUPS.map(g => (
                   <Fragment key={g.page}>
-                    <tr className="border-t bg-secondary/60"><td colSpan={ACTIONS.length + 1} className="p-2 text-xs font-bold uppercase tracking-wide">{g.page}</td></tr>
+                    <tr className="border-t bg-secondary/60"><td colSpan={ACTIONS.length + 1} className="p-2 text-xs font-bold">{g.page}</td></tr>
                     {g.areas.map(a => (
                       <tr key={a} className="border-t"><td className="p-2 pl-5 font-medium">{AREA_LABELS[a]}</td>
                         {ACTIONS.map(ac => <td key={ac} className="p-2 text-center"><Checkbox aria-label={`${AREA_LABELS[a]}: ${ac}`} disabled={!canEdit} checked={role.perms[a]?.[ac] === true} onCheckedChange={v => toggle(a, ac, v === true)} /></td>)}

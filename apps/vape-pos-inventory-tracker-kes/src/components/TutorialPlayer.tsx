@@ -124,7 +124,7 @@ export default function TutorialPlayer({ steps }: { steps: Step[] }) {
             </button>
           </div>
           <div className={cn('min-w-0 space-y-3 p-4', phone && 'sm:flex sm:flex-1 sm:flex-col sm:justify-center')}>
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">Lesson {index + 1} of {steps.length}: {step.title}</p>
+            <p className="text-xs font-bold text-primary">Lesson {index + 1} of {steps.length}: {step.title}</p>
             <p className="min-h-[5.25rem] text-base font-medium leading-snug text-foreground sm:min-h-[3.5rem] sm:text-lg">{beat.say}</p>
             <input type="range" aria-label="Position in the lesson" min={0} max={lesson.seconds} step={0.1} value={Math.min(time, lesson.seconds)} onChange={(e) => seek(Number(e.target.value))} className="h-2 w-full cursor-pointer" style={{ accentColor: 'hsl(var(--primary))' }} />
             <div className="flex items-center gap-2">

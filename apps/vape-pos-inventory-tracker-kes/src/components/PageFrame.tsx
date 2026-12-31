@@ -23,16 +23,18 @@ export function PageFrame({ children }: { children: ReactNode }) {
   return <Frame.Provider value={{ comp, sub, setSub, actions, setActions }}>{children}</Frame.Provider>;
 }
 
-/** The page's name in the phone's top bar. */
-export function PhoneTitle({ label }: { label: string }) {
+/** The page's name in the phone's top bar, with the open tab under it. */
+export function PhoneTitle({ label, tab }: { label: string; tab?: string }) {
   const { comp } = useContext(Frame);
-  return comp ? null : <h1 className="min-w-0 flex-1 truncate text-center text-lg font-semibold leading-tight">{label}</h1>;
+  return comp ? null : <div className="min-w-0 flex-1 text-center"><h1 className="truncate text-lg font-semibold leading-tight">{label}</h1>{tab && <p className="truncate text-xs font-semibold leading-tight">{tab}</p>}</div>;
 }
 
 /** The frozen header. Computers: page name, tabs and buttons. Phones: the tabs only, as the name is in the top bar. */
 export function PageBar({ page, path }: { page: Page; path: string }) {
   const { comp, setSub, setActions } = useContext(Frame);
   const row = useRef<HTMLElement>(null);
+  const open = page.tabs.length > 1 ? page.tabs.find((t) => (t.to === '/' ? path === '/' : path.startsWith(t.to)))?.label : undefined;
+  useEffect(() => { document.title = [open, page.label, 'Uptown Drinks'].filter(Boolean).join(' · '); }, [open, page.label]);
   // Colours the whole screen, pop-ups included, for the open section (see index.css).
   useEffect(() => { document.documentElement.dataset.page = page.label.toLowerCase(); }, [page.label]);
   // On a narrow phone the tabs slide sideways: keep the open one in view.
@@ -56,7 +58,7 @@ export function PageBar({ page, path }: { page: Page; path: string }) {
     <div className="page-bar flex shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-b border-border bg-background px-6 py-2">
       <div className="flex min-h-11 min-w-0 items-center gap-3">
         <Icon className="h-10 w-10 shrink-0 rounded-xl bg-primary p-2 text-primary-foreground shadow-md" />
-        <div className="min-w-0"><h1 className="text-2xl font-bold leading-tight text-foreground">{page.label}</h1><div ref={setSub} className="text-xs text-muted-foreground" /></div>
+        <div className="min-w-0"><div className="flex items-baseline gap-2 whitespace-nowrap text-foreground"><h1 className="text-2xl font-bold leading-tight">{page.label}</h1>{open && <span className="text-lg font-semibold leading-tight" data-open-tab><span aria-hidden="true">› </span>{open}</span>}</div><div ref={setSub} className="text-xs text-muted-foreground" /></div>
       </div>
       {tabs}
       <div ref={setActions} className="ml-auto flex flex-wrap items-center justify-end gap-2" />

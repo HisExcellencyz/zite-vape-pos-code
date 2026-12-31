@@ -109,7 +109,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
           </DropdownMenuTrigger>
           {outletMenu}
         </DropdownMenu>
-        <PhoneTitle label={page?.label ?? ''} />
+        <PhoneTitle label={page?.label ?? ''} tab={page && page.tabs.length > 1 ? page.tabs.find(t => isTab(path, t.to))?.label : undefined} />
         {archiving && <Loader2 className="h-6 w-6 animate-spin" aria-label="Archiving" />}
         <button onClick={toggle} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" aria-label="Toggle light / dark mode">{theme === 'dark' ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}</button>
       </header>
@@ -117,7 +117,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
       {/* Larger screens: floating cellar sidebar */}
       <aside
         className={cn(
-          'side-cellar comp-only m-3 mr-0 hidden flex-col rounded-2xl shadow-[0_20px_50px_-30px_hsl(226_70%_20%)] transition-[width] duration-300',
+          'side-cellar comp-only m-3 mr-0 hidden flex-col rounded-2xl shadow-[0_20px_50px_-30px_hsl(344_60%_20%)] transition-[width] duration-300',
           collapsed ? 'w-[4.25rem]' : 'w-64'
         )}
       >
@@ -141,7 +141,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
           {sections.map(name => (
             <div key={name} className="space-y-1">
               {!collapsed
-                ? <p className="px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/80">{name}</p>
+                ? <p className="px-3 text-[10px] font-bold text-muted-foreground/80">{name}</p>
                 : <div className="mx-auto h-px w-6 bg-border" />}
               {items.filter(p => p.section === name).map(item => (
                 <Link
@@ -220,7 +220,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
       </div>
 
       {/* Phones and tablets: named icons at the bottom, everything else under More */}
-      <nav className="relative z-30 flex shrink-0 gap-1 border-t bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(16_30_90/0.2)] phone-only" aria-label="Main">
+      <nav className="relative z-30 flex shrink-0 gap-1 border-t bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(60_10_30/0.18)] phone-only" aria-label="Main">
         {mainItems.map(item => (
           <Link key={item.label} to={item.tabs[0].to as '/'} aria-label={item.label} title={item.label} data-page={item.label.toLowerCase()} aria-current={isOn(item) ? 'page' : undefined} className={cn(tab, 'bar-link', isOn(item) && 'font-bold')}><item.icon className="h-6 w-6" />{item.label}</Link>
         ))}

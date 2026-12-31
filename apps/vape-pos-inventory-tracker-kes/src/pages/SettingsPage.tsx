@@ -238,7 +238,7 @@ export default function SettingsPage() {
 
   const statBox = (label: string, value: string, cls: string) => (
     <div className={`rounded-lg border bg-muted/30 px-2 py-1.5 border-l-4 ${cls}`}>
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="text-[10px] text-muted-foreground">{label}</p>
       <p className="text-sm font-bold text-foreground break-words">{value}</p>
     </div>
   );

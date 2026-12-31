@@ -112,7 +112,7 @@ export default function Dashboard() {
             <button key={b.bucket} onClick={() => nav({ to: '/customers', search: { aging: b.bucket } })}
               className={cn('rounded-lg p-4 text-left transition hover:shadow-md',
                 b.bucket === '30+' && b.amount > 0 ? 'bg-destructive text-destructive-foreground' : 'bg-secondary text-secondary-foreground')}>
-              <p className="text-xs font-bold uppercase">{AGING_LABEL[b.bucket]}</p>
+              <p className="text-xs font-bold">{AGING_LABEL[b.bucket]}</p>
               <p className="mt-1 font-display text-xl font-semibold">{kes(b.amount)}</p>
               <p className="text-xs opacity-80">{b.count} customer{b.count === 1 ? '' : 's'}</p>
             </button>

@@ -28,7 +28,7 @@ export function StatCard({ label, value, hint, tone = 'default', icon: Icon, onC
       tone === 'accent' && 'tile-warm border-transparent text-accent-foreground shadow-md',
       tone === 'danger' && 'tile-loss', tone === 'default' && 'tile-bright')}>
       {Icon && <Icon className={cn('absolute right-4 top-4 h-5 w-5', tone === 'primary' && 'h-7 w-7 lg:h-5 lg:w-5')} />}
-      <p className={cn('pr-7 text-[11px] font-bold uppercase tracking-wide sm:text-xs', !strong && 'text-muted-foreground')}>{label}</p>
+      <p className={cn('pr-7 text-[11px] font-bold sm:text-xs', !strong && 'text-muted-foreground')}>{label}</p>
       <p className={cn('mt-2 break-words font-display font-semibold leading-tight', tone === 'primary' ? 'text-3xl lg:text-2xl xl:text-[1.7rem]' : 'text-xl sm:text-2xl')}>{value}</p>
       {hint && <p className={cn('mt-1 text-xs', !strong && 'text-muted-foreground')}>{hint}</p>}
     </Tag>

@@ -467,7 +467,7 @@ export default function CustomersPage() {
                 )}
                 {prevLocations.length > 0 && (
                   <div className="mt-3">
-                    <h4 className="text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">Previous locations (archived)</h4>
+                    <h4 className="text-xs font-semibold text-muted-foreground mb-1.5">Previous locations (archived)</h4>
                     <div className="space-y-1.5">
                       {prevLocations.map((l: any, i: number) => (
                         <div key={i} className="p-2 bg-muted/20 rounded-lg text-xs">

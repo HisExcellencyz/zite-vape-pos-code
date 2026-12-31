@@ -16,7 +16,7 @@ export default function ReceiptDialog({ data, onClose }: { data: ReceiptData | n
   return (
     <Dialog open={!!data} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-sm">
-        <DialogHeader><DialogTitle>Sale complete 🎉</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>Sale complete <span className="own-colour">🎉</span></DialogTitle></DialogHeader>
         {data && (
           <div id="print-receipt" className="space-y-3 text-sm">
             <div className="text-center">

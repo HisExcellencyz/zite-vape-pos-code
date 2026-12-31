@@ -462,7 +462,7 @@ export default function UsersPage() {
                   <tbody>
                     {AREA_GROUPS.map(g => (
                       <Fragment key={g.page}>
-                      <tr className="border-t border-border bg-muted/60"><td colSpan={ACTIONS.length + 1} className="p-2 text-xs font-bold uppercase tracking-wide text-foreground">{g.page}</td></tr>
+                      <tr className="border-t border-border bg-muted/60"><td colSpan={ACTIONS.length + 1} className="p-2 text-xs font-bold text-foreground">{g.page}</td></tr>
                       {g.areas.map(area => (
                       <tr key={area} className="border-t border-border/50 hover:bg-muted/20">
                         <td className="p-2 pl-5 font-medium text-foreground">{AREA_LABELS[area]}</td>
@@ -517,7 +517,7 @@ function PermissionsGrid({ perms }: { perms: PermMatrix }) {
         <tbody>
           {AREA_GROUPS.map(g => (
             <Fragment key={g.page}>
-            <tr className="border-t border-border bg-muted/60"><td colSpan={ACTIONS.length + 1} className="p-1.5 font-bold uppercase tracking-wide text-foreground">{g.page}</td></tr>
+            <tr className="border-t border-border bg-muted/60"><td colSpan={ACTIONS.length + 1} className="p-1.5 font-bold text-foreground">{g.page}</td></tr>
             {g.areas.map(area => (
             <tr key={area} className="border-t border-border/50">
               <td className="p-1.5 pl-4 font-medium text-foreground">{AREA_LABELS[area]}</td>

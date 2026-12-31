@@ -379,11 +379,11 @@ export default function StoragesPage() {
                   <p className="font-semibold text-foreground break-words whitespace-normal leading-snug">{s.name}</p>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="rounded-md bg-primary/5 border border-primary/20 px-2 py-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Units</p>
+                      <p className="text-[10px] text-muted-foreground">Units</p>
                       <p className="text-lg font-bold text-primary break-words">{t.units.toLocaleString()}</p>
                     </div>
                     <div className="rounded-md bg-primary/5 border border-primary/20 px-2 py-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Products</p>
+                      <p className="text-[10px] text-muted-foreground">Products</p>
                       <p className="text-lg font-bold text-primary break-words">{t.products.toLocaleString()}</p>
                     </div>
                   </div>

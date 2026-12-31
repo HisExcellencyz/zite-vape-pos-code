@@ -55,7 +55,7 @@ export default function HistoryDialog({ target, onClose }: { target: HistoryTarg
               <SummaryTiles items={data.stats} />
 
               <div className="tile rounded-xl border bg-card p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">{data.monthsLabel} · last 6 months</p>
+                <p className="text-[10px] font-semibold text-muted-foreground mb-1">{data.monthsLabel} · last 6 months</p>
                 <div className="h-28">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.months.map(m => ({ ...m, name: monthName(m.month) }))} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>

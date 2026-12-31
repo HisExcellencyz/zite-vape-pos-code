@@ -22,7 +22,7 @@ export default function VarianceReport({ rows, children }: { rows: VarianceRow[]
   return (
     <div className="min-w-0 space-y-3">
       <div className="grid grid-cols-3 gap-2">
-        {tiles.map(([label, value, n]) => <div key={label} className="rounded-xl border bg-card p-2.5"><p className="text-[11px] font-bold uppercase text-muted-foreground">{label}</p><p className={cn('mt-0.5 break-words font-display text-base font-semibold sm:text-lg', tone(n))}>{n ? value : kes(0)}</p></div>)}
+        {tiles.map(([label, value, n]) => <div key={label} className="rounded-xl border bg-card p-2.5"><p className="text-[11px] font-bold text-muted-foreground">{label}</p><p className={cn('mt-0.5 break-words font-display text-base font-semibold sm:text-lg', tone(n))}>{n ? value : kes(0)}</p></div>)}
       </div>
       <p className="text-xs text-muted-foreground">{matched} of {rows.length} product{rows.length === 1 ? '' : 's'} matched. Values are at cost price.</p>
       <SortTable rows={rows} cols={COLS} start={{ key: 'value', dir: 1 }} />

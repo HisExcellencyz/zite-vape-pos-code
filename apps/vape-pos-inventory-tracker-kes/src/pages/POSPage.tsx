@@ -1408,7 +1408,7 @@ export default function POSPage() {
                   >
                     <Pause className="w-4 h-4 mr-1" /> {holding ? '...' : 'Hold'}
                   </Button>
-                  <Button className="flex-1 h-12 text-base bg-gradient-to-r from-primary to-accent" onClick={handleCheckout} disabled={processing || cart.length === 0}>
+                  <Button className="flex-1 h-12 text-base bg-gradient-to-r from-primary to-secondary" onClick={handleCheckout} disabled={processing || cart.length === 0}>
                     {processing ? 'Processing...' : `Checkout ${fmt(payable)}`}
                   </Button>
                 </div>

@@ -18,8 +18,8 @@
     --shadow-xl: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) rgb(var(--shadow-rgb) / var(--shadow-opacity)), var(--shadow-x) calc(var(--shadow-y) * 2) calc(var(--shadow-blur) * 5) calc(var(--shadow-spread) - 1px) rgb(var(--shadow-rgb) / var(--shadow-opacity));
     --shadow-2xl: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) rgb(var(--shadow-rgb) / calc(var(--shadow-opacity) * 2.5));
 
-    /* Fruit planet: ocean blue all round, mango to notice, berry for losses. Each section adds its own colour below. */
-    --background: 210 70% 97%;
+    /* Market stall: leaf green to act, mango to notice, berry for losses, on a pale melon background, with a touch of sky blue. */
+    --background: 78 52% 96%;
     --foreground: 0 0% 0%;
 
     --card: 0 0% 100%;
@@ -28,40 +28,40 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 0%;
 
-    --primary: 217 88% 45%;
+    --primary: 152 68% 28%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 214 95% 92%;
+    --secondary: 88 40% 89%;
     --secondary-foreground: 0 0% 0%;
 
-    --muted: 212 40% 92%;
-    --muted-foreground: 215 20% 32%;
+    --muted: 78 32% 91%;
+    --muted-foreground: 155 14% 34%;
 
-    --accent: 38 100% 56%;
+    --accent: 38 72% 56%;
     --accent-foreground: 0 0% 0%;
 
     --destructive: 345 76% 44%;
     --destructive-foreground: 0 0% 100%;
     --warn: 26 92% 36%;
 
-    --border: 212 38% 84%;
-    --input: 212 30% 74%;
-    --ring: 217 88% 45%;
+    --border: 84 28% 82%;
+    --input: 84 24% 76%;
+    --ring: 152 68% 28%;
 
-    --chart-1: 214 88% 54%;
-    --chart-2: 34 98% 54%;
-    --chart-3: 168 72% 40%;
-    --chart-4: 350 80% 60%;
-    --chart-5: 260 74% 64%;
+    --chart-1: 152 43% 38%;
+    --chart-2: 34 71% 54%;
+    --chart-3: 200 63% 50%;
+    --chart-4: 84 45% 46%;
+    --chart-5: 345 55% 58%;
 
-    --sidebar-background: 214 78% 17%;
+    --sidebar-background: 158 70% 15%;
     --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 42 100% 60%;
+    --sidebar-primary: 42 72% 60%;
     --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 210 62% 32%;
+    --sidebar-accent: 154 48% 24%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 208 52% 38%;
-    --sidebar-ring: 42 100% 60%;
+    --sidebar-border: 154 42% 28%;
+    --sidebar-ring: 42 72% 60%;
 
     --radius: 0.75rem;
 
@@ -69,38 +69,38 @@
     --font-display: 'Fredoka', 'Nunito', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
 
-    --shadow-sm: 0 1px 2px rgb(16 42 90 / 0.06);
-    --shadow: 0 1px 3px rgb(16 42 90 / 0.08), 0 1px 2px rgb(16 42 90 / 0.04);
-    --shadow-md: 0 4px 12px rgb(16 42 90 / 0.08);
-    --shadow-lg: 0 10px 30px rgb(16 42 90 / 0.12);
+    --shadow-sm: 0 1px 2px rgb(20 60 20 / 0.06);
+    --shadow: 0 1px 3px rgb(20 60 20 / 0.08), 0 1px 2px rgb(20 60 20 / 0.04);
+    --shadow-md: 0 4px 12px rgb(20 60 20 / 0.08);
+    --shadow-lg: 0 10px 30px rgb(20 60 20 / 0.12);
   }
 
   .dark {
-    --background: 220 48% 8%;
+    --background: 160 38% 7%;
     --foreground: 0 0% 100%;
-    --card: 219 42% 13%;
+    --card: 158 32% 11%;
     --card-foreground: 0 0% 100%;
-    --popover: 219 42% 14%;
+    --popover: 158 32% 12%;
     --popover-foreground: 0 0% 100%;
-    --primary: 207 100% 66%;
+    --primary: 142 58% 52%;
     --primary-foreground: 0 0% 0%;
-    --secondary: 217 50% 22%;
+    --secondary: 156 22% 18%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 218 32% 18%;
-    --muted-foreground: 212 24% 76%;
-    --accent: 38 100% 58%;
+    --muted: 156 24% 16%;
+    --muted-foreground: 90 16% 70%;
+    --accent: 38 72% 58%;
     --accent-foreground: 0 0% 0%;
     --destructive: 348 85% 66%;
     --destructive-foreground: 0 0% 0%;
     --warn: 38 100% 62%;
-    --border: 218 30% 25%;
-    --input: 218 26% 34%;
-    --ring: 207 100% 66%;
-    --chart-1: 207 100% 66%;
-    --sidebar-background: 220 56% 7%;
+    --border: 156 24% 21%;
+    --input: 156 22% 28%;
+    --ring: 142 58% 52%;
+    --chart-1: 142 42% 52%;
+    --sidebar-background: 160 48% 6%;
     --sidebar-foreground: 0 0% 100%;
-    --sidebar-accent: 216 40% 20%;
-    --sidebar-border: 216 34% 26%;
+    --sidebar-accent: 156 32% 15%;
+    --sidebar-border: 156 28% 17%;
   }
 }
 
@@ -110,7 +110,7 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    background-image: radial-gradient(1000px 560px at 104% -10%, hsl(var(--primary) / 0.16), transparent 62%), radial-gradient(900px 520px at 20% 110%, hsl(200 95% 55% / 0.14), transparent 60%);
+    background-image: radial-gradient(1000px 560px at 104% -10%, hsl(var(--primary) / 0.16), transparent 62%), radial-gradient(900px 520px at 20% 110%, hsl(200 95% 55% / 0.1), transparent 60%);
     background-attachment: fixed;
   }
   h1, h2, h3, .font-display {
@@ -126,36 +126,36 @@
 }
 
 @layer components {
-  .side-fresh { background: radial-gradient(circle at 0% 100%, hsl(160 80% 36% / 0.55), transparent 46%), linear-gradient(170deg, hsl(205 90% 31%), hsl(214 80% 19%) 58%, hsl(222 72% 14%)); }
-  .dark .side-fresh { background: radial-gradient(circle at 0% 100%, hsl(160 70% 26% / 0.45), transparent 46%), linear-gradient(170deg, hsl(212 62% 17%), hsl(222 58% 8%)); }
+  .side-fresh { background: radial-gradient(circle at 100% 100%, hsl(202 59% 42% / 0.42), transparent 42%), linear-gradient(170deg, hsl(150 46% 26%), hsl(156 46% 14%) 60%, hsl(164 48% 11%)); }
+  .dark .side-fresh { background: radial-gradient(circle at 100% 100%, hsl(202 53% 30% / 0.38), transparent 42%), linear-gradient(170deg, hsl(154 32% 13%), hsl(160 32% 6%)); }
   /* The page's most important number. */
-  .tile-hero { background: radial-gradient(circle at 96% 4%, hsl(190 95% 52% / 0.5), transparent 42%), linear-gradient(135deg, hsl(var(--sec-l)), hsl(222 78% 27%)); }
+  .tile-hero { background: radial-gradient(circle at 94% 6%, hsl(84 50% 58% / 0.28), transparent 42%), linear-gradient(135deg, hsl(var(--sec-l)), color-mix(in srgb, hsl(var(--sec-l)), #000 42%)); }
   /* The other tiles take turns through bright colours, with black text in both themes. */
   .tile-bright, .tile-warm, .tile-loss { --foreground: 0 0% 0%; border-color: transparent; color: #000; background: linear-gradient(135deg, hsl(var(--v1)), hsl(var(--v2))); }
-  .tile-bright { --v1: 199 96% 72%; --v2: 212 96% 68%; }
-  .tile-bright:nth-child(4n + 3 of .tile) { --v1: 160 72% 66%; --v2: 176 70% 56%; }
-  .tile-bright:nth-child(4n + 4 of .tile) { --v1: 262 96% 84%; --v2: 246 96% 78%; }
-  .tile-warm { --v1: 46 100% 64%; --v2: 32 100% 60%; }
-  .tile-loss { --v1: 350 96% 82%; --v2: 334 88% 74%; }
+  .tile-bright { --v1: 82 47% 76%; --v2: 104 35% 71%; }
+  .tile-bright:nth-child(4n + 3 of .tile) { --v1: 24 60% 83%; --v2: 10 58% 80%; }
+  .tile-bright:nth-child(4n + 4 of .tile) { --v1: 196 56% 81%; --v2: 206 56% 77%; }
+  .tile-warm { --v1: 46 60% 75%; --v2: 32 60% 73%; }
+  .tile-loss { --v1: 350 58% 85%; --v2: 334 53% 81%; }
   /* Product letters without a photo, each in its own colour. */
-  .thumb-0 { background: linear-gradient(135deg, hsl(199 96% 72%), hsl(212 96% 68%)); color: #000; }
-  .thumb-1 { background: linear-gradient(135deg, hsl(160 72% 66%), hsl(176 70% 56%)); color: #000; }
-  .thumb-2 { background: linear-gradient(135deg, hsl(46 100% 64%), hsl(32 100% 60%)); color: #000; }
-  .thumb-3 { background: linear-gradient(135deg, hsl(262 96% 84%), hsl(246 96% 78%)); color: #000; }
-  .thumb-4 { background: linear-gradient(135deg, hsl(350 96% 82%), hsl(334 88% 74%)); color: #000; }
+  .thumb-0 { background: linear-gradient(135deg, hsl(82 47% 76%), hsl(104 35% 71%)); color: #000; }
+  .thumb-1 { background: linear-gradient(135deg, hsl(24 60% 83%), hsl(10 58% 80%)); color: #000; }
+  .thumb-2 { background: linear-gradient(135deg, hsl(46 60% 75%), hsl(32 60% 73%)); color: #000; }
+  .thumb-3 { background: linear-gradient(135deg, hsl(196 56% 81%), hsl(206 56% 77%)); color: #000; }
+  .thumb-4 { background: linear-gradient(135deg, hsl(350 58% 85%), hsl(334 53% 81%)); color: #000; }
   .text-warn { color: hsl(var(--warn)); }
 }
 
-/* One colour per section of the menu, on a blue base. <html data-page> colours the open section's buttons, tabs, tables
+/* One colour per section of the menu, on the fresh base. <html data-page> colours the open section's buttons, tabs, tables
    and main tile; the same attribute on a menu link colours that link. --sec-l is for light screens, --sec-d for dark ones. */
-:root { --sec-l: 217 88% 45%; --sec-d: 207 100% 66%; --soft-l: 214 95% 92%; --soft-d: 217 50% 22%; }
-[data-page='dashboard'] { --sec-l: 217 88% 45%; --sec-d: 207 100% 66%; --soft-l: 214 95% 92%; --soft-d: 217 50% 22%; }
-[data-page='pos'] { --sec-l: 174 84% 25%; --sec-d: 168 76% 52%; --soft-l: 168 60% 88%; --soft-d: 174 45% 18%; }
-[data-page='money'] { --sec-l: 258 62% 50%; --sec-d: 255 95% 77%; --soft-l: 256 90% 94%; --soft-d: 256 38% 25%; }
-[data-page='inventory'] { --sec-l: 20 90% 38%; --sec-d: 30 98% 62%; --soft-l: 32 95% 90%; --soft-d: 24 42% 20%; }
-[data-page='people'] { --sec-l: 326 72% 41%; --sec-d: 326 90% 74%; --soft-l: 326 85% 94%; --soft-d: 326 36% 22%; }
-[data-page='settings'] { --sec-l: 196 90% 28%; --sec-d: 188 86% 56%; --soft-l: 192 80% 90%; --soft-d: 196 48% 19%; }
-[data-page='tutorial'] { --sec-l: 231 64% 50%; --sec-d: 228 100% 77%; --soft-l: 229 90% 94%; --soft-d: 230 40% 25%; }
+:root { --sec-l: 152 46% 28%; --sec-d: 142 37% 59%; --soft-l: 110 34% 88%; --soft-d: 152 22% 19%; }
+[data-page='dashboard'] { --sec-l: 152 46% 28%; --sec-d: 142 37% 59%; --soft-l: 110 34% 88%; --soft-d: 152 22% 19%; }
+[data-page='pos'] { --sec-l: 96 49% 25%; --sec-d: 86 41% 61%; --soft-l: 84 40% 87%; --soft-d: 92 22% 18%; }
+[data-page='money'] { --sec-l: 204 60% 34%; --sec-d: 199 55% 70%; --soft-l: 200 52% 90%; --soft-d: 202 29% 20%; }
+[data-page='inventory'] { --sec-l: 20 61% 38%; --sec-d: 32 59% 65%; --soft-l: 36 62% 88%; --soft-d: 28 27% 19%; }
+[data-page='people'] { --sec-l: 342 49% 41%; --sec-d: 342 54% 76%; --soft-l: 345 55% 93%; --soft-d: 342 22% 21%; }
+[data-page='settings'] { --sec-l: 172 54% 25%; --sec-d: 166 37% 59%; --soft-l: 162 33% 87%; --soft-d: 170 25% 17%; }
+[data-page='tutorial'] { --sec-l: 342 49% 41%; --sec-d: 342 54% 76%; --soft-l: 345 55% 93%; --soft-d: 342 22% 21%; }
 html:root { --primary: var(--sec-l); --ring: var(--sec-l); --secondary: var(--soft-l); }
 html:root.dark { --primary: var(--sec-d); --ring: var(--sec-d); --secondary: var(--soft-d); }
 .menu-link svg { color: hsl(var(--sec-d)); }
@@ -169,8 +169,8 @@ html:root.dark { --primary: var(--sec-d); --ring: var(--sec-d); --secondary: var
 .dark .bar-link[aria-current='page'] { background-color: hsl(var(--sec-d)); color: #000; }
 .dark .bar-link[aria-current='page'] svg { color: #000; }
 
-/* The frozen header carries a wash of the section's colour into blue. */
-.page-bar.page-bar:not(.side-fresh):not(.side-cellar) { background-image: linear-gradient(100deg, hsl(var(--primary) / 0.2), hsl(204 95% 55% / 0.12) 55%, hsl(var(--primary) / 0.06)); border-bottom-color: hsl(var(--primary) / 0.35); }
+/* The frozen header carries a wash of the section's colour with a hint of blue. */
+.page-bar.page-bar:not(.side-fresh):not(.side-cellar) { background-image: linear-gradient(100deg, hsl(var(--primary) / 0.2), hsl(204 95% 55% / 0.07) 60%, hsl(var(--primary) / 0.06)); border-bottom-color: hsl(var(--primary) / 0.35); }
 .page-bar [data-tour='tabs'] [aria-current='page'] { background-color: hsl(var(--primary) / 0.16); border-radius: 0.6rem 0.6rem 0 0; }
 
 /* Tables: a coloured heading row, and faint stripes. */
@@ -178,6 +178,19 @@ main table thead tr { background-color: hsl(var(--primary) / 0.14); }
 main table thead th, main table thead th button { color: hsl(var(--foreground)) !important; }
 main table tbody tr:nth-child(even) { background-color: hsl(var(--primary) / 0.045); }
 main table tbody tr:hover { background-color: hsl(var(--primary) / 0.1); }
+
+/* Titles in a gradient: dark letters into the section's colour, then mango. The phone's top bar is always dark. */
+:is(.page-bar, .side-fresh) h1, main h2, main h3, [role='dialog'] h2, [role='dialog'] h3, [role='alertdialog'] h2 {
+  background-image: linear-gradient(100deg, hsl(var(--foreground)), hsl(var(--primary)) 50%, hsl(var(--warn))); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  width: fit-content; max-width: 100%;
+}
+.side-fresh h1 { margin-inline: auto; background-image: linear-gradient(100deg, #fff, hsl(var(--sec-d)) 55%, hsl(38 72% 66%)); }
+@media (max-width: 639px) { [role='dialog'] h2.tracking-tight { margin-inline: auto; } }
+/* Badges and pictures inside a title keep their own colours. */
+:is(main, [role='dialog']) :is(h2, h3) :is([class*='bg-'], .own-colour) { -webkit-text-fill-color: currentColor; }
+
+/* Headings and labels use normal letters, not all capitals. */
+main table thead th, main table thead th button { text-transform: none !important; letter-spacing: normal !important; }
 
 /* Good news and extra stock are green in every section. */
 .text-good { color: hsl(158 84% 25%); }
