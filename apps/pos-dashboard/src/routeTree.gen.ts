@@ -15,10 +15,12 @@ import { Route as AppSplatRouteImport } from './routes/_app/$'
 import { Route as AppCustomersRouteImport } from './routes/_app/customers'
 import { Route as AppInventoryRouteImport } from './routes/_app/inventory'
 import { Route as AppPosRouteImport } from './routes/_app/pos'
+import { Route as AppPurchasesRouteImport } from './routes/_app/purchases'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppSalesRouteImport } from './routes/_app/sales'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSpoilageRouteImport } from './routes/_app/spoilage'
+import { Route as AppStockTakeRouteImport } from './routes/_app/stock-take'
 import { Route as ApiEndpointRouteImport } from './routes/api/$endpoint'
 
 const AppRoute = AppRouteImport.update({
@@ -50,6 +52,11 @@ const AppPosRoute = AppPosRouteImport.update({
   path: '/pos',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPurchasesRoute = AppPurchasesRouteImport.update({
+  id: '/purchases',
+  path: '/purchases',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppReportsRoute = AppReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -70,6 +77,11 @@ const AppSpoilageRoute = AppSpoilageRouteImport.update({
   path: '/spoilage',
   getParentRoute: () => AppRoute,
 } as any)
+const AppStockTakeRoute = AppStockTakeRouteImport.update({
+  id: '/stock-take',
+  path: '/stock-take',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiEndpointRoute = ApiEndpointRouteImport.update({
   id: '/api/$endpoint',
   path: '/api/$endpoint',
@@ -82,10 +94,12 @@ export interface FileRoutesByFullPath {
   '/customers': typeof AppCustomersRoute
   '/inventory': typeof AppInventoryRoute
   '/pos': typeof AppPosRoute
+  '/purchases': typeof AppPurchasesRoute
   '/reports': typeof AppReportsRoute
   '/sales': typeof AppSalesRoute
   '/settings': typeof AppSettingsRoute
   '/spoilage': typeof AppSpoilageRoute
+  '/stock-take': typeof AppStockTakeRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
 export interface FileRoutesByTo {
@@ -93,10 +107,12 @@ export interface FileRoutesByTo {
   '/customers': typeof AppCustomersRoute
   '/inventory': typeof AppInventoryRoute
   '/pos': typeof AppPosRoute
+  '/purchases': typeof AppPurchasesRoute
   '/reports': typeof AppReportsRoute
   '/sales': typeof AppSalesRoute
   '/settings': typeof AppSettingsRoute
   '/spoilage': typeof AppSpoilageRoute
+  '/stock-take': typeof AppStockTakeRoute
   '/api/$endpoint': typeof ApiEndpointRoute
   '/': typeof AppIndexRoute
 }
@@ -107,10 +123,12 @@ export interface FileRoutesById {
   '/_app/customers': typeof AppCustomersRoute
   '/_app/inventory': typeof AppInventoryRoute
   '/_app/pos': typeof AppPosRoute
+  '/_app/purchases': typeof AppPurchasesRoute
   '/_app/reports': typeof AppReportsRoute
   '/_app/sales': typeof AppSalesRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/spoilage': typeof AppSpoilageRoute
+  '/_app/stock-take': typeof AppStockTakeRoute
   '/api/$endpoint': typeof ApiEndpointRoute
   '/_app/': typeof AppIndexRoute
 }
@@ -122,10 +140,12 @@ export interface FileRouteTypes {
     | '/customers'
     | '/inventory'
     | '/pos'
+    | '/purchases'
     | '/reports'
     | '/sales'
     | '/settings'
     | '/spoilage'
+    | '/stock-take'
     | '/api/$endpoint'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -133,10 +153,12 @@ export interface FileRouteTypes {
     | '/customers'
     | '/inventory'
     | '/pos'
+    | '/purchases'
     | '/reports'
     | '/sales'
     | '/settings'
     | '/spoilage'
+    | '/stock-take'
     | '/api/$endpoint'
     | '/'
   id:
@@ -146,10 +168,12 @@ export interface FileRouteTypes {
     | '/_app/customers'
     | '/_app/inventory'
     | '/_app/pos'
+    | '/_app/purchases'
     | '/_app/reports'
     | '/_app/sales'
     | '/_app/settings'
     | '/_app/spoilage'
+    | '/_app/stock-take'
     | '/api/$endpoint'
     | '/_app/'
   fileRoutesById: FileRoutesById
@@ -203,6 +227,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/purchases': {
+      id: '/_app/purchases'
+      path: '/purchases'
+      fullPath: '/purchases'
+      preLoaderRoute: typeof AppPurchasesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/reports': {
       id: '/_app/reports'
       path: '/reports'
@@ -231,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSpoilageRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/stock-take': {
+      id: '/_app/stock-take'
+      path: '/stock-take'
+      fullPath: '/stock-take'
+      preLoaderRoute: typeof AppStockTakeRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/$endpoint': {
       id: '/api/$endpoint'
       path: '/api/$endpoint'
@@ -246,10 +284,12 @@ interface AppRouteChildren {
   AppCustomersRoute: typeof AppCustomersRoute
   AppInventoryRoute: typeof AppInventoryRoute
   AppPosRoute: typeof AppPosRoute
+  AppPurchasesRoute: typeof AppPurchasesRoute
   AppReportsRoute: typeof AppReportsRoute
   AppSalesRoute: typeof AppSalesRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSpoilageRoute: typeof AppSpoilageRoute
+  AppStockTakeRoute: typeof AppStockTakeRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
@@ -258,10 +298,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppCustomersRoute: AppCustomersRoute,
   AppInventoryRoute: AppInventoryRoute,
   AppPosRoute: AppPosRoute,
+  AppPurchasesRoute: AppPurchasesRoute,
   AppReportsRoute: AppReportsRoute,
   AppSalesRoute: AppSalesRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSpoilageRoute: AppSpoilageRoute,
+  AppStockTakeRoute: AppStockTakeRoute,
   AppIndexRoute: AppIndexRoute,
 }
 
