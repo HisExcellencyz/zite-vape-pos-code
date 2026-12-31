@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppSplatRouteImport } from './routes/_app/$'
 import { Route as AppCustomersRouteImport } from './routes/_app/customers'
+import { Route as AppDailyRouteImport } from './routes/_app/daily'
 import { Route as AppInventoryRouteImport } from './routes/_app/inventory'
 import { Route as AppPosRouteImport } from './routes/_app/pos'
 import { Route as AppPurchasesRouteImport } from './routes/_app/purchases'
@@ -41,6 +42,11 @@ const AppSplatRoute = AppSplatRouteImport.update({
 const AppCustomersRoute = AppCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDailyRoute = AppDailyRouteImport.update({
+  id: '/daily',
+  path: '/daily',
   getParentRoute: () => AppRoute,
 } as any)
 const AppInventoryRoute = AppInventoryRouteImport.update({
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/$': typeof AppSplatRoute
   '/customers': typeof AppCustomersRoute
+  '/daily': typeof AppDailyRoute
   '/inventory': typeof AppInventoryRoute
   '/pos': typeof AppPosRoute
   '/purchases': typeof AppPurchasesRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/$': typeof AppSplatRoute
   '/customers': typeof AppCustomersRoute
+  '/daily': typeof AppDailyRoute
   '/inventory': typeof AppInventoryRoute
   '/pos': typeof AppPosRoute
   '/purchases': typeof AppPurchasesRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_app/$': typeof AppSplatRoute
   '/_app/customers': typeof AppCustomersRoute
+  '/_app/daily': typeof AppDailyRoute
   '/_app/inventory': typeof AppInventoryRoute
   '/_app/pos': typeof AppPosRoute
   '/_app/purchases': typeof AppPurchasesRoute
@@ -147,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/customers'
+    | '/daily'
     | '/inventory'
     | '/pos'
     | '/purchases'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
   to:
     | '/$'
     | '/customers'
+    | '/daily'
     | '/inventory'
     | '/pos'
     | '/purchases'
@@ -177,6 +188,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/_app/$'
     | '/_app/customers'
+    | '/_app/daily'
     | '/_app/inventory'
     | '/_app/pos'
     | '/_app/purchases'
@@ -223,6 +235,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/customers'
       preLoaderRoute: typeof AppCustomersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/daily': {
+      id: '/_app/daily'
+      path: '/daily'
+      fullPath: '/daily'
+      preLoaderRoute: typeof AppDailyRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/inventory': {
@@ -301,6 +320,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppSplatRoute: typeof AppSplatRoute
   AppCustomersRoute: typeof AppCustomersRoute
+  AppDailyRoute: typeof AppDailyRoute
   AppInventoryRoute: typeof AppInventoryRoute
   AppPosRoute: typeof AppPosRoute
   AppPurchasesRoute: typeof AppPurchasesRoute
@@ -316,6 +336,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppSplatRoute: AppSplatRoute,
   AppCustomersRoute: AppCustomersRoute,
+  AppDailyRoute: AppDailyRoute,
   AppInventoryRoute: AppInventoryRoute,
   AppPosRoute: AppPosRoute,
   AppPurchasesRoute: AppPurchasesRoute,

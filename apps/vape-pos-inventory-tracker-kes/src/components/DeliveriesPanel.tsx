@@ -239,7 +239,7 @@ export default function DeliveriesPanel() {
               type="button"
               onClick={() => setMetric(m)}
               aria-pressed={metric === m}
-              className={`h-7 px-3 rounded text-xs font-medium transition-colors ${metric === m ? 'bg-primary text-white' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`h-7 px-3 rounded text-xs font-medium transition-colors ${metric === m ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             >
               {m === 'orders' ? 'Number of orders' : 'Revenue (KES)'}
             </button>

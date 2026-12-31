@@ -22,7 +22,7 @@ export const downloadFruitReport = signedInFn({
     const params = [start, end];
     const q = (query: string, p: unknown[] = params) => zite.sql({ query, params: p }).then(r => r.rows as any[]);
 
-    const [sales, items, debts, receipts, spoil] = await Promise.all([
+    const [sales, items, debts, receipts, spoil, typed] = await Promise.all([
       q(`SELECT ${DAY('s."saleDate"')} AS d, s."receiptNumber" AS no, s."paymentMethod" AS pm, s."totalAmount" AS total, s."costOfGoods" AS cogs,
            s."riderName" AS rider, s."riderType" AS rtype, s."deliveryFee" AS fee, s."riderCharge" AS charge, s."commission" AS comm
          FROM "ProduceSales" s WHERE s."saleDate" >= $1 AND s."saleDate" < $2 ORDER BY s."saleDate"`),
@@ -35,6 +35,8 @@ export const downloadFruitReport = signedInFn({
          FROM "StockReceipts" r WHERE r."receivedAt" >= $1 AND r."receivedAt" < $2 ORDER BY r."receivedAt"`),
       q(`SELECT to_char(l."date", 'YYYY-MM-DD') AS d, l."reason" AS reason, l."quantityLost" AS qty, l."lostValue" AS value
          FROM "SpoilageLog" l WHERE l."date" >= $1::date AND l."date" <= $2::date`, [days[0], days[days.length - 1]]),
+      q(`SELECT "day" AS d, "collection" AS collection, "expenses" AS expenses, "debtsPaid" AS paid, "unpaid" AS unpaid, "outstandingDebts" AS owed, "notes" AS notes
+         FROM "DailyRecords" WHERE "day" >= $1 AND "day" <= $2`, [days[0], days[days.length - 1]]),
     ]);
 
     const by = (rows: any[], d: string) => rows.filter(r => r.d === d);
@@ -47,6 +49,7 @@ export const downloadFruitReport = signedInFn({
       const credit = s.filter(r => r.pm === 'Store Credit').reduce((a, r) => a + n(r.total), 0);
       const net = t.sales + t.fees - t.charges - t.comm - t.cogs - t.spoil;
       const deliveries = s.filter(r => r.rider);
+      const hand = by(typed, d)[0];
       return {
         date: d,
         summary: [
@@ -58,6 +61,8 @@ export const downloadFruitReport = signedInFn({
           { label: 'Gross profit', value: kes(net), tone: net >= 0 ? 'pos' : 'neg' },
         ],
         sections: [
+          ...(hand ? [{ title: 'Daily record (typed by hand)', note: hand.notes || undefined, columns: ['Collection', 'Expenses', 'Debts paid', 'Cash in hand', 'Unpaid', 'Outstanding debts'], numeric: [0, 1, 2, 3, 4, 5],
+            rows: [[kes(hand.collection), kes(hand.expenses), kes(hand.paid), kes(n(hand.collection) + n(hand.paid) - n(hand.expenses)), kes(hand.unpaid), kes(hand.owed)]] }] : []),
           { title: 'Products sold', columns: ['Product', 'Unit', 'Qty', 'Amount'], numeric: [2, 3], rows: it.map(r => [r.name, r.unit || '', n(r.qty), kes(r.amount)]), total: kes(t.sales) },
           { title: 'Sales', columns: ['Receipt', 'Payment', 'Total'], numeric: [2], rows: s.map(r => [r.no ?? '', r.pm || '', kes(r.total)]) },
           { title: 'Deliveries, rider charges & commissions', columns: ['Receipt', 'Rider', 'Delivery fee', 'Rider charge', 'Commission'], numeric: [2, 3, 4],

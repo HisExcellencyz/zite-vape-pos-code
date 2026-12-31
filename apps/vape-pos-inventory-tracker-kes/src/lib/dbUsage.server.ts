@@ -6,7 +6,7 @@ const TABLES = [
   'SupplierDeposits', 'Sales', 'SaleItems', 'ExpenseCategories', 'Purchases', 'PurchaseItems', 'OtherExpenses', 'OtherIncome', 'Taxes',
   'Commissions', 'SupplierTransactions', 'Roles', 'PurchaseOrders', 'Addresses', 'PettyCash', 'ProduceProducts', 'ProduceUnits',
   'ProduceInventory', 'StockReceipts', 'ProduceCustomers', 'ProduceSales', 'ProduceSaleItems', 'DebtPayments', 'SpoilageLog',
-  'ProducePurchases', 'StockBatches', 'StockTakes',
+  'ProducePurchases', 'StockBatches', 'StockTakes', 'DailyRecords',
 ];
 /** Records the Zite plan allows (Free 5,000, Pro 100,000, Business 250,000), until someone sets it in Settings. */
 const DEFAULT_LIMIT = 5000;

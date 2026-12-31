@@ -117,7 +117,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
       {/* Larger screens: floating cellar sidebar */}
       <aside
         className={cn(
-          'side-cellar comp-only m-3 mr-0 hidden flex-col rounded-2xl shadow-[0_20px_50px_-30px_hsl(344_60%_20%)] transition-[width] duration-300',
+          'side-cellar comp-only m-3 mr-0 hidden flex-col rounded-2xl shadow-[0_20px_50px_-30px_hsl(226_70%_20%)] transition-[width] duration-300',
           collapsed ? 'w-[4.25rem]' : 'w-64'
         )}
       >
@@ -148,9 +148,9 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
                   key={item.label}
                   to={item.tabs[0].to as '/'}
                   aria-current={isOn(item) ? 'page' : undefined}
-                  data-tone="gold"
+                  data-page={item.label.toLowerCase()}
                   title={item.label}
-                  className={cn('nav-item', collapsed && 'justify-center px-0', isOn(item) && 'is-active')}
+                  className={cn('nav-item menu-link', collapsed && 'justify-center px-0')}
                 >
                   <item.icon className="h-5 w-5 shrink-0" />
                   {!collapsed && <span className="truncate">{item.label}</span>}
@@ -186,7 +186,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
                 {!collapsed && (
                   <span className="text-left min-w-0">
                     <span className="block text-xs font-semibold text-foreground truncate">{user?.firstName || user?.email}</span>
-                    <span className="block text-[10px] text-primary truncate">{roleName || user?.email}</span>
+                    <span className="block text-[10px] text-foreground truncate">{roleName || user?.email}</span>
                   </span>
                 )}
               </button>
@@ -220,9 +220,9 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
       </div>
 
       {/* Phones and tablets: named icons at the bottom, everything else under More */}
-      <nav className="relative z-30 flex shrink-0 gap-1 border-t bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(60_10_30/0.18)] phone-only" aria-label="Main">
+      <nav className="relative z-30 flex shrink-0 gap-1 border-t bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(16_30_90/0.2)] phone-only" aria-label="Main">
         {mainItems.map(item => (
-          <Link key={item.label} to={item.tabs[0].to as '/'} aria-label={item.label} title={item.label} aria-current={isOn(item) ? 'page' : undefined} className={cn(tab, isOn(item) ? tabOn : tabOff)}><item.icon className="h-6 w-6" />{item.label}</Link>
+          <Link key={item.label} to={item.tabs[0].to as '/'} aria-label={item.label} title={item.label} data-page={item.label.toLowerCase()} aria-current={isOn(item) ? 'page' : undefined} className={cn(tab, 'bar-link', isOn(item) && 'font-bold')}><item.icon className="h-6 w-6" />{item.label}</Link>
         ))}
         <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, restItems.some(isOn) || onTutorial ? tabOn : tabOff)}><MoreIcon className="h-6 w-6" />More</button>
       </nav>
@@ -231,7 +231,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
           <SheetHeader><SheetTitle className="truncate">{user?.firstName || 'More'}</SheetTitle><SheetDescription className="truncate">{roleName || user?.email}</SheetDescription></SheetHeader>
           <div className="mt-4 grid grid-cols-3 gap-3">
             {restItems.map(item => (
-              <Link key={item.label} to={item.tabs[0].to as '/'} onClick={() => setMore(false)} className={cn(moreTile, isOn(item) && 'ring-2 ring-primary')}><item.icon className="h-6 w-6 text-primary" />{item.label}</Link>
+              <Link key={item.label} to={item.tabs[0].to as '/'} data-page={item.label.toLowerCase()} onClick={() => setMore(false)} className={cn(moreTile, isOn(item) && 'ring-2 ring-primary')}><item.icon className="h-6 w-6 text-primary" />{item.label}</Link>
             ))}
             {canArchive && <button className={moreTile} disabled={archiving} onClick={() => { setMore(false); handleArchive(); }}><ArchiveIcon className="h-6 w-6 text-primary" />Archive Now</button>}
             <button className={cn(moreTile, 'text-destructive')} onClick={() => logout()}><LogOut className="h-6 w-6" />Sign Out</button>

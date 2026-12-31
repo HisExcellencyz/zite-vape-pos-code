@@ -1,13 +1,17 @@
 import { getSettings } from '../functions/getSettings.functions';
 import { saveSettings } from '../functions/saveSettings.functions';
 
-export interface Rider { id: string; name: string; phone?: string; notes?: string; }
+/** `fee` is this rider's default Rider Fee per order (KES). Not set = the usual one: the outlet's Rider Fee for 3PL riders, 0 for own riders. */
+export interface Rider { id: string; name: string; phone?: string; notes?: string; fee?: number; }
 export interface Riders { threePl: Rider[]; own: Rider[]; }
 export type RiderType = 'threePl' | 'own';
 
 export const DEFAULT_DELIVERY_FEE = 199;
 /** Default rider fee per order (KES). It can be changed on each POS order. */
 export const DEFAULT_RIDER_FEE = 340;
+/** The Rider Fee an order starts with: the chosen rider's own default, else the usual one. It can still be changed on the order. */
+export const riderFeeFor = (rider: { type: RiderType; fee?: number } | null | undefined, outletFee: number) =>
+  rider?.fee ?? (rider?.type === 'own' ? 0 : outletFee);
 export const DELIVERY_FEE_PREFIX = 'Delivery fee';
 export const RIDER_LABELS: Record<RiderType, string> = { threePl: '3PL Riders', own: 'Own Riders' };
 const SHORT: Record<RiderType, string> = { threePl: '3PL', own: 'Own' };

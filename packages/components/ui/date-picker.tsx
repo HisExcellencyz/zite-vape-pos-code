@@ -89,7 +89,7 @@ function DatePicker({
                 variant="outline"
                 className={cn(
                   'border-blue-500/40 hover:bg-blue-500/10',
-                  !custom && isSelected(p.date) && 'bg-blue-500 text-white hover:bg-blue-600',
+                  !custom && isSelected(p.date) && 'bg-blue-400 text-black hover:bg-blue-400 hover:text-black',
                 )}
                 onClick={() => choose(p.date)}
               >
@@ -101,7 +101,7 @@ function DatePicker({
               variant="outline"
               className={cn(
                 'col-span-2 border-blue-500/40 hover:bg-blue-500/10',
-                custom && 'bg-blue-500 text-white hover:bg-blue-600',
+                custom && 'bg-blue-400 text-black hover:bg-blue-400 hover:text-black',
               )}
               onClick={() => setCustom(true)}
             >

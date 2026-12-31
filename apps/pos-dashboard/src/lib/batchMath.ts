@@ -1,4 +1,4 @@
-// Pure batch arithmetic (no database), shared by the server functions and the Stock Take page.
+// Pure batch arithmetic (no database), shared by the server functions and the Stock Check page.
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 const EPS = 0.0005;

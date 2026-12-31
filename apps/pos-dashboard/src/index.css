@@ -18,49 +18,49 @@
     --shadow-xl: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) rgb(var(--shadow-rgb) / var(--shadow-opacity)), var(--shadow-x) calc(var(--shadow-y) * 2) calc(var(--shadow-blur) * 5) calc(var(--shadow-spread) - 1px) rgb(var(--shadow-rgb) / var(--shadow-opacity));
     --shadow-2xl: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) rgb(var(--shadow-rgb) / calc(var(--shadow-opacity) * 2.5));
 
-    /* Market stall: leaf green to act, mango to notice, berry for losses, on a pale melon background. */
-    --background: 78 52% 96%;
-    --foreground: 155 45% 11%;
+    /* Fruit planet: ocean blue all round, mango to notice, berry for losses. Each section adds its own colour below. */
+    --background: 210 70% 97%;
+    --foreground: 0 0% 0%;
 
     --card: 0 0% 100%;
-    --card-foreground: 155 45% 11%;
+    --card-foreground: 0 0% 0%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 155 45% 11%;
+    --popover-foreground: 0 0% 0%;
 
-    --primary: 152 68% 28%;
+    --primary: 217 88% 45%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 88 55% 89%;
-    --secondary-foreground: 152 60% 18%;
+    --secondary: 214 95% 92%;
+    --secondary-foreground: 0 0% 0%;
 
-    --muted: 78 32% 91%;
-    --muted-foreground: 155 14% 34%;
+    --muted: 212 40% 92%;
+    --muted-foreground: 215 20% 32%;
 
     --accent: 38 100% 56%;
-    --accent-foreground: 24 75% 13%;
+    --accent-foreground: 0 0% 0%;
 
     --destructive: 345 76% 44%;
     --destructive-foreground: 0 0% 100%;
     --warn: 26 92% 36%;
 
-    --border: 84 28% 82%;
-    --input: 84 24% 76%;
-    --ring: 152 68% 28%;
+    --border: 212 38% 84%;
+    --input: 212 30% 74%;
+    --ring: 217 88% 45%;
 
-    --chart-1: 152 60% 38%;
+    --chart-1: 214 88% 54%;
     --chart-2: 34 98% 54%;
-    --chart-3: 345 76% 54%;
-    --chart-4: 84 62% 46%;
-    --chart-5: 192 68% 44%;
+    --chart-3: 168 72% 40%;
+    --chart-4: 350 80% 60%;
+    --chart-5: 260 74% 64%;
 
-    --sidebar-background: 158 70% 15%;
-    --sidebar-foreground: 84 60% 94%;
+    --sidebar-background: 214 78% 17%;
+    --sidebar-foreground: 0 0% 100%;
     --sidebar-primary: 42 100% 60%;
-    --sidebar-primary-foreground: 24 75% 13%;
-    --sidebar-accent: 154 48% 24%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 210 62% 32%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 154 42% 28%;
+    --sidebar-border: 208 52% 38%;
     --sidebar-ring: 42 100% 60%;
 
     --radius: 0.75rem;
@@ -69,38 +69,38 @@
     --font-display: 'Fredoka', 'Nunito', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
 
-    --shadow-sm: 0 1px 2px rgb(20 60 20 / 0.06);
-    --shadow: 0 1px 3px rgb(20 60 20 / 0.08), 0 1px 2px rgb(20 60 20 / 0.04);
-    --shadow-md: 0 4px 12px rgb(20 60 20 / 0.08);
-    --shadow-lg: 0 10px 30px rgb(20 60 20 / 0.12);
+    --shadow-sm: 0 1px 2px rgb(16 42 90 / 0.06);
+    --shadow: 0 1px 3px rgb(16 42 90 / 0.08), 0 1px 2px rgb(16 42 90 / 0.04);
+    --shadow-md: 0 4px 12px rgb(16 42 90 / 0.08);
+    --shadow-lg: 0 10px 30px rgb(16 42 90 / 0.12);
   }
 
   .dark {
-    --background: 160 38% 7%;
-    --foreground: 84 40% 93%;
-    --card: 158 32% 11%;
-    --card-foreground: 84 40% 93%;
-    --popover: 158 32% 12%;
-    --popover-foreground: 84 40% 93%;
-    --primary: 142 58% 52%;
-    --primary-foreground: 158 70% 8%;
-    --secondary: 156 30% 18%;
-    --secondary-foreground: 84 48% 88%;
-    --muted: 156 24% 16%;
-    --muted-foreground: 90 16% 70%;
+    --background: 220 48% 8%;
+    --foreground: 0 0% 100%;
+    --card: 219 42% 13%;
+    --card-foreground: 0 0% 100%;
+    --popover: 219 42% 14%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 207 100% 66%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 217 50% 22%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 218 32% 18%;
+    --muted-foreground: 212 24% 76%;
     --accent: 38 100% 58%;
-    --accent-foreground: 24 75% 13%;
+    --accent-foreground: 0 0% 0%;
     --destructive: 348 85% 66%;
-    --destructive-foreground: 345 70% 10%;
+    --destructive-foreground: 0 0% 0%;
     --warn: 38 100% 62%;
-    --border: 156 24% 21%;
-    --input: 156 22% 28%;
-    --ring: 142 58% 52%;
-    --chart-1: 142 58% 52%;
-    --sidebar-background: 160 48% 6%;
-    --sidebar-foreground: 84 40% 92%;
-    --sidebar-accent: 156 32% 15%;
-    --sidebar-border: 156 28% 17%;
+    --border: 218 30% 25%;
+    --input: 218 26% 34%;
+    --ring: 207 100% 66%;
+    --chart-1: 207 100% 66%;
+    --sidebar-background: 220 56% 7%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-accent: 216 40% 20%;
+    --sidebar-border: 216 34% 26%;
   }
 }
 
@@ -110,6 +110,8 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    background-image: radial-gradient(1000px 560px at 104% -10%, hsl(var(--primary) / 0.16), transparent 62%), radial-gradient(900px 520px at 20% 110%, hsl(200 95% 55% / 0.14), transparent 60%);
+    background-attachment: fixed;
   }
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
@@ -124,14 +126,67 @@
 }
 
 @layer components {
-  .side-fresh { background: linear-gradient(170deg, hsl(152 68% 24%), hsl(158 70% 13%) 60%, hsl(168 72% 11%)); }
-  .dark .side-fresh { background: linear-gradient(170deg, hsl(156 45% 12%), hsl(160 48% 6%)); }
+  .side-fresh { background: radial-gradient(circle at 0% 100%, hsl(160 80% 36% / 0.55), transparent 46%), linear-gradient(170deg, hsl(205 90% 31%), hsl(214 80% 19%) 58%, hsl(222 72% 14%)); }
+  .dark .side-fresh { background: radial-gradient(circle at 0% 100%, hsl(160 70% 26% / 0.45), transparent 46%), linear-gradient(170deg, hsl(212 62% 17%), hsl(222 58% 8%)); }
   /* The page's most important number. */
-  .tile-hero { background: radial-gradient(circle at 92% 8%, hsl(84 70% 48% / 0.55), transparent 45%), linear-gradient(135deg, hsl(152 72% 25%), hsl(168 78% 22%)); }
-  .tile-warm { background: linear-gradient(135deg, hsl(44 100% 62%), hsl(32 100% 58%)); }
-  .tile-loss { background: linear-gradient(135deg, hsl(var(--card)), hsl(var(--destructive) / 0.1)); border-color: hsl(var(--destructive) / 0.35); }
+  .tile-hero { background: radial-gradient(circle at 96% 4%, hsl(190 95% 52% / 0.5), transparent 42%), linear-gradient(135deg, hsl(var(--sec-l)), hsl(222 78% 27%)); }
+  /* The other tiles take turns through bright colours, with black text in both themes. */
+  .tile-bright, .tile-warm, .tile-loss { --foreground: 0 0% 0%; border-color: transparent; color: #000; background: linear-gradient(135deg, hsl(var(--v1)), hsl(var(--v2))); }
+  .tile-bright { --v1: 199 96% 72%; --v2: 212 96% 68%; }
+  .tile-bright:nth-child(4n + 3 of .tile) { --v1: 160 72% 66%; --v2: 176 70% 56%; }
+  .tile-bright:nth-child(4n + 4 of .tile) { --v1: 262 96% 84%; --v2: 246 96% 78%; }
+  .tile-warm { --v1: 46 100% 64%; --v2: 32 100% 60%; }
+  .tile-loss { --v1: 350 96% 82%; --v2: 334 88% 74%; }
+  /* Product letters without a photo, each in its own colour. */
+  .thumb-0 { background: linear-gradient(135deg, hsl(199 96% 72%), hsl(212 96% 68%)); color: #000; }
+  .thumb-1 { background: linear-gradient(135deg, hsl(160 72% 66%), hsl(176 70% 56%)); color: #000; }
+  .thumb-2 { background: linear-gradient(135deg, hsl(46 100% 64%), hsl(32 100% 60%)); color: #000; }
+  .thumb-3 { background: linear-gradient(135deg, hsl(262 96% 84%), hsl(246 96% 78%)); color: #000; }
+  .thumb-4 { background: linear-gradient(135deg, hsl(350 96% 82%), hsl(334 88% 74%)); color: #000; }
   .text-warn { color: hsl(var(--warn)); }
 }
+
+/* One colour per section of the menu, on a blue base. <html data-page> colours the open section's buttons, tabs, tables
+   and main tile; the same attribute on a menu link colours that link. --sec-l is for light screens, --sec-d for dark ones. */
+:root { --sec-l: 217 88% 45%; --sec-d: 207 100% 66%; --soft-l: 214 95% 92%; --soft-d: 217 50% 22%; }
+[data-page='dashboard'] { --sec-l: 217 88% 45%; --sec-d: 207 100% 66%; --soft-l: 214 95% 92%; --soft-d: 217 50% 22%; }
+[data-page='pos'] { --sec-l: 174 84% 25%; --sec-d: 168 76% 52%; --soft-l: 168 60% 88%; --soft-d: 174 45% 18%; }
+[data-page='money'] { --sec-l: 258 62% 50%; --sec-d: 255 95% 77%; --soft-l: 256 90% 94%; --soft-d: 256 38% 25%; }
+[data-page='inventory'] { --sec-l: 20 90% 38%; --sec-d: 30 98% 62%; --soft-l: 32 95% 90%; --soft-d: 24 42% 20%; }
+[data-page='people'] { --sec-l: 326 72% 41%; --sec-d: 326 90% 74%; --soft-l: 326 85% 94%; --soft-d: 326 36% 22%; }
+[data-page='settings'] { --sec-l: 196 90% 28%; --sec-d: 188 86% 56%; --soft-l: 192 80% 90%; --soft-d: 196 48% 19%; }
+[data-page='tutorial'] { --sec-l: 231 64% 50%; --sec-d: 228 100% 77%; --soft-l: 229 90% 94%; --soft-d: 230 40% 25%; }
+html:root { --primary: var(--sec-l); --ring: var(--sec-l); --secondary: var(--soft-l); }
+html:root.dark { --primary: var(--sec-d); --ring: var(--sec-d); --secondary: var(--soft-d); }
+.menu-link svg { color: hsl(var(--sec-d)); }
+.menu-link:hover { background-color: hsl(var(--sec-d) / 0.16); }
+.menu-link[aria-current='page'], .menu-link[aria-current='page']:hover { background-color: hsl(var(--sec-d)); color: #000; box-shadow: 0 10px 24px -12px hsl(var(--sec-d) / 0.9); }
+.menu-link[aria-current='page'] svg { color: #000; }
+.bar-link svg, .bar-link { color: hsl(var(--sec-l)); }
+.dark .bar-link svg, .dark .bar-link { color: hsl(var(--sec-d)); }
+.bar-link[aria-current='page'] { background-color: hsl(var(--sec-l)); color: #fff; }
+.bar-link[aria-current='page'] svg { color: #fff; }
+.dark .bar-link[aria-current='page'] { background-color: hsl(var(--sec-d)); color: #000; }
+.dark .bar-link[aria-current='page'] svg { color: #000; }
+
+/* The frozen header carries a wash of the section's colour into blue. */
+.page-bar.page-bar:not(.side-fresh):not(.side-cellar) { background-image: linear-gradient(100deg, hsl(var(--primary) / 0.2), hsl(204 95% 55% / 0.12) 55%, hsl(var(--primary) / 0.06)); border-bottom-color: hsl(var(--primary) / 0.35); }
+.page-bar [data-tour='tabs'] [aria-current='page'] { background-color: hsl(var(--primary) / 0.16); border-radius: 0.6rem 0.6rem 0 0; }
+
+/* Tables: a coloured heading row, and faint stripes. */
+main table thead tr { background-color: hsl(var(--primary) / 0.14); }
+main table thead th, main table thead th button { color: hsl(var(--foreground)) !important; }
+main table tbody tr:nth-child(even) { background-color: hsl(var(--primary) / 0.045); }
+main table tbody tr:hover { background-color: hsl(var(--primary) / 0.1); }
+
+/* Good news and extra stock are green in every section. */
+.text-good { color: hsl(158 84% 25%); }
+.dark .text-good { color: hsl(158 70% 54%); }
+
+/* Text on tiles and buttons: black on bright ones, white on dull or dark ones. Every fill's *-foreground
+   colour follows this, and the small text inside is the same colour instead of grey. */
+.tile, button:not([role='combobox']), [role='tablist'], [data-tour='tabs'], [class~='bg-primary/5'] { --muted-foreground: var(--foreground); }
+button:is(.text-primary, .text-accent):not([class~='bg-primary']):not([class~='bg-accent']), [class~='bg-primary/5'] .text-primary { color: hsl(var(--foreground)); }
 
 @media print {
   body * { visibility: hidden; }

@@ -16,7 +16,7 @@ import { useBranch } from '../hooks/useBranch';
 import { PageHeader } from '../components/PageFrame';
 
 const fmt = (n: number) => 'KES ' + n.toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-2))', 'hsl(var(--chart-5))', '#7A8F3C', '#A8642F', '#5B8A9A'];
+const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-2))', 'hsl(var(--chart-5))', '#38bdf8', '#f472b6', '#84cc16'];
 const AXIS = { fontSize: 10, fill: 'hsl(var(--muted-foreground))' };
 const LABEL = { fontSize: 10, fontWeight: 700, fill: 'hsl(var(--foreground))' };
 const TIP = { background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' };
@@ -176,9 +176,9 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
 
   const kpis = data ? [
     { label: 'Total Sales', value: fmt(data.totalRevenue), icon: IncomeIcon, tile: 'tile-cellar', change: `${data.totalSales} orders, before discounts` },
-    { label: 'Profit / Loss', value: fmt(data.profitLoss), icon: ProfitIcon, tile: data.profitLoss >= 0 ? 'tile-gold' : 'text-destructive', change: data.profitLoss >= 0 ? 'Profit' : 'Loss' },
-    { label: 'Total Expenses', value: fmt(data.totalExpenses), icon: ExpensesIcon, tile: '', change: `Incl. ${fmt(data.totalPurchases)} purchases, ${fmt(data.totalDiscounts || 0)} discounts` },
-    { label: 'Stock Value', value: fmt(data.stockValue), icon: InventoryIcon, tile: '', change: 'At cost price' },
+    { label: 'Profit / Loss', value: fmt(data.profitLoss), icon: ProfitIcon, tile: data.profitLoss >= 0 ? 'tile-gold' : 'tile-bright tile-rose', change: data.profitLoss >= 0 ? 'Profit' : 'Loss' },
+    { label: 'Total Expenses', value: fmt(data.totalExpenses), icon: ExpensesIcon, tile: 'tile-bright tile-sky', change: `Incl. ${fmt(data.totalPurchases)} purchases, ${fmt(data.totalDiscounts || 0)} discounts` },
+    { label: 'Stock Value', value: fmt(data.stockValue), icon: InventoryIcon, tile: 'tile-bright tile-mint', change: 'At cost price' },
   ] : [];
 
   const d = data?.deliveryStats;
@@ -206,7 +206,7 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
                     <p className="text-lg sm:text-xl font-extrabold leading-tight mt-0.5 break-words">{kpi.value}</p>
                     <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2">{kpi.change}</p>
                   </div>
-                  <kpi.icon className={cn('absolute right-0 top-0 h-5 w-5', !kpi.tile && 'text-primary')} />
+                  <kpi.icon className="absolute right-0 top-0 h-5 w-5" />
                 </div>
               </CardContent>
             </Card>

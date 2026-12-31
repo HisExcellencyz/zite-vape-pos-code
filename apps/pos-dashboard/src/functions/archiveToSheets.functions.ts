@@ -16,7 +16,7 @@ export const archiveToSheets = signedInFn({
 })
   .validator(z.object({}))
   .handler(async () => {
-    const [products, units, inventory, receipts, customers, sales, items, payments, spoilage, purchases, batches, takes] = await Promise.all([
+    const [products, units, inventory, receipts, customers, sales, items, payments, spoilage, purchases, batches, takes, days] = await Promise.all([
       readAll((p) => zite.produceProducts.findAll(p)),
       readAll((p) => zite.produceUnits.findAll(p)),
       readAll((p) => zite.produceInventory.findAll(p)),
@@ -29,6 +29,7 @@ export const archiveToSheets = signedInFn({
       readAll((p) => zite.producePurchases.findAll(p)),
       readAll((p) => zite.stockBatches.findAll(p)),
       readAll((p) => zite.stockTakes.findAll(p)),
+      readAll((p) => zite.dailyRecords.findAll(p)),
     ]);
     // One row per counted batch: a whole count can be too long for one spreadsheet cell.
     const counts = takes.flatMap((t) => {
@@ -39,7 +40,7 @@ export const archiveToSheets = signedInFn({
     const tabs: Record<string, Record<string, unknown>[]> = {
       Products: products, 'Sell Units': units, Inventory: inventory, 'Stock Receipts': receipts, Customers: customers, Sales: sales,
       'Sale Items': items, 'Debt Payments': payments, Spoilage: spoilage, Purchases: purchases, 'Stock Batches': batches,
-      'Stock Takes': takes.map(({ countsJson, ...t }) => t), 'Stock Take Counts': counts,
+      'Stock Takes': takes.map(({ countsJson, ...t }) => t), 'Stock Take Counts': counts, 'Daily Records': days,
     };
     const { accessToken } = await integrations.get('googlesheets');
     const res = await mergeIntoTabs(accessToken, SHEET_ID, tabs, 'id');
@@ -63,6 +64,7 @@ export const archiveToSheets = signedInFn({
     const oldPayments = payments.filter((p) => old(p.paidAt));
     const oldSpoilage = spoilage.filter((s) => old(s.date));
     const oldTakes = takes.filter((t) => old(t.countedAt));
+    const oldDays = days.filter((d) => old(d.day));
     await removeAll(oldItems, (id) => zite.produceSaleItems.delete({ id }));
     await removeAll(oldSales, (id) => zite.produceSales.delete({ id }));
     await removeAll(oldBatches, (id) => zite.stockBatches.delete({ id }));
@@ -71,6 +73,7 @@ export const archiveToSheets = signedInFn({
     await removeAll(oldPayments, (id) => zite.debtPayments.delete({ id }));
     await removeAll(oldSpoilage, (id) => zite.spoilageLog.delete({ id }));
     await removeAll(oldTakes, (id) => zite.stockTakes.delete({ id }));
-    const removed = [oldItems, oldSales, oldBatches, oldPurchases, oldReceipts, oldPayments, oldSpoilage, oldTakes].reduce((a, r) => a + r.length, 0);
+    await removeAll(oldDays, (id) => zite.dailyRecords.delete({ id }));
+    const removed = [oldItems, oldSales, oldBatches, oldPurchases, oldReceipts, oldPayments, oldSpoilage, oldTakes, oldDays].reduce((a, r) => a + r.length, 0);
     return { url: res.url, message: `${copied} The database was ${usage.percent}% full, so ${removed} records older than 3 months were removed from the app.` };
   });

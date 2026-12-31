@@ -83,7 +83,7 @@ export const inviteUser = signedInFn({
               <p>Hi${input.firstName ? ' ' + input.firstName : ''},</p>
               <p>${context.user.email} has invited you to join the Uptown Vapes POS &amp; Inventory system.</p>
               <p>Open the link below, press <b>Sign In</b>, and sign in with <b>${email}</b> (email magic link or Google). Your access is set up automatically.</p>
-              <a href="${appUrl}" style="display: inline-block; background: #3b82f6; color: white; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 16px 0;">Accept Invite &amp; Sign In</a>
+              <a href="${appUrl}" style="display: inline-block; background: #3b82f6; color: black; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 16px 0;">Accept Invite &amp; Sign In</a>
               <p style="color: #9ca3af; font-size: 13px; margin-top: 24px;">If you didn't expect this invite, you can safely ignore this email.</p>
             </div>
           `,

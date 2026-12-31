@@ -37,9 +37,9 @@ export default function CustomerSheet({ customer, onClose, onChanged, onPay }: {
           <SheetHeader><SheetTitle className="font-display text-2xl">{customer.customerName}</SheetTitle></SheetHeader>
           <p className="text-sm text-muted-foreground">{customer.phoneNumber}</p>
           <div className="mt-4 grid grid-cols-3 gap-2 text-sm">
-            <div className="rounded-lg bg-secondary p-3"><p className="text-xs text-muted-foreground">Owes</p><p className="font-bold">{kes(customer.outstandingDebt)}</p></div>
-            <div className="rounded-lg bg-secondary p-3"><p className="text-xs text-muted-foreground">Limit</p><p className="font-bold">{kes(customer.creditLimit)}</p></div>
-            <div className="rounded-lg bg-secondary p-3"><p className="text-xs text-muted-foreground">Aging</p><p className="font-bold">{customer.aging ? AGING_LABEL[customer.aging] : '—'}</p></div>
+            <div className="rounded-lg bg-secondary p-3 text-secondary-foreground"><p className="text-xs">Owes</p><p className="font-bold">{kes(customer.outstandingDebt)}</p></div>
+            <div className="rounded-lg bg-secondary p-3 text-secondary-foreground"><p className="text-xs">Limit</p><p className="font-bold">{kes(customer.creditLimit)}</p></div>
+            <div className="rounded-lg bg-secondary p-3 text-secondary-foreground"><p className="text-xs">Aging</p><p className="font-bold">{customer.aging ? AGING_LABEL[customer.aging] : '—'}</p></div>
           </div>
           {customer.notes && <p className="mt-3 text-sm">{customer.notes}</p>}
           <div className="mt-4 flex flex-wrap gap-2">

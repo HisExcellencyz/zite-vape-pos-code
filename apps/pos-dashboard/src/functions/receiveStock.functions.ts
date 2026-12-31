@@ -7,7 +7,7 @@ import { assertFruit } from '../lib/fruitAccess.server';
 
 export const receiveStock = signedInFn({
   method: 'POST',
-  description: 'Records the opening stock of a new product as its first batch. Later deliveries go through Purchases.',
+  description: 'Records the opening stock of a new product as its first batch. Later deliveries go through Purchase Orders or Receive Items.',
 })
   .validator(z.object({
     productId: z.string(),
@@ -22,7 +22,7 @@ export const receiveStock = signedInFn({
       zite.stockBatches.findAll({ filters: { batchProduct: input.productId }, limit: 1 }),
     ]);
     if (!product) throw fail('This product no longer exists.');
-    if (before.records.length) throw fail('This product already has stock history. Add new deliveries in Purchases.');
+    if (before.records.length) throw fail('This product already has stock history. Add new deliveries in Purchase Orders, or with Receive Items in Stock Check.');
     const newCost = input.totalCost / input.quantity;
     await zite.stockReceipts.create({
       record: {

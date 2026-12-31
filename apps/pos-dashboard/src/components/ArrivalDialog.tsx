@@ -46,7 +46,7 @@ export default function ArrivalDialog({ purchase, onClose, onSaved }: { purchase
     <Dialog open={!!purchase} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[92dvh] w-[calc(100%-1rem)] overflow-y-auto rounded-2xl p-4 sm:max-w-lg sm:p-6">
         <DialogHeader><DialogTitle>What arrived?</DialogTitle>
-          <DialogDescription>{purchase && `Purchase #${purchase.purchaseNumber} by ${purchase.createdBy}${purchase.supplierName ? ` from ${purchase.supplierName}` : ''}`}</DialogDescription></DialogHeader>
+          <DialogDescription>{purchase && `Purchase order #${purchase.purchaseNumber} by ${purchase.createdBy}${purchase.supplierName ? ` from ${purchase.supplierName}` : ''}`}</DialogDescription></DialogHeader>
         {waiting.length > 1 && <Button variant="outline" onClick={() => setAnswers(Object.fromEntries(waiting.map((i) => [i.id, 'all'])))}><Check className="mr-2 h-4 w-4" />Everything arrived</Button>}
         <div className="space-y-3">
           {waiting.map((i) => {

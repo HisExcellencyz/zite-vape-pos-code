@@ -10,7 +10,7 @@ import { downloadFruitReport } from '../functions/downloadFruitReport.functions'
 import { useAccess } from '../lib/access';
 import { errMsg } from '../lib/format';
 
-const INCLUDED = ['Products sold per day', 'Sales by payment method', 'Deliveries, rider charges & commissions', 'Debt payments received', 'Stock received (bills)', 'Spoilage'];
+const INCLUDED = ['Daily record: collection, expenses and debts', 'Products sold per day', 'Sales by payment method', 'Deliveries, rider charges & commissions', 'Debt payments received', 'Stock received (bills)', 'Spoilage'];
 
 export default function Reports() {
   const today = new Date();

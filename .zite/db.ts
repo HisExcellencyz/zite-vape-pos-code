@@ -1251,6 +1251,32 @@ export type StockTakesRecordInput = {
   countsJson: string | null;
 };
 
+export type DailyRecordsRecordType = {
+  id: string;
+  recordNumber?: number;
+  day?: string;
+  collection?: number;
+  expenses?: number;
+  debtsPaid?: number;
+  unpaid?: number;
+  outstandingDebts?: number;
+  notes?: string;
+  recordedBy?: string | string[];
+  recordedAt?: string;
+};
+
+export type DailyRecordsRecordInput = {
+  day: string | null;
+  collection: string | number | null;
+  expenses: string | number | null;
+  debtsPaid: string | number | null;
+  unpaid: string | number | null;
+  outstandingDebts: string | number | null;
+  notes: string | null;
+  recordedBy: string | string[] | null;
+  recordedAt: string | Date | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -1297,6 +1323,7 @@ export const zite = {
   producePurchases: createTableClient<ProducePurchasesRecordType, ProducePurchasesRecordInput>('ProducePurchases'), // "Produce Purchases"
   stockBatches: createTableClient<StockBatchesRecordType, StockBatchesRecordInput>('StockBatches'), // "Stock Batches"
   stockTakes: createTableClient<StockTakesRecordType, StockTakesRecordInput>('StockTakes'), // "Stock Takes"
+  dailyRecords: createTableClient<DailyRecordsRecordType, DailyRecordsRecordInput>('DailyRecords'), // "Daily Records"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

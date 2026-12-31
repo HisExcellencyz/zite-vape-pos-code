@@ -3,7 +3,7 @@ import { signedInFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { assertFruit } from '../lib/fruitAccess.server';
 import { fail, r2, r3, r4, refreshStock } from '../lib/batches.server';
-import { num, one } from '../lib/server';
+import { ensureInventory, num, one } from '../lib/server';
 import { productUnits } from '../lib/units';
 
 export const getPurchases = signedInFn({ method: 'GET', description: 'Lists purchases with their items, who made them and what has arrived' })
@@ -57,27 +57,68 @@ export const getPurchases = signedInFn({ method: 'GET', description: 'Lists purc
   });
 export type PurchaseRow = Awaited<ReturnType<typeof getPurchases>>['purchases'][0];
 
+const purchaseInput = z.object({
+  supplierName: z.string().trim().max(200),
+  notes: z.string().trim().max(1000),
+  items: z.array(z.object({
+    productId: z.string(),
+    level: z.enum(['primary', 'secondary', 'tertiary']),
+    quantity: z.number().positive(),
+    unitCost: z.number().min(0),
+  })).min(1).max(100),
+});
+
+/** Turns the chosen units into each product's current unit names and sizes. */
+async function readLines(items: z.infer<typeof purchaseInput>['items']) {
+  const lines: { productId: string; unitName: string; size: number; quantity: number; unitCost: number }[] = [];
+  for (const it of items) {
+    const p = await zite.produceProducts.findOne({ id: it.productId });
+    if (!p) throw fail('One of the products no longer exists.');
+    const unit = productUnits(p).find((u) => u.level === it.level);
+    if (!unit) throw fail(`${p.productName} no longer has that unit. Pick the unit again.`);
+    lines.push({ productId: p.id, unitName: unit.name, size: unit.size, quantity: it.quantity, unitCost: it.unitCost });
+  }
+  return lines;
+}
+
+export const receiveItems = signedInFn({ method: 'POST', description: 'Puts goods that are already here straight into stock, as an order that has arrived' })
+  .validator(purchaseInput)
+  .handler(async ({ data, context }) => {
+    // The same right as confirming an arrival: this also puts stock in.
+    await assertFruit(context.user.id, 'purchases', 'edit');
+    const lines = await readLines(data.items);
+    for (const id of new Set(lines.map((l) => l.productId))) await ensureInventory(id);
+    const now = new Date().toISOString();
+    const purchase = await zite.producePurchases.create({
+      record: {
+        purchaseDate: now, supplierName: data.supplierName, notes: data.notes, status: 'Arrived', confirmedAt: now, confirmedBy: context.user.id,
+        totalCost: r2(lines.reduce((a, l) => a + l.quantity * l.unitCost, 0)), createdByUser: context.user.id,
+      },
+    });
+    await zite.stockBatches.bulkCreate({
+      records: lines.map((l) => {
+        const quantity = r3(l.quantity * l.size);
+        return {
+          batchProduct: l.productId, batchPurchase: purchase.id, status: 'In Stock' as const, unitName: l.unitName, unitSize: l.size,
+          quantityOrdered: quantity, quantityArrived: quantity, quantityRemaining: quantity, arrivedAt: now,
+          costPerBaseUnit: r4(l.unitCost / l.size), supplierName: data.supplierName,
+        };
+      }),
+    });
+    await zite.stockReceipts.bulkCreate({
+      records: lines.map((l) => ({
+        receivedAt: now, product: l.productId, quantityReceived: r3(l.quantity * l.size), totalCost: r2(l.quantity * l.unitCost), supplierName: data.supplierName, receivedBy: context.user.id,
+      })),
+    });
+    for (const id of new Set(lines.map((l) => l.productId))) await refreshStock(id);
+    return { id: purchase.id, purchaseNumber: num(purchase.purchaseNumber) };
+  });
+
 export const createPurchase = signedInFn({ method: 'POST', description: 'Records a purchase whose items wait for another team member to confirm their arrival' })
-  .validator(z.object({
-    supplierName: z.string().trim().max(200),
-    notes: z.string().trim().max(1000),
-    items: z.array(z.object({
-      productId: z.string(),
-      level: z.enum(['primary', 'secondary', 'tertiary']),
-      quantity: z.number().positive(),
-      unitCost: z.number().min(0),
-    })).min(1).max(100),
-  }))
+  .validator(purchaseInput)
   .handler(async ({ data, context }) => {
     await assertFruit(context.user.id, 'purchases', 'create');
-    const lines: { productId: string; unitName: string; size: number; quantity: number; unitCost: number }[] = [];
-    for (const it of data.items) {
-      const p = await zite.produceProducts.findOne({ id: it.productId });
-      if (!p) throw fail('One of the products no longer exists.');
-      const unit = productUnits(p).find((u) => u.level === it.level);
-      if (!unit) throw fail(`${p.productName} no longer has that unit. Pick the unit again.`);
-      lines.push({ productId: p.id, unitName: unit.name, size: unit.size, quantity: it.quantity, unitCost: it.unitCost });
-    }
+    const lines = await readLines(data.items);
     const purchase = await zite.producePurchases.create({
       record: {
         purchaseDate: new Date().toISOString(), supplierName: data.supplierName, notes: data.notes, status: 'Awaiting Arrival',
@@ -105,7 +146,7 @@ export const confirmArrival = signedInFn({ method: 'POST', description: 'Confirm
     const purchase = await zite.producePurchases.findOne({ id: data.purchaseId });
     if (!purchase) throw fail('This purchase no longer exists.');
     if (one(purchase.createdByUser) === context.user.id) {
-      throw new ZiteError({ code: 'FORBIDDEN', message: 'Own purchase', userFacingMessage: 'Someone else has to confirm the purchases you make.' });
+      throw new ZiteError({ code: 'FORBIDDEN', message: 'Own purchase', userFacingMessage: 'Someone else has to confirm the orders you make.' });
     }
     if (!['Awaiting Arrival', 'Partly Arrived'].includes(purchase.status ?? '')) throw fail('This purchase is already closed.');
     const { records: items } = await zite.stockBatches.findAll({ filters: { batchPurchase: data.purchaseId }, limit: 500 });
@@ -145,7 +186,7 @@ export const cancelPurchase = signedInFn({ method: 'POST', description: 'Cancels
     const access = await assertFruit(context.user.id, 'purchases', 'view');
     const purchase = await zite.producePurchases.findOne({ id: data.purchaseId });
     if (!purchase) throw fail('This purchase no longer exists.');
-    if (one(purchase.createdByUser) !== context.user.id && !access.can('purchases', 'delete')) throw fail('Only the person who made this purchase can cancel it.');
+    if (one(purchase.createdByUser) !== context.user.id && !access.can('purchases', 'delete')) throw fail('Only the person who made this order can cancel it.');
     const { records } = await zite.stockBatches.findAll({ filters: { batchPurchase: data.purchaseId }, limit: 500 });
     for (const b of records) if (b.status === 'Ordered') await zite.stockBatches.update({ id: b.id, record: { status: 'Not Arrived' } });
     await zite.producePurchases.update({ id: purchase.id, record: { status: records.some((b) => num(b.quantityArrived) > 0) ? 'Arrived' : 'Cancelled' } });

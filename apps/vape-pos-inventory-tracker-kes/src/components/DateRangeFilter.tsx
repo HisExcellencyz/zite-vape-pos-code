@@ -94,7 +94,7 @@ export default function DateRangeFilter({ value, onChange }: { value: Range; onC
                 key={p.label}
                 type="button"
                 variant="outline"
-                className={cn('border-accent/40 hover:bg-accent/10', isActive(p) && 'bg-accent text-white hover:bg-accent')}
+                className={cn('border-accent/40 hover:bg-accent/10', isActive(p) && 'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground')}
                 onClick={() => apply(p.start, p.end)}
               >
                 {p.label}
@@ -103,7 +103,7 @@ export default function DateRangeFilter({ value, onChange }: { value: Range; onC
             <Button
               type="button"
               variant="outline"
-              className={cn('col-span-2 border-accent/40 hover:bg-accent/10', custom && 'bg-accent text-white hover:bg-accent')}
+              className={cn('col-span-2 border-accent/40 hover:bg-accent/10', custom && 'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground')}
               onClick={() => setCustom(true)}
             >
               Custom

@@ -14,8 +14,8 @@ export default function Settings() {
       <PageHeader subtitle="Riders, delivery fees, commissions, who can do what, and storage space" />
       <Tabs defaultValue={tabs[0]}>
         <TabsList className="mb-4">
-          {can('settings') && <TabsTrigger value="delivery">Riders & delivery</TabsTrigger>}
-          {can('users') && <TabsTrigger value="roles">Users & roles</TabsTrigger>}
+          {can('settings') && <TabsTrigger value="delivery">Delivery</TabsTrigger>}
+          {can('users') && <TabsTrigger value="roles">Users & Roles</TabsTrigger>}
           {can('settings') && <TabsTrigger value="database">Database</TabsTrigger>}
         </TabsList>
         <TabsContent value="delivery"><DeliverySettings canEdit={can('settings', 'edit')} /></TabsContent>

@@ -1,23 +1,31 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ClipboardCheck, Loader2, RotateCcw, Search } from 'lucide-react';
+import { ClipboardCheck, FileDown, Loader2, PackagePlus, RotateCcw, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@project/components/ui/badge';
 import { Button } from '@project/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@project/components/ui/dialog';
 import { Input } from '@project/components/ui/input';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { cn } from '@project/components/lib/utils';
 import type { CatalogProduct } from '../functions/getCatalog.functions';
-import { saveStockTake } from '../functions/stockTake.functions';
+import { downloadVariance } from '../functions/downloadVariance.functions';
+import type { PurchaseRow } from '../functions/purchases.functions';
+import { saveStockTake, type StockTakeRow } from '../functions/stockTake.functions';
+import ArrivalDialog from '../components/ArrivalDialog';
 import { ActionButton, bySort, EmptyState, PageHeader, SortChips, StatCard, type Sort } from '../components/Common';
 import { CustomersIcon, InventoryIcon, StockTakeIcon, ValueIcon } from '../components/AppIcons';
 import ImportExport from '../components/ImportExport';
+import PurchaseDialog from '../components/PurchaseDialog';
+import SortTable, { type Col } from '../components/SortTable';
+import VarianceReport from '../components/VarianceReport';
 import { ProductThumb } from '../components/ViewToggle';
 import { useAccess } from '../lib/access';
 import { hasMixedCosts } from '../lib/batchMath';
-import { catalogQuery, stockTakesQuery } from '../lib/queries';
+import { catalogQuery, purchasesQuery, stockTakesQuery } from '../lib/queries';
 import { readEntry, startEntry, withUnits, type CountEntry } from '../lib/stockCount';
 import { inUnits, productUnits } from '../lib/units';
+import { signedKes as signed, varianceRows } from '../lib/variance';
 import { errMsg, fmtDate, fmtDateTime, kes, qty } from '../lib/format';
 
 type Row = CatalogProduct & { value: number };
@@ -25,7 +33,15 @@ type SortKey = 'productName' | 'value' | 'currentStock';
 const DRAFT = 'sayari-stock-take';
 /** A count is due again after a week: fresh produce moves fast. */
 const DUE_DAYS = 7;
-const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${kes(Math.abs(n))}`;
+const PAST: Col<StockTakeRow>[] = [
+  { key: 'countedAt', label: 'Counted', show: (t) => <b>{fmtDateTime(t.countedAt)}</b> },
+  { key: 'difference', label: 'Net variance', num: true, show: (t) => <b className={t.difference < 0 ? 'text-destructive' : 'text-primary'}>{t.difference === 0 ? 'Matched' : signed(t.difference)}</b> },
+  { key: 'expectedValue', label: 'Expected', num: true, show: (t) => kes(t.expectedValue) },
+  { key: 'countedValue', label: 'Counted value', num: true, show: (t) => kes(t.countedValue) },
+  { key: 'products', label: 'Products', num: true, show: (t) => t.products },
+  { key: 'countedBy', label: 'Counted by', show: (t) => t.countedBy },
+  { key: 'number', label: 'Check', num: true, show: (t) => `#${t.number}` },
+];
 
 export default function StockTake() {
   const qc = useQueryClient();
@@ -46,6 +62,14 @@ export default function StockTake() {
   const [notes, setNotes] = useState('');
   const [busy, setBusy] = useState(false);
   const [openTake, setOpenTake] = useState<string | null>(null);
+  const [reviewing, setReviewing] = useState(false);
+  const [receiving, setReceiving] = useState(false);
+  const [confirming, setConfirming] = useState<PurchaseRow | null>(null);
+  const [printing, setPrinting] = useState(false);
+  const canReceive = can('purchases', 'edit');
+  const orders = useQuery({ ...purchasesQuery, enabled: canReceive && can('purchases') }).data?.purchases ?? [];
+  const waiting = orders.filter((p) => !p.mine && (p.status === 'Awaiting Arrival' || p.status === 'Partly Arrived'));
+  const report = takes?.find((t) => t.id === openTake);
 
   const rows: Row[] = useMemo(() => (products ?? []).map((p) => ({ ...p, value: p.batches.reduce((a, b) => a + b.remaining * b.cost, 0) })), [products]);
   const shown = rows.filter((p) => (p.active || p.currentStock > 0) && `${p.productName} ${p.sku}`.toLowerCase().includes(search.trim().toLowerCase())).sort(bySort<Row, SortKey>(sort));
@@ -58,6 +82,15 @@ export default function StockTake() {
   const due = days === null || days >= DUE_DAYS;
 
   const change = (p: Row, fn: (e: CountEntry) => CountEntry) => setEntries((all) => ({ ...all, [p.id]: fn(all[p.id] ?? startEntry(p)) }));
+  /** What was counted so far, as a variance report to check before stock changes. */
+  const review = varianceRows(results.filter((x) => !x.r!.error).flatMap(({ p, r }) => r!.batches.length
+    ? r!.batches.map((b) => ({ product: p.productName, unit: p.baseUnit, cost: entries[p.id].batches.find((x) => x.id === b.batchId)?.cost ?? 0, expected: b.expected, counted: b.counted }))
+    : [{ product: p.productName, unit: p.baseUnit, cost: p.costPrice, expected: 0, counted: r!.found }]));
+  const toReview = () => (bad.length ? toast.error(`${bad[0].p.productName}: ${bad[0].r!.error}`) : setReviewing(true));
+  const pdf = async (id: string) => {
+    setPrinting(true);
+    try { window.open((await downloadVariance({ data: { id } })).url, '_blank'); } catch (e) { toast.error(errMsg(e)); } finally { setPrinting(false); }
+  };
   const clear = (id: string) => setEntries(({ [id]: _, ...rest }) => rest);
 
   const save = async () => {
@@ -65,27 +98,29 @@ export default function StockTake() {
     setBusy(true);
     try {
       const res = await saveStockTake({ data: { notes, products: results.map(({ p, r }) => ({ productId: p.id, batches: r!.batches, ...(r!.found ? { found: r!.found } : {}) })) } });
-      toast.success(`Stock take #${res.number} saved. Difference ${signed(res.difference)}.`);
-      setEntries({}); setNotes(''); setCounting(false);
-      qc.invalidateQueries();
+      toast.success(`Stock check #${res.number} saved and stock updated. Net variance ${signed(res.difference)}.`);
+      setEntries({}); setNotes(''); setCounting(false); setReviewing(false);
+      await qc.invalidateQueries();
+      setOpenTake(res.id);
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
 
   return (
     <div>
-      <PageHeader subtitle="Count what is there and see what it is worth"
+      <PageHeader subtitle="Count your stock, see the variance and receive items"
         actions={<>
           <ImportExport entity="Valuation" headers={['Product', 'SKU', 'Batch', 'Arrived', 'Supplier', 'Left', 'Unit', 'Cost per Unit', 'Value']}
             getRows={() => rows.flatMap((p) => p.batches.map((b) => [p.productName, p.sku, b.batchNumber, b.arrivedAt.slice(0, 10), b.supplierName, b.remaining, p.baseUnit, b.cost, Math.round(b.remaining * b.cost * 100) / 100]))} />
+          {canReceive && <ActionButton icon={PackagePlus} label="Receive Items" short="Receive" variant="outline" onClick={() => setReceiving(true)} />}
           {can('stocktake', 'create') && !counting && <ActionButton icon={ClipboardCheck} label="Start Counting" short="Count" onClick={() => setCounting(true)} />}
         </>} />
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {products && takes ? (<>
           <StatCard icon={ValueIcon} tone="primary" label="Stock value" value={kes(total)} hint="Every batch at its own cost" />
-          <StatCard icon={StockTakeIcon} tone={due ? 'accent' : 'default'} label="Last count" value={days === null ? 'Never' : days === 0 ? 'Today' : `${days} day${days === 1 ? '' : 's'} ago`} hint={due ? 'Time to count again' : `Next due in ${DUE_DAYS - days!} day${DUE_DAYS - days! === 1 ? '' : 's'}`} />
+          <StatCard icon={StockTakeIcon} tone={due ? 'accent' : 'default'} label="Last check" value={days === null ? 'Never' : days === 0 ? 'Today' : `${days} day${days === 1 ? '' : 's'} ago`} hint={due ? 'Time to count again' : `Next due in ${DUE_DAYS - days!} day${DUE_DAYS - days! === 1 ? '' : 's'}`} />
           <StatCard icon={InventoryIcon} label="Mixed costs" value={String(rows.filter((p) => hasMixedCosts(p.batches)).length)} hint="Products with batches at different costs" />
-          <StatCard icon={CustomersIcon} tone={last && last.difference < 0 ? 'danger' : 'default'} label="Last difference" value={last ? signed(last.difference) : '—'} hint={last ? `Counted by ${last.countedBy}` : undefined} />
+          <StatCard icon={CustomersIcon} tone={last && last.difference < 0 ? 'danger' : 'default'} label="Last variance" value={last ? signed(last.difference) : '—'} hint={last ? `Counted by ${last.countedBy}` : undefined} />
         </>) : [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
       </div>
 
@@ -159,34 +194,49 @@ export default function StockTake() {
           <div className="flex items-center gap-2">
             <p className="min-w-0 flex-1 text-sm"><b>{results.length} counted</b><span className={cn('block font-display text-lg font-semibold', diff < 0 ? 'text-destructive' : 'text-primary')}>{signed(diff)}</span></p>
             <Button variant="ghost" onClick={() => { setEntries({}); setCounting(false); }}>Discard</Button>
-            <Button onClick={save} disabled={busy || !results.length}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save count</Button>
+            <Button onClick={toReview} disabled={!results.length}>Review variance</Button>
           </div>
-          {results.length > 0 && <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional), e.g. why stock is short" aria-label="Notes" />}
         </div>
       )}
 
       {!counting && takes && takes.length > 0 && (
         <section className="mt-6">
-          <h2 className="mb-2 text-lg font-semibold">Past counts</h2>
-          <div className="divide-y rounded-2xl border bg-card shadow-sm">
-            {takes.map((t) => (
-              <div key={t.id}>
-                <button className="flex w-full items-center gap-3 p-3 text-left text-sm" aria-expanded={openTake === t.id} onClick={() => setOpenTake(openTake === t.id ? null : t.id)}>
-                  <span className="min-w-0 flex-1"><b>#{t.number} · {fmtDateTime(t.countedAt)}</b><span className="block text-xs text-muted-foreground">{t.countedBy} · {t.products} product{t.products === 1 ? '' : 's'} · worth {kes(t.countedValue)}</span></span>
-                  <b className={t.difference < 0 ? 'text-destructive' : 'text-primary'}>{t.difference === 0 ? 'Matched' : signed(t.difference)}</b>
-                  <ChevronDown className={cn('h-4 w-4 transition', openTake === t.id && 'rotate-180')} />
-                </button>
-                {openTake === t.id && (
-                  <div className="space-y-1 border-t bg-secondary/40 p-3 text-xs">
-                    {t.notes && <p className="mb-2">{t.notes}</p>}
-                    {t.lines.map((l, i) => <p key={i} className="flex justify-between gap-3"><span><b>{l.product}</b> {l.batch} · {qty(l.expected, l.unit)} → {qty(l.counted, l.unit)}</span><b className={l.counted < l.expected ? 'text-destructive' : ''}>{signed((l.counted - l.expected) * l.cost)}</b></p>)}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <h2 className="mb-1 text-lg font-semibold">Variance reports</h2>
+          <p className="mb-2 text-xs text-muted-foreground">One for every stock check. Tap a row to open it.</p>
+          <SortTable rows={takes} cols={PAST} start={{ key: 'countedAt', dir: -1 }} onRow={(t) => setOpenTake(t.id)} />
         </section>
       )}
+
+      {/* Before stock changes: what is missing and what is extra. */}
+      <Dialog open={reviewing} onOpenChange={setReviewing}>
+        <DialogContent className="max-h-[92dvh] w-[calc(100%-1rem)] overflow-y-auto rounded-2xl p-4 sm:max-w-3xl sm:p-6">
+          <DialogHeader><DialogTitle>Review variance</DialogTitle><DialogDescription>Check the differences. Stock changes only when you tap Update stock.</DialogDescription></DialogHeader>
+          <VarianceReport rows={review} />
+          <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional), e.g. why stock is short" aria-label="Notes" />
+          <DialogFooter className="flex-row gap-2">
+            <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => setReviewing(false)}>Keep counting</Button>
+            <Button className="flex-1 sm:flex-none" onClick={save} disabled={busy}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Update stock</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!report} onOpenChange={(o) => !o && setOpenTake(null)}>
+        <DialogContent className="max-h-[92dvh] w-[calc(100%-1rem)] overflow-y-auto rounded-2xl p-4 sm:max-w-3xl sm:p-6">
+          {report && (<>
+            <DialogHeader><DialogTitle>Variance report #{report.number}</DialogTitle><DialogDescription>{fmtDateTime(report.countedAt)} · counted by {report.countedBy}</DialogDescription></DialogHeader>
+            {report.notes && <p className="rounded-xl bg-secondary p-3 text-sm">{report.notes}</p>}
+            <VarianceReport rows={varianceRows(report.lines)} />
+            <DialogFooter className="flex-row flex-wrap justify-end gap-2">
+              <ImportExport entity={`Variance Report ${report.number}`} headers={['Product', 'Unit', 'Expected', 'Counted', 'Variance', 'Variance %', 'Variance Value']}
+                getRows={() => varianceRows(report.lines).map((r) => [r.product, r.unit, r.expected, r.counted, r.variance, r.expected ? Math.round(r.pct * 10) / 10 : '', r.value])} />
+              <ActionButton icon={FileDown} label="Download PDF" short="PDF" busy={printing} onClick={() => pdf(report.id)} />
+            </DialogFooter>
+          </>)}
+        </DialogContent>
+      </Dialog>
+
+      <PurchaseDialog receive open={receiving} waiting={waiting} onConfirm={(p) => { setReceiving(false); setConfirming(p); }} onClose={() => setReceiving(false)} onSaved={() => qc.invalidateQueries()} />
+      <ArrivalDialog purchase={confirming} onClose={() => setConfirming(null)} onSaved={() => qc.invalidateQueries()} />
     </div>
   );
 }

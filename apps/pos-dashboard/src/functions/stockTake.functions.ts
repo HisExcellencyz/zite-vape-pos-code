@@ -37,7 +37,7 @@ export const saveStockTake = signedInFn({ method: 'POST', description: 'Saves a 
       }
       if (row.found && row.found > 0) {
         const cost = num((await getInventoryRow(p.id))?.costPricePerBaseUnit);
-        await addBatch({ productId: p.id, quantity: row.found, cost, supplierName: 'Found in stock take', unitName: unit });
+        await addBatch({ productId: p.id, quantity: row.found, cost, supplierName: 'Found in stock check', unitName: unit });
         add({ product: name, unit, batch: 'New', cost, expected: 0, counted: r3(row.found) });
       } else if (row.batches.length) await refreshStock(p.id);
       else add({ product: name, unit, batch: '', cost: 0, expected: 0, counted: 0 });
@@ -50,10 +50,10 @@ export const saveStockTake = signedInFn({ method: 'POST', description: 'Saves a 
         notes: data.notes, countsJson: JSON.stringify(lines),
       },
     });
-    return { number: num(take.stockTakeNumber), difference: r2(countedValue - expectedValue) };
+    return { id: take.id, number: num(take.stockTakeNumber), difference: r2(countedValue - expectedValue) };
   });
 
-export const getStockTakes = signedInFn({ method: 'GET', description: 'Lists past stock takes with their counts' })
+export const getStockTakes = signedInFn({ method: 'GET', description: 'Lists past stock checks with their counts, for the variance reports' })
   .handler(async ({ context }) => {
     await assertFruit(context.user.id, 'stocktake', 'view');
     const [takes, users] = await Promise.all([

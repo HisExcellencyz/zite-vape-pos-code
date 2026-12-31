@@ -1,6 +1,6 @@
 // Shared (browser + server) shape of the Fruit POS settings, roles and permission areas.
 
-export const AREAS = ['dashboard', 'pos', 'inventory', 'purchases', 'stocktake', 'customers', 'sales', 'spoilage', 'deliveries', 'reports', 'settings', 'users', 'archive'] as const;
+export const AREAS = ['dashboard', 'pos', 'inventory', 'purchases', 'stocktake', 'customers', 'sales', 'daily', 'spoilage', 'deliveries', 'reports', 'settings', 'users', 'archive'] as const;
 export const ACTIONS = ['view', 'create', 'edit', 'delete', 'export'] as const;
 export type Area = typeof AREAS[number];
 export type Action = typeof ACTIONS[number];
@@ -10,14 +10,15 @@ export const AREA_LABELS: Record<Area, string> = {
   dashboard: 'Overview',
   pos: 'Selling',
   inventory: 'Products (units, stock, batches)',
-  purchases: 'Purchases (create = buy, edit = confirm arrivals and change costs)',
-  stocktake: 'Stock Take (count and value)',
-  customers: 'Customers & Debt',
-  sales: 'Sales History',
+  purchases: 'Purchase Orders (create = buy, edit = confirm arrivals, receive items and change costs)',
+  stocktake: 'Stock Check (create = count and update stock, view = variance reports)',
+  customers: 'Customers (incl. debts)',
+  sales: 'Income (sales history)',
+  daily: 'Daily Record (collection, expenses, debts)',
   spoilage: 'Spoilage',
   deliveries: 'Deliveries (riders, fees, commissions on sales)',
   reports: 'Reports (daily PDF downloads)',
-  settings: 'Riders, delivery & database',
+  settings: 'Delivery (riders, fees) & Database',
   users: 'Users & Roles',
   archive: 'Archive to Google Sheets',
 };
@@ -25,9 +26,10 @@ export const AREA_LABELS: Record<Area, string> = {
 /** The roles table, grouped like the menu: each page with the areas behind its tabs. Every area is listed once. */
 export const AREA_GROUPS: { page: string; areas: Area[] }[] = [
   { page: 'Dashboard', areas: ['dashboard', 'reports'] },
-  { page: 'Point of Sale', areas: ['pos', 'deliveries'] },
+  { page: 'POS', areas: ['pos', 'deliveries'] },
+  { page: 'Money', areas: ['daily', 'sales', 'customers'] },
   { page: 'Inventory', areas: ['inventory', 'purchases', 'stocktake', 'spoilage'] },
-  { page: 'Sales & Customers', areas: ['sales', 'customers'] },
+
   { page: 'Settings', areas: ['settings', 'users', 'archive'] },
 ];
 
@@ -56,7 +58,7 @@ export function fullPermissions(): PermMatrix {
   return p;
 }
 /** Areas added after roles were first set up follow this older area until the role is saved again. */
-const INHERITS: Partial<Record<Area, Area>> = { purchases: 'inventory', stocktake: 'inventory' };
+const INHERITS: Partial<Record<Area, Area>> = { purchases: 'inventory', stocktake: 'inventory', daily: 'sales' };
 export function normalizePerms(raw?: PermMatrix): PermMatrix {
   const p: PermMatrix = {};
   AREAS.forEach(a => {

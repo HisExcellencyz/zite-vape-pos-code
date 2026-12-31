@@ -7,7 +7,7 @@ import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
-import { createPurchase } from '../functions/purchases.functions';
+import { createPurchase, receiveItems, type PurchaseRow } from '../functions/purchases.functions';
 import type { CatalogProduct } from '../functions/getCatalog.functions';
 import { catalogQuery } from '../lib/queries';
 import { productUnits, type UnitLevel } from '../lib/units';
@@ -20,7 +20,11 @@ const blank: Row = { productId: '', level: 'primary', quantity: '', unitCost: ''
 const lastCost = (p: CatalogProduct) => p.batches[p.batches.length - 1]?.cost ?? p.costPrice;
 const asCost = (n: number) => (n > 0 ? String(Number(n.toFixed(2))) : '');
 
-export default function PurchaseDialog({ open, defaultProductId, onClose, onSaved }: { open: boolean; defaultProductId?: string; onClose: () => void; onSaved: () => void }) {
+/**
+ * A new purchase order, whose items wait for a colleague to confirm them. With `receive`, items that are already here go straight into stock,
+ * and orders still `waiting` for this person are listed first, so the same delivery isn't added twice.
+ */
+export default function PurchaseDialog({ open, defaultProductId, receive, waiting = [], onConfirm, onClose, onSaved }: { open: boolean; defaultProductId?: string; receive?: boolean; waiting?: PurchaseRow[]; onConfirm?: (p: PurchaseRow) => void; onClose: () => void; onSaved: () => void }) {
   const products = useQuery(catalogQuery).data?.products ?? [];
   const [supplier, setSupplier] = useState('');
   const [notes, setNotes] = useState('');
@@ -49,13 +53,13 @@ export default function PurchaseDialog({ open, defaultProductId, onClose, onSave
     for (const r of used) {
       const p = find(r.productId);
       if (!p) return toast.error('Choose a product in every row');
-      if (!(parseQty(r.quantity) > 0)) return toast.error(`Enter how much ${p.productName} you bought`);
+      if (!(parseQty(r.quantity) > 0)) return toast.error(`Enter how much ${p.productName} you ${receive ? 'received' : 'bought'}`);
       if (r.unitCost.trim() === '' || !(Number(r.unitCost) >= 0)) return toast.error(`Enter the cost of ${p.productName}`);
     }
     setBusy(true);
     try {
-      const res = await createPurchase({ data: { supplierName: supplier, notes, items: used.map((r) => ({ productId: r.productId, level: r.level, quantity: parseQty(r.quantity), unitCost: Number(r.unitCost) })) } });
-      toast.success(`Purchase #${res.purchaseNumber} saved. The team will see it and confirm what arrives.`);
+      const res = await (receive ? receiveItems : createPurchase)({ data: { supplierName: supplier, notes, items: used.map((r) => ({ productId: r.productId, level: r.level, quantity: parseQty(r.quantity), unitCost: Number(r.unitCost) })) } });
+      toast.success(receive ? `Received. ${used.length} item${used.length === 1 ? '' : 's'} added to stock (order #${res.purchaseNumber}).` : `Purchase order #${res.purchaseNumber} saved. The team will see it and confirm what arrives.`);
       onSaved(); onClose();
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
@@ -63,8 +67,19 @@ export default function PurchaseDialog({ open, defaultProductId, onClose, onSave
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[92dvh] w-[calc(100%-1rem)] overflow-y-auto rounded-2xl p-4 sm:max-w-2xl sm:p-6">
-        <DialogHeader><DialogTitle>New purchase</DialogTitle>
-          <DialogDescription>Stock goes up once another team member confirms what arrived. Each item becomes its own batch with its own cost.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{receive ? 'Receive items' : 'New purchase order'}</DialogTitle>
+          <DialogDescription>{receive ? 'For goods that are here now. They go into stock at once, each as its own batch with its own cost.' : 'Stock goes up once another team member confirms what arrived. Each item becomes its own batch with its own cost.'}</DialogDescription></DialogHeader>
+        {receive && waiting.length > 0 && (
+          <div className="space-y-2 rounded-2xl border-2 border-accent p-3 text-sm">
+            <p><b>Already ordered?</b> Confirm it here instead of typing it again.</p>
+            {waiting.map((p) => (
+              <div key={p.id} className="flex items-center gap-2">
+                <span className="min-w-0 flex-1"><b>#{p.purchaseNumber} {p.supplierName || 'No supplier'}</b><span className="block truncate text-xs text-muted-foreground">{p.items.filter((i) => i.status === 'Ordered').map((i) => `${qty(i.ordered, i.unitName)} ${i.productName}`).join(', ')}</span></span>
+                <Button size="sm" variant="outline" onClick={() => onConfirm?.(p)}>What arrived?</Button>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="space-y-1"><Label htmlFor="p-supplier">Supplier (optional)</Label><Input id="p-supplier" value={supplier} onChange={(e) => setSupplier(e.target.value)} placeholder="e.g. Wakulima Market" /></div>
         <div className="space-y-3">
           {rows.map((r, i) => {
@@ -108,7 +123,7 @@ export default function PurchaseDialog({ open, defaultProductId, onClose, onSave
         <div className="space-y-1"><Label htmlFor="p-notes">Notes (optional)</Label><Input id="p-notes" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
         <DialogFooter className="flex-row items-center justify-between gap-2 sm:justify-between">
           <div><p className="text-xs text-muted-foreground">Total</p><p className="font-display text-2xl font-semibold">{kes(total)}</p></div>
-          <Button size="lg" onClick={submit} disabled={busy}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save purchase</Button>
+          <Button size="lg" onClick={submit} disabled={busy}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{receive ? 'Add to stock' : 'Save order'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

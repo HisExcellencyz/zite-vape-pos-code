@@ -17,7 +17,7 @@ export function ProductThumb({ url, name, className }: { url?: string; name: str
   return url ? (
     <img src={url} alt={name} className={cn('rounded-lg object-cover', className)} loading="lazy" />
   ) : (
-    <div className={cn('flex items-center justify-center rounded-lg bg-secondary font-display font-semibold text-primary', className)}>
+    <div className={cn('flex items-center justify-center rounded-lg font-display font-semibold', `thumb-${[...name].reduce((a, c) => (a * 33 + c.charCodeAt(0)) % 997, 0) % 5}`, className)}>
       {name.slice(0, 1).toUpperCase()}
     </div>
   );

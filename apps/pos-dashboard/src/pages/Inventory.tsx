@@ -24,7 +24,7 @@ import ViewToggle, { ProductThumb } from '../components/ViewToggle';
 import { useViewMode } from '../lib/prefs';
 
 // Units column: "Name=base quantity@price; …" — base quantity may be a decimal or fraction (Quarter-Box=1/4@450).
-// Opening Stock / Cost per Base Unit are applied only when the product is new (later deliveries go through Purchases).
+// Opening Stock / Cost per Base Unit are applied only when the product is new (later deliveries go through Purchase Orders or Receive Items).
 // Secondary / Tertiary Size = how many base units one holds.
 const HEADERS = ['Product Name', 'SKU', 'Category', 'Base Unit', 'Secondary Unit', 'Secondary Size', 'Tertiary Unit', 'Tertiary Size', 'Reorder Threshold', 'Image URL', 'Units', 'Opening Stock', 'Cost per Base Unit'];
 const fmtUnits = (p: Product) => p.units.map((u) => `${u.unitName}=${u.baseMultiplier}@${u.sellingPrice}`).join('; ');

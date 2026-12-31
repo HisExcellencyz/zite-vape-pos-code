@@ -21,7 +21,7 @@ import { errMsg, fmtDateTime, kes, qty } from '../lib/format';
 
 type SortKey = 'date' | 'supplierName' | 'totalCost' | 'createdBy';
 const isOpen = (p: PurchaseRow) => p.status === 'Awaiting Arrival' || p.status === 'Partly Arrived';
-const TONE: Record<string, string> = { 'Awaiting Arrival': 'bg-accent text-accent-foreground', 'Partly Arrived': 'bg-sky-600 text-white', Arrived: 'bg-primary text-primary-foreground', Cancelled: 'bg-muted text-muted-foreground' };
+const TONE: Record<string, string> = { 'Awaiting Arrival': 'bg-accent text-accent-foreground', 'Partly Arrived': 'bg-sky-400 text-black', Arrived: 'bg-primary text-primary-foreground', Cancelled: 'bg-muted text-foreground' };
 const ITEM_TONE: Record<string, string> = { Ordered: 'text-warn', 'In Stock': 'text-primary', Finished: 'text-muted-foreground', 'Not Arrived': 'text-destructive' };
 
 export default function Purchases() {
@@ -50,16 +50,16 @@ export default function Purchases() {
 
   const cancel = async () => {
     if (!cancelling) return;
-    try { await cancelPurchase({ data: { purchaseId: cancelling.id } }); toast.success(`Purchase #${cancelling.purchaseNumber} cancelled`); load(); } catch (e) { toast.error(errMsg(e)); }
+    try { await cancelPurchase({ data: { purchaseId: cancelling.id } }); toast.success(`Purchase order #${cancelling.purchaseNumber} cancelled`); load(); } catch (e) { toast.error(errMsg(e)); }
   };
 
   return (
     <div>
       <PageHeader subtitle="One person buys, someone else confirms what arrived"
         actions={<>
-          <ImportExport entity="Purchases" headers={['Purchase Number', 'Date', 'Supplier', 'Status', 'Made By', 'Confirmed By', 'Product', 'Batch', 'Ordered', 'Arrived', 'Unit', 'Cost per Unit', 'Left in Stock']}
+          <ImportExport entity="Purchase Orders" headers={['Purchase Number', 'Date', 'Supplier', 'Status', 'Made By', 'Confirmed By', 'Product', 'Batch', 'Ordered', 'Arrived', 'Unit', 'Cost per Unit', 'Left in Stock']}
             getRows={() => (list ?? []).flatMap((p) => p.items.map((i) => [p.purchaseNumber, p.date, p.supplierName, p.status, p.createdBy, p.confirmedBy, i.productName, i.batchNumber, i.ordered, i.arrived, i.unitName, i.unitCost, i.remaining]))} />
-          {can('purchases', 'create') && <ActionButton icon={Plus} label="New Purchase" short="New" onClick={() => setAdding(true)} />}
+          {can('purchases', 'create') && <ActionButton icon={Plus} label="New Order" short="New" onClick={() => setAdding(true)} />}
         </>} />
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -72,7 +72,7 @@ export default function Purchases() {
 
       {canConfirm && notify === 'default' && (
         <button className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-dashed bg-card p-3 text-left text-sm" onClick={() => Notification.requestPermission().then(setNotify)}>
-          <BellRing className="h-5 w-5 shrink-0 text-primary" /><span><b>Turn on notifications</b> on this device to be told about new purchases while the app is open.</span>
+          <BellRing className="h-5 w-5 shrink-0 text-primary" /><span><b>Turn on notifications</b> on this device to be told about new purchase orders while the app is open.</span>
         </button>
       )}
 
@@ -84,7 +84,7 @@ export default function Purchases() {
       <SortChips className="mb-3" sort={sort} onChange={setSort} options={[['date', 'Date'], ['supplierName', 'Supplier'], ['totalCost', 'Cost'], ['createdBy', 'Made by']]} />
 
       {!list ? <Skeleton className="h-40 rounded-2xl" /> : rows.length === 0 ? (
-        <div className="rounded-2xl border bg-card"><EmptyState icon={<PurchasesIcon className="h-8 w-8" />} title={show === 'open' ? 'Nothing on the way' : 'No purchases yet'} text="Add a purchase when you buy stock. A colleague confirms what arrives, and only then does stock go up." /></div>
+        <div className="rounded-2xl border bg-card"><EmptyState icon={<PurchasesIcon className="h-8 w-8" />} title={show === 'open' ? 'Nothing on the way' : 'No purchase orders yet'} text="Add an order when you buy stock. A colleague confirms what arrives, and only then does stock go up." /></div>
       ) : (
         <div className="space-y-3">
           {rows.map((p) => {
@@ -120,7 +120,7 @@ export default function Purchases() {
                   <div className="flex flex-wrap items-center gap-2 border-t p-3 sm:px-4">
                     {mineToConfirm && <Button onClick={() => setConfirming(p)}>What arrived?</Button>}
                     {p.mine && <span className="flex-1 text-xs text-muted-foreground">Waiting for a colleague to confirm what arrived.</span>}
-                    <Button variant="ghost" size="sm" className="ml-auto text-destructive" onClick={() => setCancelling(p)}>Cancel purchase</Button>
+                    <Button variant="ghost" size="sm" className="ml-auto text-destructive" onClick={() => setCancelling(p)}>Cancel order</Button>
                   </div>
                 )}
               </article>
@@ -133,9 +133,9 @@ export default function Purchases() {
       <ArrivalDialog purchase={confirming} onClose={() => setConfirming(null)} onSaved={load} />
       <AlertDialog open={!!cancelling} onOpenChange={(o) => !o && setCancelling(null)}>
         <AlertDialogContent className="w-[calc(100%-2rem)] rounded-2xl">
-          <AlertDialogHeader><AlertDialogTitle>Cancel purchase #{cancelling?.purchaseNumber}?</AlertDialogTitle>
+          <AlertDialogHeader><AlertDialogTitle>Cancel purchase order #{cancelling?.purchaseNumber}?</AlertDialogTitle>
             <AlertDialogDescription>Items still on the way are marked Not Arrived. Anything already confirmed stays in stock.</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel>Keep it</AlertDialogCancel><AlertDialogAction onClick={cancel}>Cancel purchase</AlertDialogAction></AlertDialogFooter>
+          <AlertDialogFooter><AlertDialogCancel>Keep it</AlertDialogCancel><AlertDialogAction onClick={cancel}>Cancel order</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>

@@ -1,5 +1,5 @@
-// Same colour order as the Dashboard's headline cards.
-const TONES = ['blue', 'green', 'pink', 'gold'];
+// The first tile takes the section's own colour; the rest take turns.
+const COLOURS = ['tile-sky', 'tile-mint', 'tile-lilac', 'tile-mango'];
 
 export interface Tile { label: string; value: string; sub?: string }
 
@@ -11,7 +11,7 @@ export default function SummaryTiles({ items }: { items: Tile[]; small?: boolean
   return (
     <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))]">
       {items.map((it, i) => (
-        <div key={it.label} data-tone={TONES[i % 4]} className={i === 0 ? 'stat-tile tile tile-cellar' : 'stat-tile tile'}>
+        <div key={it.label} className={i === 0 ? 'stat-tile tile tile-cellar' : `stat-tile tile tile-bright ${COLOURS[(i - 1) % 4]}`}>
           <p className="stat-label">{it.label}</p>
           <p className="stat-value" title={it.value}>{it.value}</p>
           {it.sub && <p className="stat-sub">{it.sub}</p>}

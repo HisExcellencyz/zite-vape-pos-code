@@ -85,9 +85,9 @@ export default function ProductSheet({ product, onClose, onChanged }: { product:
           <SheetHeader><SheetTitle className="font-display text-2xl">{product.productName}</SheetTitle></SheetHeader>
           <p className="text-sm text-muted-foreground">{product.sku} · {product.category}</p>
           <div className="mt-4 grid grid-cols-3 gap-2 text-sm">
-            <div className="tile-hero rounded-lg p-3 text-white"><p className="text-xs opacity-90">Stock</p><p className="font-bold">{qty(product.currentStock, product.baseUnit)}</p><p className="text-xs opacity-90">{inUnits(product.currentStock, product)}</p></div>
-            <div className="rounded-lg bg-secondary p-3"><p className="text-xs text-muted-foreground">Average cost / {product.baseUnit}</p><p className="font-bold">{kes(product.costPrice)}</p></div>
-            <div className="rounded-lg bg-secondary p-3"><p className="text-xs text-muted-foreground">Reorder at</p><p className="font-bold">{qty(product.reorderThreshold)}</p></div>
+            <div className="tile-hero rounded-lg p-3 text-white"><p className="text-xs">Stock</p><p className="font-bold">{qty(product.currentStock, product.baseUnit)}</p><p className="text-xs">{inUnits(product.currentStock, product)}</p></div>
+            <div className="rounded-lg bg-secondary p-3 text-secondary-foreground"><p className="text-xs">Average cost / {product.baseUnit}</p><p className="font-bold">{kes(product.costPrice)}</p></div>
+            <div className="rounded-lg bg-secondary p-3 text-secondary-foreground"><p className="text-xs">Reorder at</p><p className="font-bold">{qty(product.reorderThreshold)}</p></div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             {can('purchases', 'create') && <Button size="sm" onClick={() => setBuyOpen(true)}><Truck className="mr-2 h-4 w-4" />Buy more</Button>}
@@ -95,7 +95,7 @@ export default function ProductSheet({ product, onClose, onChanged }: { product:
             <Button size="sm" variant="outline" className="text-destructive" onClick={() => setConfirm(true)}><Trash2 className="mr-2 h-4 w-4" />Delete</Button>
           </div>
 
-          {product.onOrder > 0 && <button className="mt-3 w-full rounded-lg bg-accent p-2.5 text-left text-sm font-semibold text-accent-foreground" onClick={() => nav({ to: '/purchases' })}>{qty(product.onOrder, product.baseUnit)} on the way. Tap to see the purchase.</button>}
+          {product.onOrder > 0 && <button className="mt-3 w-full rounded-lg bg-accent p-2.5 text-left text-sm font-semibold text-accent-foreground" onClick={() => nav({ to: '/purchases' })}>{qty(product.onOrder, product.baseUnit)} on the way. Tap to see the order.</button>}
 
           <h3 className="mb-2 mt-6 text-lg font-semibold">Units of Measurement</h3>
           <div className="flex flex-wrap gap-2 text-sm">

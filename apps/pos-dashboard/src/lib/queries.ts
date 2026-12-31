@@ -4,6 +4,7 @@ import { getCatalog } from '../functions/getCatalog.functions';
 
 export const customersQuery = queryOptions({ queryKey: ['customers', 'list'], queryFn: () => getCustomers({ data: {} }) });
 export const catalogQuery = queryOptions({ queryKey: ['products', 'catalog'], queryFn: () => getCatalog({ data: {} }) });
+import { getDailyRecords } from '../functions/dailyRecords.functions';
 import { getDashboard } from '../functions/getDashboard.functions';
 import { getSales } from '../functions/getSales.functions';
 import { getSpoilage } from '../functions/getSpoilage.functions';
@@ -11,6 +12,7 @@ import { getPurchases } from '../functions/purchases.functions';
 import { getStockTakes } from '../functions/stockTake.functions';
 
 export const purchasesQuery = queryOptions({ queryKey: ['purchases', 'list'], queryFn: () => getPurchases() });
+export const dailyQuery = queryOptions({ queryKey: ['daily', 'list'], queryFn: () => getDailyRecords() });
 export const stockTakesQuery = queryOptions({ queryKey: ['stock-takes', 'list'], queryFn: () => getStockTakes() });
 
 export const dashboardQuery = (from: string, to: string) =>

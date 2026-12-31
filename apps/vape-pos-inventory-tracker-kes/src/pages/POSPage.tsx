@@ -38,7 +38,7 @@ import { isCashPayment } from '../lib/payments';
 import { normalizePhone } from '../lib/phone';
 import { keyOf, peek, remember, forget } from '../lib/listCache';
 import { parseCoordinates, geocode } from '../lib/geocode';
-import { RiderType, Riders, RIDER_LABELS, DEFAULT_DELIVERY_FEE, DEFAULT_RIDER_FEE, loadRiders } from '../lib/delivery';
+import { Rider, RiderType, Riders, RIDER_LABELS, DEFAULT_DELIVERY_FEE, DEFAULT_RIDER_FEE, loadRiders, riderFeeFor } from '../lib/delivery';
 import { Field, SubmitButton, useConfirm } from '../components/DialogKit';
 import { SearchInput, matchesQuery, phoneDigits } from '@project/components/search';
 import { PageHeader } from '../components/PageFrame';
@@ -212,15 +212,15 @@ function FeeTile({ label, on, onToggle, value, onValue, onCls, offCls, title }: 
         disabled={!on}
         onChange={e => onValue(e.target.value)}
         title={title}
-        className={`h-5 w-14 mr-1 rounded px-1 text-right text-[11px] outline-none ${on ? 'bg-white/25 text-white' : 'bg-transparent'}`}
+        className={`h-5 w-14 mr-1 rounded px-1 text-right text-[11px] outline-none ${on ? 'bg-white/25 text-inherit' : 'bg-transparent'}`}
       />
     </div>
   );
 }
 
-const AMBER_ON = 'border-secondary bg-secondary text-white';
+const AMBER_ON = 'border-secondary bg-secondary text-secondary-foreground';
 const AMBER_OFF = 'border-border text-muted-foreground hover:border-secondary/60';
-const PINK_ON = 'border-primary bg-primary text-white';
+const PINK_ON = 'border-primary bg-primary text-primary-foreground';
 const PINK_OFF = 'border-border text-muted-foreground hover:border-primary/60';
 
 export default function POSPage() {
@@ -439,15 +439,26 @@ export default function POSPage() {
   const payable = total + deliveryFee + extraTotal;
 
   // Amount (KES) of a deduction on this order. The Rider Fee can be edited per order; the others follow the outlet setup.
-  // Own riders default to a rider charge of 0 (it can still be edited per order).
+  // It starts from the chosen rider's default fee, set in Settings > Delivery. Without one: the outlet's fee for 3PL riders, 0 for own riders.
+  const riderFee = rider ? riders[rider.type].find(r => r.id === rider.id)?.fee : undefined;
   const baseDeduction = (d: Commission) =>
-    isRiderFeeName(d.name) && rider?.type === 'own' ? 0 : commissionAmount(d, total);
+    isRiderFeeName(d.name) ? riderFeeFor(rider && { type: rider.type, fee: riderFee }, commissionAmount(d, total)) : commissionAmount(d, total);
   const deductionAmountText = (d: Commission) =>
     isRiderFeeName(d.name) && dedAmounts[d.name] !== undefined ? dedAmounts[d.name] : String(baseDeduction(d));
   const deductionAmount = (d: Commission) =>
     isRiderFeeName(d.name) && dedAmounts[d.name] !== undefined
       ? Math.max(0, Number(dedAmounts[d.name]) || 0)
       : baseDeduction(d);
+
+  /** Another rider brings their own fee, so an amount typed for the last one is dropped. A rider with a set fee switches the Rider Fee on. */
+  const pickRider = (type: RiderType | null, r?: Rider) => {
+    const name = outletDeductions.find(d => isRiderFeeName(d.name))?.name;
+    if (name && r?.id !== rider?.id) {
+      setDedAmounts(({ [name]: _typed, ...rest }) => rest);
+      setDedOverrides(({ [name]: before, ...rest }) => (r?.fee ? { ...rest, [name]: true } : riderFee || before === undefined ? rest : { ...rest, [name]: before }));
+    }
+    setRider(type && r ? { type, id: r.id, name: r.name } : null);
+  };
 
   const appliedDeductions = outletDeductions.filter(d => selectedDeductions.includes(d.name));
   const deductionsTotal = appliedDeductions.reduce((s, d) => s + deductionAmount(d), 0);
@@ -1194,7 +1205,7 @@ export default function POSPage() {
                 <div className="grid grid-cols-2 gap-1.5">
                   {['Platform Pay', 'Cash/M-PESA'].map(m => (
                     <button key={m} type="button" onClick={() => setPaymentMethod(m)}
-                      className={`h-7 rounded-md border text-[11px] font-medium transition-all ${paymentMethod === m ? 'border-accent bg-accent text-white' : 'border-border text-muted-foreground hover:border-accent/60'}`}>
+                      className={`h-7 rounded-md border text-[11px] font-medium transition-all ${paymentMethod === m ? 'border-accent bg-accent text-accent-foreground' : 'border-border text-muted-foreground hover:border-accent/60'}`}>
                       {m}
                     </button>
                   ))}
@@ -1215,7 +1226,7 @@ export default function POSPage() {
                     />
                   )}
                   {/* Discount: permanent label, amount in KES or % */}
-                  <div className={`h-7 rounded-md border flex items-center overflow-hidden transition-all ${discountAmount > 0 ? 'border-accent bg-accent text-white' : 'border-border text-muted-foreground hover:border-accent/60'}`}>
+                  <div className={`h-7 rounded-md border flex items-center overflow-hidden transition-all ${discountAmount > 0 ? 'border-accent bg-accent text-accent-foreground' : 'border-border text-muted-foreground hover:border-accent/60'}`}>
                     <span className="flex-1 min-w-0 pl-2 text-[11px] font-medium truncate">Discount</span>
                     <input
                       type="number"
@@ -1224,13 +1235,13 @@ export default function POSPage() {
                       placeholder="0"
                       onChange={e => setDiscountValue(e.target.value)}
                       title="Discount amount"
-                      className={`h-5 w-11 mr-1 rounded px-1 text-right text-[11px] outline-none ${discountAmount > 0 ? 'bg-white/25 text-white placeholder:text-white/70' : 'bg-transparent text-foreground placeholder:text-muted-foreground'}`}
+                      className={`h-5 w-11 mr-1 rounded px-1 text-right text-[11px] outline-none ${discountAmount > 0 ? 'bg-white/25 text-inherit placeholder:text-current' : 'bg-transparent text-foreground placeholder:text-muted-foreground'}`}
                     />
                     <button
                       type="button"
                       onClick={() => setDiscountType(t => (t === 'KES' ? '%' : 'KES'))}
                       title="Switch between KES and %"
-                      className={`h-full px-1.5 border-l text-[11px] font-semibold ${discountAmount > 0 ? 'border-white/40 hover:bg-white/20' : 'border-border hover:bg-muted'}`}
+                      className={`h-full px-1.5 border-l text-[11px] font-semibold ${discountAmount > 0 ? 'border-current/40 hover:bg-white/20' : 'border-border text-foreground hover:bg-muted'}`}
                     >
                       {discountType}
                     </button>
@@ -1281,7 +1292,7 @@ export default function POSPage() {
                         }
                         return (
                           <button key={d.name} type="button" onClick={() => toggleDeduction(d)}
-                            className={`flex-1 h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap transition-all ${on ? 'border-primary bg-primary text-white' : 'border-border text-muted-foreground hover:border-primary/60'}`}>
+                            className={`flex-1 h-7 px-2 rounded-md border text-[11px] font-medium whitespace-nowrap transition-all ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground hover:border-primary/60'}`}>
                             {d.name} · {d.type === 'percent' ? `${d.value}%` : `KES ${d.value.toLocaleString()}`}
                           </button>
                         );
@@ -1308,7 +1319,7 @@ export default function POSPage() {
                           <DropdownMenuTrigger asChild>
                             <button
                               type="button"
-                              className={`h-7 px-2 rounded-md border text-[11px] font-medium flex items-center justify-between gap-1 transition-all ${active ? 'border-accent bg-accent text-white' : 'border-border text-muted-foreground hover:border-accent/60'}`}
+                              className={`h-7 px-2 rounded-md border text-[11px] font-medium flex items-center justify-between gap-1 transition-all ${active ? 'border-accent bg-accent text-accent-foreground' : 'border-border text-muted-foreground hover:border-accent/60'}`}
                             >
                               <span className="flex items-center gap-1 min-w-0">
                                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1323,15 +1334,16 @@ export default function POSPage() {
                             {list.length === 0 ? (
                               <p className="px-2 py-2 text-xs text-muted-foreground">No riders yet.</p>
                             ) : list.map(r => (
-                              <DropdownMenuItem key={r.id} onSelect={() => setRider({ type, id: r.id, name: r.name })} className="gap-2 text-xs">
+                              <DropdownMenuItem key={r.id} onSelect={() => pickRider(type, r)} className="gap-2 text-xs">
                                 {active && rider?.id === r.id ? <Check className="w-3.5 h-3.5" /> : <span className="w-3.5" />}
-                                <span className="truncate">{r.name}</span>
+                                <span className="min-w-0 flex-1 truncate">{r.name}</span>
+                                {r.fee !== undefined && <span className="shrink-0 text-muted-foreground">KES {r.fee.toLocaleString()}</span>}
                               </DropdownMenuItem>
                             ))}
                             {active && (
                               <>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem onSelect={() => setRider(null)} className="gap-2 text-xs text-destructive">
+                                <DropdownMenuItem onSelect={() => pickRider(null)} className="gap-2 text-xs text-destructive">
                                   <X className="w-3.5 h-3.5" /> Clear rider
                                 </DropdownMenuItem>
                               </>
@@ -1396,7 +1408,7 @@ export default function POSPage() {
                   >
                     <Pause className="w-4 h-4 mr-1" /> {holding ? '...' : 'Hold'}
                   </Button>
-                  <Button className="flex-1 h-12 text-base bg-gradient-to-r from-primary to-secondary" onClick={handleCheckout} disabled={processing || cart.length === 0}>
+                  <Button className="flex-1 h-12 text-base bg-gradient-to-r from-primary to-accent" onClick={handleCheckout} disabled={processing || cart.length === 0}>
                     {processing ? 'Processing...' : `Checkout ${fmt(payable)}`}
                   </Button>
                 </div>

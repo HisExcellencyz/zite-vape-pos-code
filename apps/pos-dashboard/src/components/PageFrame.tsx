@@ -33,6 +33,8 @@ export function PhoneTitle({ label }: { label: string }) {
 export function PageBar({ page, path }: { page: Page; path: string }) {
   const { comp, setSub, setActions } = useContext(Frame);
   const row = useRef<HTMLElement>(null);
+  // Colours the whole screen, pop-ups included, for the open section (see index.css).
+  useEffect(() => { document.documentElement.dataset.page = page.label.toLowerCase(); }, [page.label]);
   // On a narrow phone the tabs slide sideways: keep the open one in view.
   useEffect(() => { const on = row.current?.querySelector<HTMLElement>('[aria-current=page]'); if (row.current && on) row.current.scrollLeft = on.offsetLeft - (row.current.clientWidth - on.offsetWidth) / 2; }, [path, comp]);
   const tabs = page.tabs.length > 1 && (
@@ -42,7 +44,7 @@ export function PageBar({ page, path }: { page: Page; path: string }) {
         return (
           <Link key={t.to} to={t.to as '/'} aria-current={on ? 'page' : undefined}
             className={cn('flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-[3px] text-sm font-semibold transition-colors', comp ? 'px-3' : 'flex-1 px-2', on ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
-            {t.label}{!!t.count && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold text-white">{t.count}</span>}
+            {t.label}{!!t.count && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold text-destructive-foreground">{t.count}</span>}
           </Link>
         );
       })}
@@ -53,7 +55,7 @@ export function PageBar({ page, path }: { page: Page; path: string }) {
   return (
     <div className="page-bar flex shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-b border-border bg-background px-6 py-2">
       <div className="flex min-h-11 min-w-0 items-center gap-3">
-        <Icon className="h-7 w-7 shrink-0 text-primary" />
+        <Icon className="h-10 w-10 shrink-0 rounded-xl bg-primary p-2 text-primary-foreground shadow-md" />
         <div className="min-w-0"><h1 className="text-2xl font-bold leading-tight text-foreground">{page.label}</h1><div ref={setSub} className="text-xs text-muted-foreground" /></div>
       </div>
       {tabs}

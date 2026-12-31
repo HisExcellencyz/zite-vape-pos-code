@@ -24,7 +24,7 @@ const holdsArrivals = (p: NavPage) => p.tabs.some((t) => t.to === '/purchases');
 
 function Count({ n, className }: { n: number; className?: string }) {
   if (!n) return null;
-  return <span className={cn('flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold text-white', className)}>{n}</span>;
+  return <span className={cn('flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold text-destructive-foreground', className)}>{n}</span>;
 }
 
 /** The archive button's question and action, shared by the sidebar and the phone menu. */
@@ -70,8 +70,8 @@ function Sidebar({ collapsed, onToggle, arrivals }: { collapsed: boolean; onTogg
           <div key={name} className="space-y-1">
             {collapsed ? <div className="mx-auto h-px w-6 bg-sidebar-border" /> : <p className="px-3 text-[10px] font-bold uppercase tracking-[0.14em] opacity-70">{name}</p>}
             {items.filter((p) => p.section === name).map((p) => (
-              <Link key={p.label} to={p.tabs[0].to as '/'} title={p.label} aria-current={onPage(p, path) ? 'page' : undefined}
-                className={cn('relative flex items-center gap-3 rounded-xl py-2.5 text-sm font-semibold transition-colors', collapsed ? 'justify-center px-0' : 'px-3', onPage(p, path) ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-md' : 'hover:bg-sidebar-accent')}>
+              <Link key={p.label} to={p.tabs[0].to as '/'} title={p.label} data-page={p.label.toLowerCase()} aria-current={onPage(p, path) ? 'page' : undefined}
+                className={cn('menu-link relative flex items-center gap-3 rounded-xl py-2.5 text-sm font-semibold transition-colors', collapsed ? 'justify-center px-0' : 'px-3')}>
                 <p.icon className="h-5 w-5 shrink-0" />{!collapsed && <span className="flex-1">{p.label}</span>}
                 {holdsArrivals(p) && <Count n={arrivals} className={collapsed ? 'absolute right-0 top-0' : ''} />}
               </Link>
@@ -140,10 +140,10 @@ function MobileBars({ arrivals }: { arrivals: number }) {
   const tile = 'flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 text-center text-xs font-semibold shadow-sm';
   return (
     <>
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t bg-card/95 px-2 pt-1 shadow-[0_-6px_20px_rgb(20_60_20/0.12)] backdrop-blur pb-[max(0.25rem,env(safe-area-inset-bottom))] phone-only" aria-label="Main">
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t bg-card/95 px-2 pt-1 shadow-[0_-6px_20px_rgb(16_42_90/0.16)] backdrop-blur pb-[max(0.25rem,env(safe-area-inset-bottom))] phone-only" aria-label="Main">
         {main.map((p) => (
-          <Link key={p.label} to={p.tabs[0].to as '/'} aria-label={p.label} title={p.label} aria-current={onPage(p, path) ? 'page' : undefined} className={cn(tab, onPage(p, path) ? tabOn : tabOff)}>
-            <span className="relative"><p.icon className="h-6 w-6" />{holdsArrivals(p) && <Count n={arrivals} className="absolute -right-3.5 -top-1.5" />}</span>{p.short || p.label}
+          <Link key={p.label} to={p.tabs[0].to as '/'} aria-label={p.label} title={p.label} data-page={p.label.toLowerCase()} aria-current={onPage(p, path) ? 'page' : undefined} className={cn(tab, 'bar-link', onPage(p, path) && 'font-bold')}>
+            <span className="relative"><p.icon className="h-6 w-6" />{holdsArrivals(p) && <Count n={arrivals} className="absolute -right-3.5 -top-1.5" />}</span>{p.label}
           </Link>
         ))}
         <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, rest.some((n) => onPage(n, path)) || tutorial ? tabOn : tabOff)}><MoreIcon className="h-6 w-6" />More</button>
@@ -153,7 +153,7 @@ function MobileBars({ arrivals }: { arrivals: number }) {
           <SheetHeader><SheetTitle className="truncate font-display">{user?.firstName || user?.name || 'More'}</SheetTitle></SheetHeader>
           <div className="mt-4 grid grid-cols-3 gap-3">
             {rest.map((p) => (
-              <Link key={p.label} to={p.tabs[0].to as '/'} onClick={() => setMore(false)} className={cn(tile, onPage(p, path) && 'ring-2 ring-primary')}><p.icon className="h-6 w-6 text-primary" />{p.short || p.label}</Link>
+              <Link key={p.label} to={p.tabs[0].to as '/'} data-page={p.label.toLowerCase()} onClick={() => setMore(false)} className={cn(tile, onPage(p, path) && 'ring-2 ring-primary')}><p.icon className="h-6 w-6 text-primary" />{p.label}</Link>
             ))}
             {can('archive', 'create') && <button className={tile} disabled={archive.busy} onClick={() => { setMore(false); archive.ask(); }}><ArchiveIcon className="h-6 w-6 text-primary" />Archive Now</button>}
             <button className={tile} onClick={() => setDark(!dark)}>{dark ? <Sun className="h-6 w-6 text-primary" /> : <Moon className="h-6 w-6 text-primary" />}{dark ? 'Light mode' : 'Dark mode'}</button>
@@ -178,8 +178,8 @@ function useArrivalAlerts() {
     fresh.forEach((a) => told.current!.add(a.id));
     localStorage.setItem('sayari-arrivals-told', JSON.stringify([...told.current].slice(-200)));
     const text = fresh.length === 1
-      ? `${fresh[0].createdBy} made purchase #${fresh[0].purchaseNumber}${fresh[0].supplierName ? ` from ${fresh[0].supplierName}` : ''}. Confirm what arrived.`
-      : `${fresh.length} purchases are waiting for you to confirm what arrived.`;
+      ? `${fresh[0].createdBy} made purchase order #${fresh[0].purchaseNumber}${fresh[0].supplierName ? ` from ${fresh[0].supplierName}` : ''}. Confirm what arrived.`
+      : `${fresh.length} purchase orders are waiting for you to confirm what arrived.`;
     toast.info(text, { duration: 12000, action: { label: 'Confirm', onClick: () => nav({ to: '/purchases' }) } });
     if ('Notification' in window && Notification.permission === 'granted') {
       // Phones only allow notifications from an installed app's worker and throw here; the message above still shows.

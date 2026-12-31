@@ -53,10 +53,11 @@ const riderChargeOf = (details?: string | null) => {
 };
 
 /** One row of a rider table: the rider plus their totals for the chosen dates. */
-interface RiderRow extends Stat { id: string; name: string; phone?: string; notes?: string; rider: Rider; }
+interface RiderRow extends Stat { id: string; name: string; phone?: string; notes?: string; fee: number; rider: Rider; }
 
 const RIDER_FIELDS: FieldDef<RiderRow>[] = [
   { key: 'name', label: 'Name' },
+  { key: 'fee', label: 'Default Fee' },
   { key: 'orders', label: 'Orders' },
   { key: 'amount', label: 'Amount' },
   { key: 'km', label: 'Distance' },
@@ -89,6 +90,7 @@ export default function SettingsPage() {
   const [rName, setRName] = useState('');
   const [rPhone, setRPhone] = useState('');
   const [rNotes, setRNotes] = useState('');
+  const [rFee, setRFee] = useState('');
   const [savingRider, setSavingRider] = useState(false);
 
   // Delivery statistics (all outlets), filtered by the date range picker
@@ -122,7 +124,7 @@ export default function SettingsPage() {
   const rowsFor = (type: RiderType): RiderRow[] =>
     riders[type].map(r => {
       const st = riderStats.get(`${type}|${r.name.trim().toLowerCase()}`) || emptyStat();
-      return { id: r.id, name: r.name, phone: r.phone, notes: r.notes, rider: r, ...st };
+      return { id: r.id, name: r.name, phone: r.phone, notes: r.notes, fee: r.fee ?? 0, rider: r, ...st };
     });
   const tcThreePl = useTableControls(rowsFor('threePl'), RIDER_FIELDS);
   const tcOwn = useTableControls(rowsFor('own'), RIDER_FIELDS);
@@ -198,7 +200,7 @@ export default function SettingsPage() {
   // ── Delivery riders ──
   const openRider = (type: RiderType, r?: Rider) => {
     setRiderDialog({ type, id: r?.id });
-    setRName(r?.name || ''); setRPhone(r?.phone || ''); setRNotes(r?.notes || '');
+    setRName(r?.name || ''); setRPhone(r?.phone || ''); setRNotes(r?.notes || ''); setRFee(r?.fee === undefined ? '' : String(r.fee));
   };
 
   const saveRiders = async (next: Riders, msg: string) => {
@@ -219,8 +221,10 @@ export default function SettingsPage() {
   const handleSaveRider = async () => {
     if (!riderDialog) return;
     if (!rName.trim()) return toast.error('Name is required');
+    const fee = rFee.trim() === '' ? undefined : Number(rFee);
+    if (fee !== undefined && !(fee >= 0)) return toast.error('Enter the rider fee as a number, e.g. 250');
     const { type, id } = riderDialog;
-    const entry: Rider = { id: id || newRiderId(), name: rName.trim(), phone: rPhone.trim() || undefined, notes: rNotes.trim() || undefined };
+    const entry: Rider = { id: id || newRiderId(), name: rName.trim(), phone: rPhone.trim() || undefined, notes: rNotes.trim() || undefined, fee };
     const list = id ? riders[type].map(r => (r.id === id ? entry : r)) : [...riders[type], entry];
     const ok = await saveRiders({ ...riders, [type]: list }, id ? 'Rider updated' : 'Rider added');
     if (ok) setRiderDialog(null);
@@ -261,13 +265,14 @@ export default function SettingsPage() {
             <p className="text-sm text-muted-foreground py-6 text-center">No {RIDER_LABELS[type].toLowerCase()} added yet.</p>
           ) : (
             <>
-              {/* Search by Name, Orders, Amount, Distance or Rider Charge, and sort */}
+              {/* Search by Name, Default Fee, Orders, Amount, Distance or Rider Charge, and sort */}
               <TableControls c={tc} />
               <div className="overflow-auto max-h-[420px] rounded-lg border border-border">
                 <table className="w-full text-xs">
                   <thead className="sticky top-0 z-10 bg-card">
                     <tr className="border-b border-border text-muted-foreground bg-card">
                       <SortTh c={tc} k="name" className="text-left">Name</SortTh>
+                      <SortTh c={tc} k="fee" className="text-right">Default Fee</SortTh>
                       <SortTh c={tc} k="orders" className="text-right">Orders</SortTh>
                       <SortTh c={tc} k="amount" className="text-right">Amount</SortTh>
                       <SortTh c={tc} k="km" className="text-right">Distance</SortTh>
@@ -277,13 +282,19 @@ export default function SettingsPage() {
                   </thead>
                   <tbody>
                     {tc.view.length === 0 ? (
-                      <tr><td colSpan={showActions ? 6 : 5} className="text-center py-6 text-muted-foreground">No matches</td></tr>
+                      <tr><td colSpan={showActions ? 7 : 6} className="text-center py-6 text-muted-foreground">No matches</td></tr>
                     ) : tc.view.map(r => (
                       <tr key={r.id} className="border-b border-border last:border-0 hover:bg-muted/30">
                         <td className="p-3 min-w-[110px]">
                           <p className="text-sm font-medium text-foreground break-words whitespace-normal">{r.name}</p>
                           {r.phone && <p className="text-[11px] text-muted-foreground flex items-center gap-1"><Phone className="w-3 h-3" /> {r.phone}</p>}
                           {r.notes && <p className="text-[11px] text-muted-foreground break-words whitespace-normal">{r.notes}</p>}
+                        </td>
+                        <td className="p-3 text-right whitespace-nowrap">
+                          <button type="button" disabled={!can('settings', 'edit')} title={can('settings', 'edit') ? `Change ${r.name}'s default fee` : undefined} onClick={() => openRider(type, r.rider)} className="rounded-md border border-dashed border-border px-2 py-1 enabled:hover:border-primary disabled:border-transparent">
+                          {r.rider.fee !== undefined ? <span className="font-semibold text-foreground">{fmtKes(r.rider.fee)}</span>
+                            : <span className="text-muted-foreground">{type === 'own' ? 'KES 0' : 'Outlet fee'}</span>}
+                          </button>
                         </td>
                         <td className="p-3 text-right text-foreground">{r.orders.toLocaleString()}</td>
                         <td className="p-3 text-right text-foreground whitespace-nowrap">{fmtKes(r.amount)}</td>
@@ -392,12 +403,10 @@ export default function SettingsPage() {
                     </Field>
                   </div>
                 </FormSection>
-                <FormSection title="Branding" description="Logo slots match the sidebar exactly. Colours apply to the whole app when this outlet is selected.">
+                <FormSection title="Branding" description="The logo and badge show in the menu when this outlet is selected. The app keeps its own colours.">
                   <OutletBrandingFields
                     logoUrl={outletLogoUrl} setLogoUrl={setOutletLogoUrl}
                     badgeUrl={outletBadgeUrl} setBadgeUrl={setOutletBadgeUrl}
-                    primary={outletPrimary} setPrimary={setOutletPrimary}
-                    accent={outletAccent} setAccent={setOutletAccent}
                   />
                   <Field label="Cover Photo URL">
                     <Input value={outletCoverUrl} onChange={e => setOutletCoverUrl(e.target.value)} placeholder="https://example.com/cover.jpg" />
@@ -448,6 +457,7 @@ export default function SettingsPage() {
         <TabsContent value="delivery" className="mt-4 space-y-4">
           <p className="text-sm text-muted-foreground max-w-2xl">
             Riders added here are shared by every outlet. At POS, the cashier picks which 3PL or own rider is handling an order.
+            Give each rider a default fee and the POS fills it in as the Rider Fee when that rider is picked; it can still be changed on the order.
             The delivery fee per order is set for each outlet under Outlets, in Incomes &amp; Revenues.
             Orders, amounts, distances and rider charges (the Rider Fee deduction) below cover all outlets for the dates you pick.
           </p>
@@ -455,7 +465,7 @@ export default function SettingsPage() {
           {/* Date picker: presets (Today, Yesterday, 7 days, 30 days) or a custom start and end date */}
           <DateRangeFilter value={range} onChange={setRange} />
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 min-[1700px]:grid-cols-2 gap-4">
             {riderCard('threePl', Truck, tcThreePl)}
             {riderCard('own', Bike, tcOwn)}
           </div>
@@ -468,6 +478,12 @@ export default function SettingsPage() {
               </DialogHeader>
               <div className="space-y-3">
                 <Field label="Name" required><Input value={rName} onChange={e => setRName(e.target.value)} placeholder={riderDialog?.type === 'threePl' ? 'e.g. Sendy, Glovo or rider name' : 'Rider name'} /></Field>
+                <Field label="Default rider fee (KES per order)">
+                  <Input type="number" min={0} inputMode="decimal" value={rFee} onChange={e => setRFee(e.target.value)} placeholder={riderDialog?.type === 'own' ? '0' : "The outlet's Rider Fee"} />
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Filled in on the POS when this rider is picked. Leave it empty to use {riderDialog?.type === 'own' ? 'KES 0' : "the outlet's Rider Fee"}.
+                  </p>
+                </Field>
                 <Field label="Phone"><Input value={rPhone} onChange={e => setRPhone(e.target.value)} placeholder="+254..." /></Field>
                 <Field label="Notes"><Input value={rNotes} onChange={e => setRNotes(e.target.value)} placeholder="Optional" /></Field>
               </div>

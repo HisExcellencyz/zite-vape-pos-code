@@ -4282,6 +4282,133 @@
           }
         }
       ]
+    },
+    {
+      "id": "tgTM3rbeEyb",
+      "sdkName": "dailyRecords",
+      "name": "Daily Records",
+      "primaryFieldId": "ftRoHE1vVjm",
+      "fields": [
+        {
+          "id": "ftRoHE1vVjm",
+          "sdkName": "recordNumber",
+          "definition": {
+            "name": "Record Number",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsRJzK8ErUR",
+          "sdkName": "day",
+          "definition": {
+            "name": "Day",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fbGGYqt4sDt",
+          "sdkName": "collection",
+          "definition": {
+            "name": "Collection",
+            "type": "currency",
+            "template": {
+              "currencySymbol": "KES",
+              "decimalPlaces": 2,
+              "numberFormat": "local"
+            }
+          }
+        },
+        {
+          "id": "fuacCeo1xtv",
+          "sdkName": "expenses",
+          "definition": {
+            "name": "Expenses",
+            "type": "currency",
+            "template": {
+              "currencySymbol": "KES",
+              "decimalPlaces": 2,
+              "numberFormat": "local"
+            }
+          }
+        },
+        {
+          "id": "f2smf9L9nzm",
+          "sdkName": "debtsPaid",
+          "definition": {
+            "name": "Debts Paid",
+            "type": "currency",
+            "template": {
+              "currencySymbol": "KES",
+              "decimalPlaces": 2,
+              "numberFormat": "local"
+            }
+          }
+        },
+        {
+          "id": "fhUUGXbyCwz",
+          "sdkName": "unpaid",
+          "definition": {
+            "name": "Unpaid",
+            "type": "currency",
+            "template": {
+              "currencySymbol": "KES",
+              "decimalPlaces": 2,
+              "numberFormat": "local"
+            }
+          }
+        },
+        {
+          "id": "fuwLcYCY5fF",
+          "sdkName": "outstandingDebts",
+          "definition": {
+            "name": "Outstanding Debts",
+            "type": "currency",
+            "template": {
+              "currencySymbol": "KES",
+              "decimalPlaces": 2,
+              "numberFormat": "local"
+            }
+          }
+        },
+        {
+          "id": "fm5fuon7NZC",
+          "sdkName": "notes",
+          "definition": {
+            "name": "Notes",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ft91afudjoh",
+          "sdkName": "recordedBy",
+          "definition": {
+            "name": "Recorded By",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": false
+            }
+          }
+        },
+        {
+          "id": "ftbv2yQ7LwX",
+          "sdkName": "recordedAt",
+          "definition": {
+            "name": "Recorded At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
     }
   ]
 }

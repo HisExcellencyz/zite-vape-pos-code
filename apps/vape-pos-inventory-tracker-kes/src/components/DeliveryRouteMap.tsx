@@ -631,7 +631,7 @@ export default function DeliveryRouteMap({
                 aria-pressed={target === c.key}
                 className={cn(
                   'h-6 px-2 rounded-full text-[10px] font-medium border transition-colors',
-                  target === c.key ? 'border-primary bg-primary text-white' : 'border-border text-muted-foreground hover:border-primary/60',
+                  target === c.key ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground hover:border-primary/60',
                 )}
               >
                 {c.label}
@@ -683,7 +683,7 @@ export default function DeliveryRouteMap({
             if (pt.id === 'return-to-start') {
               return (
                 <div key={pt.id} className="flex items-center gap-2 bg-muted/50 rounded-md px-2 py-1.5 text-xs">
-                  <span className="w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0" style={{ background: tagColors.end }}>{i + 1}</span>
+                  <span className="w-5 h-5 rounded-full text-black text-[10px] font-bold flex items-center justify-center shrink-0" style={{ background: tagColors.end }}>{i + 1}</span>
                   <span className="w-[90px] shrink-0 text-[10px] text-muted-foreground">End (return)</span>
                   <span className="flex-1 truncate text-foreground">{pt.label}</span>
                 </div>
@@ -707,7 +707,7 @@ export default function DeliveryRouteMap({
                 onDragEnd={() => { dragId.current = null; }}
               >
                 {isDrop && dropoffs.length > 1 && <GripVertical className="w-3.5 h-3.5 text-muted-foreground cursor-grab shrink-0 -mr-1" />}
-                <span className="w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0" style={{ background: pt.tag ? tagColors[pt.tag] : '#6b7280' }}>
+                <span className={`w-5 h-5 rounded-full ${pt.tag ? 'text-black' : 'text-white'} text-[10px] font-bold flex items-center justify-center shrink-0`} style={{ background: pt.tag ? tagColors[pt.tag] : '#6b7280' }}>
                   {i + 1}
                 </span>
                 <Select value={pt.tag || 'none'} onValueChange={val => updateTag(pt.id, val)}>
@@ -738,7 +738,7 @@ export default function DeliveryRouteMap({
                     type="button"
                     onClick={() => setPickupFor(pt)}
                     title={`Select items picked up from ${pt.supplierName || pt.storageName || 'this location'}`}
-                    className="shrink-0 flex items-center gap-1 h-6 px-2 rounded-md bg-primary text-white text-[10px] font-semibold shadow-sm hover:bg-primary transition-colors"
+                    className="shrink-0 flex items-center gap-1 h-6 px-2 rounded-md bg-primary text-primary-foreground text-[10px] font-semibold shadow-sm hover:bg-primary transition-colors"
                   >
                     <PackageCheck className="w-3.5 h-3.5" />
                     Pick items{picked > 0 ? ` (${picked})` : ''}
