@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { Moon, Sun, PanelLeftClose, PanelLeftOpen, Loader2 } from 'lucide-react';
 import { useAuth } from 'zitejs/auth';
@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@project/component
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@project/components/ui/alert-dialog';
 import { useAccess } from './lib/access';
 import { LOGO_URL, BADGE_URL, errMsg } from './lib/format';
+import { usePanel } from './hooks/usePanel';
 import { archiveToSheets } from './functions/archiveToSheets.functions';
 import { useTheme } from './lib/prefs';
 import {
@@ -71,7 +72,7 @@ function Sidebar({ collapsed, onToggle, arrivals }: { collapsed: boolean; onTogg
   return (
     <div className="side-fresh flex h-full flex-col text-sidebar-foreground">
       {/* Open: the wide logo. Closed: the round badge. */}
-      <div className={cn('rounded-2xl bg-white shadow-md', collapsed ? 'mx-2 my-3 p-1' : 'm-3 p-1.5')}>
+      <div className={cn('overflow-hidden rounded-2xl bg-white shadow-md', collapsed ? 'mx-2 my-3 p-1' : 'm-3 p-1.5')}>
         <img src={collapsed ? BADGE_URL : LOGO_URL} alt="Sayari Matunda" className={cn('w-full object-contain', collapsed ? 'h-12' : 'panel-logo h-24')} />
       </div>
       <div className="px-3 pb-2">
@@ -131,7 +132,7 @@ function MobileBars({ arrivals }: { arrivals: number }) {
   const tile = 'flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 text-center text-xs font-semibold shadow-sm';
   return (
     <>
-      <header className="side-fresh sticky top-0 z-30 flex items-center gap-2 px-3 py-2 text-sidebar-foreground shadow-md lg:hidden">
+      <header className="side-fresh sticky top-0 z-30 flex items-center gap-2 px-3 py-2 text-sidebar-foreground shadow-md phone-only">
         <span className="rounded-xl bg-white px-1.5 py-0.5"><img src={LOGO_URL} alt="Sayari Matunda" className="h-11" /></span>
         <span className="flex-1" />
         {can('purchases') && (
@@ -140,7 +141,7 @@ function MobileBars({ arrivals }: { arrivals: number }) {
           </button>
         )}
       </header>
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t bg-card/95 px-2 pt-1 shadow-[0_-6px_20px_rgb(20_60_20/0.12)] backdrop-blur pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden" aria-label="Main">
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t bg-card/95 px-2 pt-1 shadow-[0_-6px_20px_rgb(20_60_20/0.12)] backdrop-blur pb-[max(0.25rem,env(safe-area-inset-bottom))] phone-only" aria-label="Main">
         {main.map(({ to, label, short, icon: Icon }) => (
           <Link key={to} to={to} aria-label={label} title={label} className={cn(tab, on(to) ? tabOn : tabOff)}>
             <span className="relative"><Icon className="h-6 w-6" />{to === '/purchases' && <Count n={arrivals} className="absolute -right-3.5 -top-1.5" />}</span>{short || label}
@@ -190,12 +191,11 @@ function useArrivalAlerts() {
 }
 
 function Layout() {
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sayari-sidebar') === 'collapsed');
-  const toggle = () => { localStorage.setItem('sayari-sidebar', collapsed ? 'open' : 'collapsed'); setCollapsed(!collapsed); };
+  const { collapsed, toggle } = usePanel('sayari-sidebar');
   const arrivals = useArrivalAlerts();
   return (
-    <div className="flex min-h-screen">
-      <aside className={cn('sticky top-0 hidden h-screen shrink-0 transition-[width] duration-300 lg:block', collapsed ? 'w-[4.5rem]' : 'w-64')}><Sidebar collapsed={collapsed} onToggle={toggle} arrivals={arrivals} /></aside>
+    <div className="flex min-h-screen" style={{ '--side': collapsed ? '4.5rem' : '16rem' } as CSSProperties}>
+      <aside className={cn('comp-only sticky top-0 hidden h-screen shrink-0 transition-[width] duration-300', collapsed ? 'w-[4.5rem]' : 'w-64')}><Sidebar collapsed={collapsed} onToggle={toggle} arrivals={arrivals} /></aside>
       <div className="min-w-0 flex-1">
         <MobileBars arrivals={arrivals} />
         <main className="mx-auto max-w-7xl p-3 pb-24 sm:p-4 sm:pb-24 lg:p-6">

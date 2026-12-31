@@ -20,6 +20,7 @@ import { usePermissions } from '../hooks/usePermissions';
 import { useBranch } from '../hooks/useBranch';
 import { useTheme } from '../hooks/useTheme';
 import { BRAND_BADGE, BRAND_WORDMARK } from '../lib/brand';
+import { usePanel } from '../hooks/usePanel';
 
 // `area` links each menu item to the permission matrix on the Users page.
 // No `area` = open to everyone. Tutorial stays last.
@@ -56,8 +57,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const { user } = useAuth();
   const { can, roleName } = usePermissions();
   const { branches, currentBranch, setCurrentBranchId } = useBranch();
-  const [collapsed, setCollapsed] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('uptown-sidebar') === 'collapsed');
-  const togglePanel = () => { localStorage.setItem('uptown-sidebar', collapsed ? 'open' : 'collapsed'); setCollapsed(!collapsed); };
+  const { collapsed, toggle: togglePanel } = usePanel('uptown-sidebar');
   const [more, setMore] = useState(false);
   useEffect(() => { document.documentElement.classList.toggle('zite-badge', !!(window as { __ziteBranding?: boolean }).__ziteBranding); }, []);
   const [archiving, setArchiving] = useState(false);
@@ -66,7 +66,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
 
   const visible = (item: { area?: string; alt?: string }) => !item.area || can(item.area, 'view') || (!!item.alt && can(item.alt, 'view'));
   const groups = navGroups.map(g => ({ ...g, items: g.items.filter(visible) })).filter(g => g.items.length);
-  // Open sidebar: the wide logo. Closed sidebar: the square badge. Both sit straight on the dark menu: the logos have white lettering.
+  // Open sidebar: the wide logo. Closed sidebar: the square badge. Logos always sit on black: they have white lettering.
   const outletLogo = currentBranch?.logoUrl || BRAND_WORDMARK;
   const outletBadge = currentBranch?.badgeUrl || currentBranch?.logoUrl || BRAND_BADGE;
   const outletName = currentBranch?.branchName || 'Uptown Drinks O\u2019Clock';
@@ -105,7 +105,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
       <DropdownMenuSeparator />
       {branches.map(b => (
         <DropdownMenuItem key={b.id} onClick={() => setCurrentBranchId(b.id)} className="gap-2">
-          <img src={b.badgeUrl || b.logoUrl || BRAND_BADGE} alt={b.branchName} className="w-6 h-6 rounded-md bg-white object-contain shrink-0" />
+          <img src={b.badgeUrl || b.logoUrl || BRAND_BADGE} alt={b.branchName} className="w-7 h-7 rounded-md bg-black p-0.5 object-contain shrink-0" />
           <span className="flex-1 truncate">{b.branchName}</span>
           {b.id === currentBranch?.id && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
         </DropdownMenuItem>
@@ -124,13 +124,13 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   );
 
   return (
-    <div className="h-dvh overflow-hidden flex flex-col lg:flex-row">
+    <div className="h-dvh overflow-hidden comp-row flex flex-col lg:flex-row">
       {/* Phones and tablets: outlet logo on top */}
-      <header className="side-cellar flex shrink-0 items-center gap-2 px-3 py-2 shadow-md lg:hidden">
+      <header className="side-cellar flex shrink-0 items-center gap-2 px-3 py-2 shadow-md phone-only">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="flex items-center gap-1.5" title={branches.length > 1 ? `${outletName}: switch outlet` : outletName}>
-              <img src={outletLogo} alt={outletName} className="h-12 max-w-[11rem] object-contain" />
+              <span className="rounded-xl bg-black px-2 py-1 shadow-md"><img src={outletLogo} alt={outletName} className="h-10 max-w-[11rem] object-contain" /></span>
               <ChevronsUpDown className="h-4 w-4" />
             </button>
           </DropdownMenuTrigger>
@@ -144,7 +144,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
       {/* Larger screens: floating cellar sidebar */}
       <aside
         className={cn(
-          'side-cellar m-3 mr-0 hidden flex-col rounded-2xl shadow-[0_20px_50px_-30px_hsl(344_60%_20%)] transition-[width] duration-300 lg:flex',
+          'side-cellar comp-only m-3 mr-0 hidden flex-col rounded-2xl shadow-[0_20px_50px_-30px_hsl(344_60%_20%)] transition-[width] duration-300',
           collapsed ? 'w-[4.25rem]' : 'w-64'
         )}
       >
@@ -153,7 +153,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className={cn('group flex w-full items-center gap-1.5 rounded-xl transition-colors hover:bg-muted/70', collapsed ? 'justify-center p-0' : 'p-0 pr-1')} title={branches.length > 1 ? `${outletName}: switch outlet` : outletName}>
-                <div className={cn('min-w-0 flex-1', collapsed && 'p-0.5')}>
+                <div className={cn('min-w-0 flex-1 rounded-2xl bg-black shadow-md', collapsed ? 'p-1' : 'p-1.5')}>
                   <img src={collapsed ? outletBadge : outletLogo} alt={outletName} className={cn('w-full object-contain', collapsed ? 'h-12 rounded-xl' : 'panel-logo h-28')} />
                 </div>
                 {!collapsed && <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />}
@@ -247,7 +247,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
       </main>
 
       {/* Phones and tablets: named icons at the bottom, everything else under More */}
-      <nav className="relative z-30 flex shrink-0 gap-1 border-t bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(60_10_30/0.18)] lg:hidden" aria-label="Main">
+      <nav className="relative z-30 flex shrink-0 gap-1 border-t bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(60_10_30/0.18)] phone-only" aria-label="Main">
         {mainItems.map(item => (
           <Link key={item.to} to={item.to as '/'} aria-label={item.label} title={item.label} className={cn(tab, isOn(item.to) ? tabOn : tabOff)}><item.icon className="h-6 w-6" />{item.label}</Link>
         ))}

@@ -16,7 +16,7 @@ const SPEEDS = [1, 1.25, 0.8];
 
 /** The spoken lessons: real screens, the part being explained lit up, and the words underneath. */
 export default function TutorialPlayer({ steps }: { steps: Step[] }) {
-  const [version, setVersion] = useState<Version>(() => (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches ? 'web' : 'phone'));
+  const [version, setVersion] = useState<Version>(() => (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px), (min-width: 500px) and (hover: hover) and (pointer: fine)').matches ? 'web' : 'phone'));
   const [index, setIndex] = useState(0);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -74,10 +74,14 @@ export default function TutorialPlayer({ steps }: { steps: Step[] }) {
   }, [playing, speed, noSound, src]);
   useEffect(() => { if (noSound && playing && time >= lesson.seconds) endRef.current(); }, [noSound, playing, time, lesson.seconds]);
 
-  // Load the next lesson's pictures early, so there is no gap.
+  // Load pictures early, so there is no gap, but only once the voice has arrived: on a slow connection the voice comes first.
   useEffect(() => {
-    [...lesson.beats, ...(steps[index + 1]?.[version].beats ?? [])].forEach((b) => { new Image().src = TUTORIAL_MEDIA + b.img; });
-  }, [lesson, steps, index, version]);
+    const a = audio.current;
+    const early = () => [...lesson.beats, ...(steps[index + 1]?.[version].beats ?? [])].forEach((b) => { new Image().src = TUTORIAL_MEDIA + b.img; });
+    if (!a || noSound || a.readyState === 4) { early(); return; }
+    a.addEventListener('canplaythrough', early, { once: true });
+    return () => a.removeEventListener('canplaythrough', early);
+  }, [lesson, steps, index, version, noSound]);
 
   const seek = (s: number) => { setTime(s); if (audio.current && !noSound) audio.current.currentTime = s; };
   const show = () => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });

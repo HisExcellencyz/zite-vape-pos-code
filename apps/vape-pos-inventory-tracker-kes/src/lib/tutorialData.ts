@@ -2,7 +2,7 @@
 // The pictures use sample data. Files are in the "tutorial" folder of the GitHub code repository.
 import type { Step } from '../components/TutorialPlayer';
 
-export const TUTORIAL_MEDIA = 'https://cdn.jsdelivr.net/gh/HisExcellencyz/zite-vape-pos-code@ec7404002d0720df2979012d7387fba068b353a8/tutorial/uptown/';
+export const TUTORIAL_MEDIA = 'https://cdn.jsdelivr.net/gh/HisExcellencyz/zite-vape-pos-code@80d9ba923fe49c442d6937b9514a52cca25e2bb2/tutorial/uptown/';
 export const STEPS: Step[] = [
  {
   "id": "welcome",
@@ -32,13 +32,13 @@ export const STEPS: Step[] = [
      "at": 20.15,
      "say": "Click the same button again to bring back the names.",
      "img": "web-ac3c52f4cb.webp",
-     "spot": [ 1.37, 10.2, 4, 5.76]
+     "spot": [ 1.37, 10.69, 4, 5.76]
     },
     {
      "at": 23.55,
      "say": "The logo shows which outlet you are working in. Click it to switch to the other outlet.",
      "img": "web-b41276139c.webp",
-     "spot": [ 1.36, 12.18, 19.53, 21.58]
+     "spot": [ 1.36, 12.18, 19.53, 22.57]
     }
    ]
   },
@@ -73,7 +73,7 @@ export const STEPS: Step[] = [
      "at": 23.55,
      "say": "The logo shows which outlet you are working in. Tap it to switch to the other outlet.",
      "img": "phone-41000a9f52.webp",
-     "spot": [ 1.67, 6.6, 64.1, 21.03]
+     "spot": [ 1.67, 6.6, 64.1, 21.99]
     }
    ]
   }

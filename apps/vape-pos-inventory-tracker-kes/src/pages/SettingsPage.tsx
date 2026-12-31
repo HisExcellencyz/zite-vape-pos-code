@@ -352,7 +352,7 @@ export default function SettingsPage() {
               <Card key={b.id} className={`bg-card ${b.id === currentBranch?.id ? 'border-primary' : 'border-border'}`}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start gap-3">
-                    <img src={b.badgeUrl || b.logoUrl || DEFAULT_LOGO} alt={b.branchName} className="w-12 h-12 rounded-lg bg-white p-1 object-contain shrink-0 border border-border" />
+                    <img src={b.badgeUrl || b.logoUrl || DEFAULT_LOGO} alt={b.branchName} className="w-12 h-12 rounded-lg bg-black p-1 object-contain shrink-0 border border-border" />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-foreground break-words whitespace-normal leading-snug">{b.branchName}</p>
                       {b.address && <p className="text-xs text-muted-foreground break-words whitespace-normal mt-0.5">{b.address}</p>}

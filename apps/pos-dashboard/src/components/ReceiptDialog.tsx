@@ -20,7 +20,7 @@ export default function ReceiptDialog({ data, onClose }: { data: ReceiptData | n
         {data && (
           <div id="print-receipt" className="space-y-3 text-sm">
             <div className="text-center">
-              <img src={BADGE_URL} alt="Sayari Matunda" className="mx-auto h-20" />
+              <img src={BADGE_URL} alt="Sayari Matunda" className="mx-auto h-20 rounded-2xl bg-white p-1" />
               <p className="font-bold">Receipt #{data.receiptNumber}</p>
               <p className="text-xs text-muted-foreground">{fmtDateTime(data.saleDate)}</p>
             </div>

@@ -509,14 +509,14 @@
 @media (min-width: 1024px) { html.zite-badge main { padding-bottom: 3rem; } html.zite-badge .pos-screen { height: calc(100vh - 3rem); } }
 
 /* Short screens: a tighter side panel, so the last option (Tutorial) shows without scrolling. */
-@media (max-height: 860px) {
+@media (max-height: 890px) {
   .panel-nav a { padding-block: 0.36rem !important; }
-  .panel-logo { height: 4.75rem !important; }
+  .panel-logo { height: 4rem !important; }
   .panel-nav { padding-bottom: 0.25rem; }
   .panel-nav > * + * { margin-top: 0.4rem !important; }
   .panel-nav > * > * + * { margin-top: 0.05rem !important; }
 }
-@media (max-height: 700px) {
+@media (max-height: 740px) {
   .panel-nav a { padding-block: 0.18rem !important; font-size: 0.8125rem; }
   .panel-nav > * + * { margin-top: 0.2rem !important; }
   .panel-logo { height: 3.5rem !important; }
@@ -525,4 +525,22 @@
 /* Phones: long content wraps or scrolls inside a pop-up instead of running off its right edge. */
 @media (max-width: 639px) {
   [role='dialog'] > *, [role='dialog'] form > * { min-width: 0; }
+}
+
+/* Computers (mouse or trackpad) always get the side panel, however narrow the window.
+   The top bar and the bottom icons are for phones and tablets only. */
+@media (min-width: 1024px), (min-width: 500px) and (hover: hover) and (pointer: fine) {
+  .phone-only { display: none !important; }
+  .comp-only { display: flex !important; }
+}
+@media (min-width: 500px) and (max-width: 1023px) and (hover: hover) and (pointer: fine) {
+  .comp-row { flex-direction: row; }
+  html.zite-badge main { padding-bottom: 3rem; }
+  html.zite-badge main .tile-cellar.sticky { bottom: 1.25rem; }
+}
+/* Very short windows: no group names in the side panel. */
+@media (max-height: 635px) {
+  .panel-nav > * > *:not(a) { display: none; }
+  .panel-nav > * + * { margin-top: 0 !important; }
+  .panel-logo { height: 2.75rem !important; }
 }
