@@ -5,6 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { toast } from 'sonner';
 import { parseCsv, downloadCsv, toCsv, CsvRow } from '../lib/csv';
 import { errMsg } from '../lib/format';
+import { ActionButton } from './Common';
 
 type Props = {
   entity: string;
@@ -50,7 +51,7 @@ export default function ImportExport({ entity, headers, getRows, example, onImpo
       {onImport && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" disabled={!!busy}>{busy === 'in' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Import</Button>
+            <Button variant="outline" disabled={!!busy} title="Import" aria-label="Import" className="h-10 w-10 p-0 sm:w-auto sm:px-4">{busy === 'in' ? <Loader2 className="h-5 w-5 animate-spin sm:mr-2 sm:h-4 sm:w-4" /> : <Upload className="h-5 w-5 sm:mr-2 sm:h-4 sm:w-4" />}<span className="hidden sm:inline">Import</span></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => file.current?.click()}><Upload className="mr-2 h-4 w-4" />Upload CSV file</DropdownMenuItem>
@@ -60,9 +61,7 @@ export default function ImportExport({ entity, headers, getRows, example, onImpo
           </DropdownMenuContent>
         </DropdownMenu>
       )}
-      <Button variant="outline" onClick={exportCsv} disabled={!!busy}>
-        {busy === 'out' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}Export
-      </Button>
+      <ActionButton icon={Download} label="Export" variant="outline" busy={busy === 'out'} disabled={!!busy} onClick={exportCsv} />
       <input ref={file} type="file" accept=".csv,text/csv" className="hidden" onChange={pick} />
     </>
   );

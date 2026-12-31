@@ -73,6 +73,7 @@ function AccessPending() {
 
 function AppRoutes() {
   const { pending, loading } = usePermissions();
+  const { visible, home } = useAccess();
   const location = useLocation();
 
   if (loading) {
@@ -87,7 +88,6 @@ function AppRoutes() {
     );
   }
 
-  const { visible, home } = useAccess();
   if (pending || visible.length === 0) return <AccessPending />;
 
   return (

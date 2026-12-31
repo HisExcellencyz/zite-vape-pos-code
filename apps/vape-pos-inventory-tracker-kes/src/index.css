@@ -29,68 +29,75 @@
   --font-display: 'Cinzel', 'Plus Jakarta Sans', serif;
   --font-brand: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
 
-  --background: 280 30% 97%;
-  --foreground: 275 40% 11%;
+  /* The bar by day: red wine to act, whisky amber to notice, bottle green for good news, on champagne. */
+  --background: 38 60% 96%;
+  --foreground: 345 45% 12%;
   --card: 0 0% 100%;
-  --card-foreground: 275 40% 11%;
+  --card-foreground: 345 45% 12%;
   --popover: 0 0% 100%;
-  --popover-foreground: 275 40% 11%;
-  --primary: 292 80% 50%;
+  --popover-foreground: 345 45% 12%;
+  --primary: 344 72% 33%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 42 88% 48%;
-  --secondary-foreground: 275 45% 8%;
-  --muted: 280 22% 93%;
-  --muted-foreground: 275 12% 42%;
-  --accent: 198 95% 45%;
+  --secondary: 28 92% 35%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 36 42% 91%;
+  --muted-foreground: 345 14% 36%;
+  --accent: 158 62% 26%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 350 80% 52%;
+  --destructive: 4 82% 45%;
   --destructive-foreground: 0 0% 100%;
-  --border: 280 20% 87%;
-  --input: 280 20% 87%;
-  --ring: 292 80% 50%;
+  --border: 34 34% 82%;
+  --input: 34 30% 76%;
+  --ring: 344 72% 33%;
   --radius: 0.85rem;
 
-  --chart-1: 292 80% 55%;
-  --chart-2: 42 90% 52%;
-  --chart-3: 198 95% 52%;
-  --chart-4: 262 80% 62%;
-  --chart-5: 320 85% 60%;
+  --chart-1: 344 68% 40%;
+  --chart-2: 38 94% 52%;
+  --chart-3: 158 56% 36%;
+  --chart-4: 18 86% 54%;
+  --chart-5: 344 70% 66%;
 
   --sidebar-background: 0 0% 100%;
-  --sidebar-foreground: 275 40% 14%;
-  --sidebar-primary: 292 80% 50%;
+  --sidebar-foreground: 345 45% 14%;
+  --sidebar-primary: 344 72% 33%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 280 22% 93%;
-  --sidebar-accent-foreground: 275 40% 11%;
-  --sidebar-border: 280 20% 87%;
-  --sidebar-ring: 42 88% 48%;
+  --sidebar-accent: 36 42% 91%;
+  --sidebar-accent-foreground: 345 45% 12%;
+  --sidebar-border: 34 34% 82%;
+  --sidebar-ring: 38 94% 52%;
 }
 
 .dark {
-  --background: 275 45% 6%;
-  --foreground: 40 30% 95%;
-  --card: 276 40% 10%;
-  --card-foreground: 40 30% 95%;
-  --popover: 276 40% 10%;
-  --popover-foreground: 40 30% 95%;
-  --primary: 295 85% 62%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 43 92% 56%;
-  --secondary-foreground: 275 45% 6%;
-  --muted: 276 32% 15%;
-  --muted-foreground: 280 15% 66%;
-  --accent: 196 95% 55%;
-  --accent-foreground: 275 45% 6%;
-  --destructive: 350 85% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 278 30% 19%;
-  --input: 278 30% 19%;
-  --ring: 43 92% 56%;
-  --sidebar-background: 275 45% 7%;
-  --sidebar-foreground: 40 25% 90%;
-  --sidebar-accent: 276 32% 15%;
-  --sidebar-accent-foreground: 40 30% 95%;
-  --sidebar-border: 278 30% 16%;
+  /* The bar by night: amber light on dark cellar wood. */
+  --background: 342 38% 7%;
+  --foreground: 38 55% 94%;
+  --card: 342 32% 11%;
+  --card-foreground: 38 55% 94%;
+  --popover: 342 32% 12%;
+  --popover-foreground: 38 55% 94%;
+  --primary: 38 95% 58%;
+  --primary-foreground: 342 60% 9%;
+  --secondary: 347 82% 70%;
+  --secondary-foreground: 342 60% 9%;
+  --muted: 342 24% 17%;
+  --muted-foreground: 30 22% 72%;
+  --accent: 158 56% 40%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 6 88% 66%;
+  --destructive-foreground: 342 60% 9%;
+  --border: 342 22% 23%;
+  --input: 342 20% 30%;
+  --ring: 38 95% 58%;
+  --chart-1: 38 95% 58%;
+  --chart-2: 347 82% 66%;
+  --chart-3: 158 52% 48%;
+  --chart-4: 18 90% 60%;
+  --chart-5: 48 95% 74%;
+  --sidebar-background: 342 38% 8%;
+  --sidebar-foreground: 38 45% 90%;
+  --sidebar-accent: 342 24% 17%;
+  --sidebar-accent-foreground: 38 55% 94%;
+  --sidebar-border: 342 22% 19%;
 }
 
 @layer base {
@@ -111,14 +118,16 @@
 
 @layer base {
   :root {
-    --tone-gold: 43 92% 54%;
-    --tone-pink: 300 85% 62%;
-    --tone-blue: 196 95% 55%;
-    --tone-green: 265 85% 66%;
+    --tone-gold: 40 96% 56%;
+    --tone-pink: 344 70% 40%;
+    --tone-blue: 18 84% 41%;
+    --tone-green: 156 56% 48%;
     --aurora-a: 0.10;
     --aurora-b: 0.07;
   }
   .dark {
+    --tone-pink: 347 82% 70%;
+    --tone-blue: 20 92% 62%;
     --aurora-a: 0.16;
     --aurora-b: 0.10;
   }
@@ -444,4 +453,43 @@
   .bg-card.border:hover, .tile:hover, .stat-tile:hover {
     border-color: hsl(var(--primary) / 0.8) !important;
   }
+}
+
+/* The bar theme: a wine-cellar menu, and one or two full-colour tiles per page for the numbers that matter most. */
+@layer components {
+  /* Always dark, so its own light-on-dark tokens apply to everything inside. */
+  .side-cellar {
+    --foreground: 38 60% 95%; --muted-foreground: 34 38% 82%; --muted: 344 42% 28%; --border: 344 34% 34%; --background: 344 55% 14%;
+    --primary: 40 96% 60%; --primary-foreground: 344 60% 10%; --secondary: 40 96% 60%;
+    color: hsl(var(--foreground));
+    background-color: hsl(344 58% 13%) !important;
+    background-image: radial-gradient(circle at 100% 0%, hsl(28 80% 34% / 0.55), transparent 46%), linear-gradient(170deg, hsl(344 66% 24%), hsl(340 58% 11%) 70%);
+  }
+  .side-cellar .nav-item { padding-block: 0.3rem; }
+
+  .tile-cellar.tile-cellar.tile-cellar, .tile-gold.tile-gold.tile-gold { border-color: transparent !important; box-shadow: 0 14px 30px -18px hsl(344 60% 20% / 0.9) !important; }
+  .tile-cellar.tile-cellar.tile-cellar { color: #fff; background: radial-gradient(circle at 94% 6%, hsl(30 92% 50% / 0.6), transparent 48%), linear-gradient(135deg, hsl(344 74% 30%), hsl(340 68% 19%)) !important; }
+  .tile-gold.tile-gold.tile-gold { color: hsl(344 60% 11%); background: linear-gradient(135deg, hsl(46 100% 66%), hsl(34 98% 56%)) !important; }
+  :is(.tile-cellar, .tile-gold) :is(.text-muted-foreground, .text-foreground) { color: inherit; }
+  .stat-tile.tile-cellar :is(.stat-label, .stat-value, .stat-sub) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+
+  /* Wine and Aperol tabs are too dark for black text in the light theme. */
+  html:not(.dark) :is([data-tone='pink'], [data-tone='blue']) [role='tab'][data-state='active'] { color: #fff !important; }
+}
+
+/* Phones and tablets: less padding, and icon-only buttons in page headers. */
+@media (max-width: 1023px) {
+  .animate-rise { animation: none; }
+  main > div > .p-6 { padding: 0.75rem !important; }
+  /* The headers hold filters and tiles, so on a small screen they scroll away with the page. */
+  main > div > .p-6 > .sticky.-mx-6 { position: static; margin: -0.75rem -0.75rem 0 !important; padding: 0.75rem !important; }
+  main [role='tabpanel'].-mx-6 { margin-inline: -0.75rem !important; }
+}
+@media (max-width: 639px) {
+  /* Phones zoom into boxes with smaller text. */
+  input, select, textarea { font-size: 16px !important; }
+  main > div > .p-6 > .sticky :is(button, a):has(> svg):not(.rounded-full):not([role='tab']):not([role='combobox']) {
+    font-size: 0; width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; gap: 0;
+  }
+  main > div > .p-6 > .sticky :is(button, a):not(.rounded-full):not([role='tab']):not([role='combobox']) > svg { width: 1.25rem; height: 1.25rem; margin: 0; }
 }

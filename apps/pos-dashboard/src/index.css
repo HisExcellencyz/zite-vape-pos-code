@@ -18,48 +18,50 @@
     --shadow-xl: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) rgb(var(--shadow-rgb) / var(--shadow-opacity)), var(--shadow-x) calc(var(--shadow-y) * 2) calc(var(--shadow-blur) * 5) calc(var(--shadow-spread) - 1px) rgb(var(--shadow-rgb) / var(--shadow-opacity));
     --shadow-2xl: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) rgb(var(--shadow-rgb) / calc(var(--shadow-opacity) * 2.5));
 
-    --background: 60 33% 97%;
-    --foreground: 140 30% 12%;
+    /* Market stall: leaf green to act, mango to notice, berry for losses, on a pale melon background. */
+    --background: 78 52% 96%;
+    --foreground: 155 45% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 140 30% 12%;
+    --card-foreground: 155 45% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 140 30% 12%;
+    --popover-foreground: 155 45% 11%;
 
-    --primary: 125 55% 33%;
+    --primary: 152 68% 28%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 90 40% 92%;
-    --secondary-foreground: 125 50% 22%;
+    --secondary: 88 55% 89%;
+    --secondary-foreground: 152 60% 18%;
 
-    --muted: 75 25% 93%;
-    --muted-foreground: 140 10% 40%;
+    --muted: 78 32% 91%;
+    --muted-foreground: 155 14% 34%;
 
-    --accent: 26 95% 53%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 38 100% 56%;
+    --accent-foreground: 24 75% 13%;
 
-    --destructive: 2 75% 50%;
+    --destructive: 345 76% 44%;
     --destructive-foreground: 0 0% 100%;
+    --warn: 26 92% 36%;
 
-    --border: 80 18% 86%;
-    --input: 80 18% 84%;
-    --ring: 125 55% 33%;
+    --border: 84 28% 82%;
+    --input: 84 24% 76%;
+    --ring: 152 68% 28%;
 
-    --chart-1: 125 55% 38%;
-    --chart-2: 26 95% 53%;
-    --chart-3: 84 65% 45%;
-    --chart-4: 4 78% 52%;
-    --chart-5: 45 95% 52%;
+    --chart-1: 152 60% 38%;
+    --chart-2: 34 98% 54%;
+    --chart-3: 345 76% 54%;
+    --chart-4: 84 62% 46%;
+    --chart-5: 192 68% 44%;
 
-    --sidebar-background: 125 45% 18%;
-    --sidebar-foreground: 80 30% 92%;
-    --sidebar-primary: 26 95% 53%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 125 40% 26%;
+    --sidebar-background: 158 70% 15%;
+    --sidebar-foreground: 84 60% 94%;
+    --sidebar-primary: 42 100% 60%;
+    --sidebar-primary-foreground: 24 75% 13%;
+    --sidebar-accent: 154 48% 24%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 125 35% 24%;
-    --sidebar-ring: 26 95% 53%;
+    --sidebar-border: 154 42% 28%;
+    --sidebar-ring: 42 100% 60%;
 
     --radius: 0.75rem;
 
@@ -74,29 +76,31 @@
   }
 
   .dark {
-    --background: 140 20% 7%;
-    --foreground: 80 25% 92%;
-    --card: 140 18% 10%;
-    --card-foreground: 80 25% 92%;
-    --popover: 140 18% 10%;
-    --popover-foreground: 80 25% 92%;
-    --primary: 125 50% 45%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 135 18% 16%;
-    --secondary-foreground: 90 35% 85%;
-    --muted: 135 15% 15%;
-    --muted-foreground: 90 10% 62%;
-    --accent: 26 95% 55%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 2 70% 52%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 135 14% 20%;
-    --input: 135 14% 22%;
-    --ring: 125 50% 45%;
-    --sidebar-background: 140 25% 5%;
-    --sidebar-foreground: 80 25% 90%;
-    --sidebar-accent: 135 20% 14%;
-    --sidebar-border: 135 18% 14%;
+    --background: 160 38% 7%;
+    --foreground: 84 40% 93%;
+    --card: 158 32% 11%;
+    --card-foreground: 84 40% 93%;
+    --popover: 158 32% 12%;
+    --popover-foreground: 84 40% 93%;
+    --primary: 142 58% 52%;
+    --primary-foreground: 158 70% 8%;
+    --secondary: 156 30% 18%;
+    --secondary-foreground: 84 48% 88%;
+    --muted: 156 24% 16%;
+    --muted-foreground: 90 16% 70%;
+    --accent: 38 100% 58%;
+    --accent-foreground: 24 75% 13%;
+    --destructive: 348 85% 66%;
+    --destructive-foreground: 345 70% 10%;
+    --warn: 38 100% 62%;
+    --border: 156 24% 21%;
+    --input: 156 22% 28%;
+    --ring: 142 58% 52%;
+    --chart-1: 142 58% 52%;
+    --sidebar-background: 160 48% 6%;
+    --sidebar-foreground: 84 40% 92%;
+    --sidebar-accent: 156 32% 15%;
+    --sidebar-border: 156 28% 17%;
   }
 }
 
@@ -110,6 +114,20 @@
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
   }
+  /* Phones zoom into boxes with smaller text. */
+  @media (max-width: 639px) {
+    input, select, textarea { font-size: 16px !important; }
+  }
+}
+
+@layer components {
+  .side-fresh { background: linear-gradient(170deg, hsl(152 68% 24%), hsl(158 70% 13%) 60%, hsl(168 72% 11%)); }
+  .dark .side-fresh { background: linear-gradient(170deg, hsl(156 45% 12%), hsl(160 48% 6%)); }
+  /* The page's most important number. */
+  .tile-hero { background: radial-gradient(circle at 92% 8%, hsl(84 70% 48% / 0.55), transparent 45%), linear-gradient(135deg, hsl(152 72% 25%), hsl(168 78% 22%)); }
+  .tile-warm { background: linear-gradient(135deg, hsl(44 100% 62%), hsl(32 100% 58%)); }
+  .tile-loss { background: linear-gradient(135deg, hsl(var(--card)), hsl(var(--destructive) / 0.1)); border-color: hsl(var(--destructive) / 0.35); }
+  .text-warn { color: hsl(var(--warn)); }
 }
 
 @media print {

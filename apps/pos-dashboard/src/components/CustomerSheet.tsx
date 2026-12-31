@@ -53,7 +53,7 @@ export default function CustomerSheet({ customer, onClose, onChanged, onPay }: {
               {entries.map((e) => (
                 <div key={e.id} className="flex items-center justify-between p-3 text-sm">
                   <div><p className="font-semibold">{e.label}</p><p className="text-xs text-muted-foreground">{fmtDateTime(e.date)}</p></div>
-                  <span className={cn('font-bold', e.type === 'payment' ? 'text-primary' : 'text-accent')}>{e.type === 'payment' ? '−' : '+'}{kes(e.amount)}</span>
+                  <span className={cn('font-bold', e.type === 'payment' ? 'text-primary' : 'text-warn')}>{e.type === 'payment' ? '−' : '+'}{kes(e.amount)}</span>
                 </div>
               ))}
             </div>

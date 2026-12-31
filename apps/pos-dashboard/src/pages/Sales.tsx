@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Search, ReceiptText, ArrowUpDown } from 'lucide-react';
+import { Search, ArrowUpDown } from 'lucide-react';
 import { useDebounce } from 'use-debounce';
 import { getSales, type GetSalesOutputType } from '../functions/getSales.functions';
 import { getSaleItems, type GetSaleItemsOutputType } from '../functions/getSaleItems.functions';
@@ -14,7 +14,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@project/component
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { salesQuery } from '../lib/queries';
-import { PageHeader, EmptyState } from '../components/Common';
+import { PageHeader, EmptyState, RowCard } from '../components/Common';
+import { SalesIcon } from '../components/AppIcons';
 import { kes, qty, fmtDateTime, errMsg } from '../lib/format';
 import ImportExport from '../components/ImportExport';
 
@@ -86,7 +87,7 @@ export default function Sales() {
 
   return (
     <div>
-      <PageHeader title="Sales History" subtitle={data ? `${data.total} sales` : 'Every completed transaction'}
+      <PageHeader icon={SalesIcon} title="Sales History" subtitle={data ? `${data.total} sales` : 'Every completed transaction'}
         actions={<ImportExport entity="Sales" headers={['Receipt Number', 'Sale Date', 'Customer', 'Payment Method', 'Total Amount']} getRows={exportRows} />} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative min-w-[220px] flex-1">
@@ -94,18 +95,21 @@ export default function Sales() {
           <Input className="pl-9" placeholder="Search by customer or receipt #" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Select value={method} onValueChange={setMethod}>
-          <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-44"><SelectValue /></SelectTrigger>
           <SelectContent>{['all', 'Cash', 'Mobile Payment', 'Store Credit'].map((m) => <SelectItem key={m} value={m}>{m === 'all' ? 'All payments' : m}</SelectItem>)}</SelectContent>
         </Select>
-        <div className="w-40"><DatePicker value={from} onChange={setFrom} /></div>
-        <div className="w-40"><DatePicker value={to} onChange={setTo} /></div>
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><DatePicker value={from} onChange={setFrom} /></div>
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><DatePicker value={to} onChange={setTo} /></div>
         {(from || to) && <Button variant="ghost" size="sm" onClick={() => { setFrom(undefined); setTo(undefined); }}>Clear dates</Button>}
       </div>
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         {!data ? <div className="space-y-2 p-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10" />)}</div> : data.sales.length === 0 ? (
-          <EmptyState icon={<ReceiptText className="h-6 w-6" />} title="No sales found" text="Completed sales from the Point of Sale appear here." />
-        ) : (
-          <Table>
+          <EmptyState icon={<SalesIcon className="h-12 w-12" />} title="No sales found" text="Completed sales from the Point of Sale appear here." />
+        ) : (<>
+          <div className="divide-y md:hidden">
+            {data.sales.map((s) => <RowCard key={s.id} onClick={() => setOpen(s)} title={`#${s.receiptNumber} · ${s.customerName}`} sub={fmtDateTime(s.saleDate)} value={kes(s.totalAmount)} note={s.paymentMethod === 'Store Credit' ? <b className="text-warn">Store Credit</b> : s.paymentMethod} />)}
+          </div>
+          <Table className="hidden md:table">
             <TableHeader><TableRow>
               <TableHead>Receipt</TableHead>
               <TableHead><button className="flex items-center gap-1" onClick={() => setDir(dir === 'desc' ? 'asc' : 'desc')}>Date / Time<ArrowUpDown className="h-3 w-3" /></button></TableHead>
@@ -123,7 +127,7 @@ export default function Sales() {
               ))}
             </TableBody>
           </Table>
-        )}
+        </>)}
       </div>
       <div className="mt-3 flex items-center justify-end gap-2 text-sm">
         <span className="text-muted-foreground">Page {page + 1} of {pages}</span>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import { Pencil, Trash2, Plus, Truck, Check, X } from 'lucide-react';
 import { saveUnit } from '../functions/saveUnit.functions';
 import { deleteUnit } from '../functions/deleteUnit.functions';
@@ -10,8 +11,11 @@ import { Input } from '@project/components/ui/input';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@project/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import ProductDialog from './ProductDialog';
-import ReceiveStockDialog from './ReceiveStockDialog';
-import { kes, qty, errMsg, parseQty } from '../lib/format';
+import PurchaseDialog from './PurchaseDialog';
+import CostEditor from './CostEditor';
+import { kes, qty, errMsg, parseQty, fmtDate } from '../lib/format';
+import { inUnits, productUnits } from '../lib/units';
+import { useAccess } from '../lib/access';
 import { ProductThumb } from './ViewToggle';
 
 /** Quick presets. Box sizes come from the product's existing Box unit (or a 10-unit default you can edit). */
@@ -46,7 +50,9 @@ function UnitRow({ draft, baseUnit, onSave, onCancel }: { draft: Draft; baseUnit
 export default function ProductSheet({ product, onClose, onChanged }: { product: Product | null; onClose: () => void; onChanged: () => void }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
-  const [receiveOpen, setReceiveOpen] = useState(false);
+  const [buyOpen, setBuyOpen] = useState(false);
+  const { can } = useAccess();
+  const nav = useNavigate();
   const [confirm, setConfirm] = useState(false);
   const [preset, setPreset] = useState<Draft | null>(null);
 
@@ -79,15 +85,35 @@ export default function ProductSheet({ product, onClose, onChanged }: { product:
           <SheetHeader><SheetTitle className="font-display text-2xl">{product.productName}</SheetTitle></SheetHeader>
           <p className="text-sm text-muted-foreground">{product.sku} · {product.category}</p>
           <div className="mt-4 grid grid-cols-3 gap-2 text-sm">
-            <div className="rounded-lg bg-secondary p-3"><p className="text-xs text-muted-foreground">Stock</p><p className="font-bold">{qty(product.currentStock, product.baseUnit)}</p></div>
-            <div className="rounded-lg bg-secondary p-3"><p className="text-xs text-muted-foreground">Cost / {product.baseUnit}</p><p className="font-bold">{kes(product.costPrice)}</p></div>
+            <div className="tile-hero rounded-lg p-3 text-white"><p className="text-xs opacity-90">Stock</p><p className="font-bold">{qty(product.currentStock, product.baseUnit)}</p><p className="text-xs opacity-90">{inUnits(product.currentStock, product)}</p></div>
+            <div className="rounded-lg bg-secondary p-3"><p className="text-xs text-muted-foreground">Average cost / {product.baseUnit}</p><p className="font-bold">{kes(product.costPrice)}</p></div>
             <div className="rounded-lg bg-secondary p-3"><p className="text-xs text-muted-foreground">Reorder at</p><p className="font-bold">{qty(product.reorderThreshold)}</p></div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={() => setReceiveOpen(true)}><Truck className="mr-2 h-4 w-4" />Receive stock</Button>
+            {can('purchases', 'create') && <Button size="sm" onClick={() => setBuyOpen(true)}><Truck className="mr-2 h-4 w-4" />Buy more</Button>}
             <Button size="sm" variant="outline" onClick={() => setEditOpen(true)}><Pencil className="mr-2 h-4 w-4" />Edit</Button>
             <Button size="sm" variant="outline" className="text-destructive" onClick={() => setConfirm(true)}><Trash2 className="mr-2 h-4 w-4" />Delete</Button>
           </div>
+
+          {product.onOrder > 0 && <button className="mt-3 w-full rounded-lg bg-accent p-2.5 text-left text-sm font-semibold text-accent-foreground" onClick={() => nav({ to: '/purchases' })}>{qty(product.onOrder, product.baseUnit)} on the way. Tap to see the purchase.</button>}
+
+          <h3 className="mb-2 mt-6 text-lg font-semibold">Units of Measurement</h3>
+          <div className="flex flex-wrap gap-2 text-sm">
+            {productUnits(product).map((u) => <span key={u.level} className="rounded-full border px-3 py-1"><b>{u.name}</b>{u.size !== 1 && ` = ${qty(u.size, product.baseUnit)}`}</span>)}
+          </div>
+
+          <h3 className="mb-2 mt-6 text-lg font-semibold">Batches in Stock</h3>
+          {product.batches.length === 0 ? <p className="text-sm text-muted-foreground">No stock right now.</p> : (
+            <div className="divide-y rounded-lg border">
+              {product.batches.map((b, i) => (
+                <div key={b.id} className="flex items-center justify-between gap-2 p-3 text-sm">
+                  <div className="min-w-0"><p className="font-semibold">#{b.batchNumber} · {qty(b.remaining, product.baseUnit)} left{i === 0 && product.batches.length > 1 && <span className="ml-1.5 text-xs text-primary">sells first</span>}</p>
+                    <p className="truncate text-xs text-muted-foreground">{fmtDate(b.arrivedAt)}{b.supplierName && ` · ${b.supplierName}`}</p></div>
+                  <CostEditor batchId={b.id} cost={b.cost} unit={product.baseUnit} canEdit={can('purchases', 'edit')} onSaved={onChanged} />
+                </div>
+              ))}
+            </div>
+          )}
 
           <h3 className="mb-2 mt-6 text-lg font-semibold">Sell Units</h3>
           <p className="mb-3 text-xs text-muted-foreground">Sell the same product in as many units as you like — boxes, fractions of boxes, kilograms, fractions of a kilogram or pieces. Set how many {product.baseUnit} each contains and its price.</p>
@@ -116,7 +142,7 @@ export default function ProductSheet({ product, onClose, onChanged }: { product:
             )}
           </div>
           <ProductDialog open={editOpen} product={product} onClose={() => setEditOpen(false)} onSaved={onChanged} />
-          <ReceiveStockDialog open={receiveOpen} products={[product]} defaultProductId={product.id} onClose={() => setReceiveOpen(false)} onSaved={onChanged} />
+          <PurchaseDialog open={buyOpen} defaultProductId={product.id} onClose={() => setBuyOpen(false)} onSaved={onChanged} />
           <AlertDialog open={confirm} onOpenChange={setConfirm}>
             <AlertDialogContent>
               <AlertDialogHeader><AlertDialogTitle>Delete {product.productName}?</AlertDialogTitle>

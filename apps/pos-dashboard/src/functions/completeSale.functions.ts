@@ -1,7 +1,8 @@
 import { z } from 'zod/v3';
 import { signedInFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { one, num, getInventoryRow, setStock } from '../lib/server';
+import { one, num } from '../lib/server';
+import { applyPlan, planStock } from '../lib/batches.server';
 import { assertFruit } from '../lib/fruitAccess.server';
 
 const fail = (msg: string) => new ZiteError({ code: 'BAD_REQUEST', message: msg, userFacingMessage: msg });
@@ -37,17 +38,16 @@ export const completeSale = signedInFn({
       lines.push({ unit: u, productId, quantity: it.quantity, base, price: num(u.sellingPrice) });
     }
 
-    // 2. Validate stock
-    const inv = new Map<string, { stock: number; cost: number; name: string }>();
+    // 2. Check stock and cost it from the oldest batches first
+    const plans = new Map<string, Awaited<ReturnType<typeof planStock>>>();
     for (const [pid, qty] of need) {
-      const [row, p] = await Promise.all([getInventoryRow(pid), zite.produceProducts.findOne({ id: pid })]);
-      const stock = num(row?.currentStock);
-      if (qty > stock + 0.0001) throw fail(`Not enough ${p?.productName ?? 'stock'}: need ${qty} ${p?.baseUnit ?? ''}, have ${stock}.`);
-      inv.set(pid, { stock, cost: num(row?.costPricePerBaseUnit), name: p?.productName ?? '' });
+      const p = await zite.produceProducts.findOne({ id: pid });
+      plans.set(pid, await planStock(pid, qty, p?.productName, p?.baseUnit));
     }
+    const lineCost = (l: (typeof lines)[number]) => Math.round((plans.get(l.productId)!.cost * l.base) / need.get(l.productId)! * 100) / 100;
 
     const total = Math.round(lines.reduce((a, l) => a + l.price * l.quantity, 0) * 100) / 100;
-    const cogs = Math.round(lines.reduce((a, l) => a + l.base * inv.get(l.productId)!.cost, 0) * 100) / 100;
+    const cogs = Math.round([...plans.values()].reduce((a, p) => a + p.cost, 0) * 100) / 100;
 
     // 3. Credit check
     let customer;
@@ -90,10 +90,10 @@ export const completeSale = signedInFn({
         unitPrice: l.price,
         baseQuantity: Math.round(l.base * 1000) / 1000,
         lineTotal: Math.round(l.price * l.quantity * 100) / 100,
-        lineCost: Math.round(l.base * inv.get(l.productId)!.cost * 100) / 100,
+        lineCost: lineCost(l),
       })),
     });
-    for (const [pid, qty] of need) await setStock(pid, inv.get(pid)!.stock - qty);
+    for (const plan of plans.values()) await applyPlan(plan);
 
     if (input.paymentMethod === 'Store Credit' && customer) {
       const owed = num(customer.outstandingDebt);

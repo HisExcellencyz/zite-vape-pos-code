@@ -2,18 +2,20 @@ import { ReactNode, useState } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { useAuth, logout } from 'zitejs/auth';
 import { syncToGoogleSheets } from '../functions/syncToGoogleSheets.functions';
-import {
-  LayoutDashboard, ShoppingCart, Package, Users, Truck,
-  Receipt, Settings, LogOut, ChevronLeft, ChevronRight, ChevronsUpDown,
-  Wallet, MapPin, Store, Check, Sun, Moon, FileSpreadsheet, Loader2, FileBarChart } from 'lucide-react';
+import { LogOut, ChevronLeft, ChevronRight, ChevronsUpDown, Check, Sun, Moon, Loader2 } from 'lucide-react';
 import { cn } from '@project/components/lib/utils';
 import { Button } from '@project/components/ui/button';
 import { Avatar, AvatarFallback } from '@project/components/ui/avatar';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@project/components/ui/sheet';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel
 } from '@project/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { useConfirm } from './DialogKit';
+import {
+  AddressesIcon, ArchiveIcon, CustomersIcon, DashboardIcon, ExpensesIcon, IncomeIcon, InventoryIcon, MoreIcon, PosIcon, ReportsIcon,
+  SettingsIcon, SuppliersIcon, type BarIcon,
+} from './BarIcons';
 import { usePermissions } from '../hooks/usePermissions';
 import { useBranch } from '../hooks/useBranch';
 import { useTheme } from '../hooks/useTheme';
@@ -22,25 +24,26 @@ import { BRAND_BADGE } from '../lib/brand';
 const DEFAULT_LOGO = BRAND_BADGE;
 
 // `area` links each menu item to the permission matrix on the Users page.
-// `alt` is an extra area that also shows the item. `tone` colours the item.
-const navGroups: { title: string; items: { to: string; icon: any; label: string; area: string; alt?: string; tone: string }[] }[] = [
+// `alt` is an extra area that also shows the item. `tone` colours the item. `main` puts it in the phone's bottom bar.
+type NavItem = { to: string; icon: BarIcon; label: string; area: string; alt?: string; tone: string; main?: boolean };
+const navGroups: { title: string; items: NavItem[] }[] = [
   { title: 'Overview', items: [
-    { to: '/', icon: LayoutDashboard, label: 'Dashboard', area: 'reports', tone: 'gold' },
-    { to: '/pos', icon: ShoppingCart, label: 'POS', area: 'pos', tone: 'blue' },
+    { to: '/', icon: DashboardIcon, label: 'Dashboard', area: 'reports', tone: 'gold', main: true },
+    { to: '/pos', icon: PosIcon, label: 'POS', area: 'pos', tone: 'blue', main: true },
   ] },
   { title: 'Money', items: [
-    { to: '/income', icon: Receipt, label: 'Income', area: 'income', tone: 'green' },
-    { to: '/expenses', icon: Wallet, label: 'Expenses', area: 'expenses', alt: 'purchases', tone: 'pink' },
-    { to: '/reports', icon: FileBarChart, label: 'Reports', area: 'dailyReports', tone: 'blue' },
+    { to: '/income', icon: IncomeIcon, label: 'Income', area: 'income', tone: 'green', main: true },
+    { to: '/expenses', icon: ExpensesIcon, label: 'Expenses', area: 'expenses', alt: 'purchases', tone: 'pink' },
+    { to: '/reports', icon: ReportsIcon, label: 'Reports', area: 'dailyReports', tone: 'blue' },
   ] },
   { title: 'Stock & people', items: [
-    { to: '/inventory', icon: Package, label: 'Inventory', area: 'inventory', tone: 'blue' },
-    { to: '/customers', icon: Users, label: 'Customers', area: 'customers', tone: 'gold' },
-    { to: '/suppliers', icon: Truck, label: 'Suppliers', area: 'suppliers', tone: 'pink' },
-    { to: '/addresses', icon: MapPin, label: 'Addresses', area: 'addresses', tone: 'green' },
+    { to: '/inventory', icon: InventoryIcon, label: 'Inventory', area: 'inventory', tone: 'blue', main: true },
+    { to: '/customers', icon: CustomersIcon, label: 'Customers', area: 'customers', tone: 'gold' },
+    { to: '/suppliers', icon: SuppliersIcon, label: 'Suppliers', area: 'suppliers', tone: 'pink' },
+    { to: '/addresses', icon: AddressesIcon, label: 'Addresses', area: 'addresses', tone: 'green' },
   ] },
   { title: 'Admin', items: [
-    { to: '/settings', icon: Settings, label: 'Settings', area: 'settings', tone: 'gold' },
+    { to: '/settings', icon: SettingsIcon, label: 'Settings', area: 'settings', tone: 'gold' },
   ] },
 ];
 
@@ -52,6 +55,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const { can, roleName } = usePermissions();
   const { branches, currentBranch, setCurrentBranchId } = useBranch();
   const [collapsed, setCollapsed] = useState(false);
+  const [more, setMore] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const { theme, toggle } = useTheme();
   const location = useLocation();
@@ -60,22 +64,29 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const groups = navGroups.map(g => ({ ...g, items: g.items.filter(visible) })).filter(g => g.items.length);
   const outletLogo = currentBranch?.logoUrl || DEFAULT_LOGO;
   const outletBadge = currentBranch?.badgeUrl || outletLogo;
-  const outletName = currentBranch?.branchName || 'Uptown Drinks O’Clock';
+  const outletName = currentBranch?.branchName || 'Uptown Drinks O\u2019Clock';
   const canArchive = can('archive', 'view');
   const initial = (user?.firstName?.[0] || user?.email?.[0] || 'U').toUpperCase();
+
+  const items = allItems.filter(visible);
+  const mainItems = items.filter(i => i.main), restItems = items.filter(i => !i.main);
+  const isOn = (to: string) => (to === '/' ? location.pathname === '/' : location.pathname.startsWith(to));
+  const tab = 'flex h-14 flex-1 items-center justify-center rounded-2xl';
+  const tabOn = 'bg-primary/20 ring-2 ring-primary';
+  const moreTile = 'flex flex-col items-center gap-1.5 rounded-2xl border bg-card p-3 text-center text-xs font-semibold';
 
   const confirm = useConfirm();
   const handleArchive = async () => {
     if (archiving) return;
     if (!(await confirm({
       title: 'Archive to Google Sheets now?',
-      description: 'All data is copied to the archive sheet. Sales, purchases, expenses and income older than 3 months are then removed from the app.',
+      description: 'All data is copied to the archive sheet. Nothing is removed from the app unless the database is at least 90% full; only then are sales, purchases, expenses and income older than 3 months removed.',
       confirmLabel: 'Archive now',
     }))) return;
     setArchiving(true);
     try {
       const res = await syncToGoogleSheets({ data: {} });
-      toast.success(res.message);
+      toast.success(res.message, { duration: 10000 });
     } catch (e: any) {
       toast.error(e.message || 'Archive failed');
     } finally {
@@ -83,12 +94,52 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
     }
   };
 
+  const outletMenu = (
+    <DropdownMenuContent align="start" className="w-64">
+      <DropdownMenuLabel>Outlets</DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      {branches.map(b => (
+        <DropdownMenuItem key={b.id} onClick={() => setCurrentBranchId(b.id)} className="gap-2">
+          <img src={b.badgeUrl || b.logoUrl || DEFAULT_LOGO} alt={b.branchName} className="w-6 h-6 rounded-md bg-white object-contain shrink-0" />
+          <span className="flex-1 truncate">{b.branchName}</span>
+          {b.id === currentBranch?.id && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+        </DropdownMenuItem>
+      ))}
+      {can('settings', 'view') && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link to="/settings" className="gap-2">
+              <SettingsIcon className="w-5 h-5" /> Manage Outlets
+            </Link>
+          </DropdownMenuItem>
+        </>
+      )}
+    </DropdownMenuContent>
+  );
+
   return (
-    <div className="h-screen overflow-hidden flex">
-      {/* Floating glass sidebar */}
+    <div className="h-dvh overflow-hidden flex flex-col lg:flex-row">
+      {/* Phones and tablets: outlet logo on top */}
+      <header className="side-cellar flex shrink-0 items-center gap-2 px-3 py-2 shadow-md lg:hidden">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="flex items-center gap-1.5" title={branches.length > 1 ? `${outletName}: switch outlet` : outletName}>
+              <span className="rounded-xl bg-white px-2 py-1"><img src={outletLogo} alt={outletName} className="h-8 max-w-[11rem] object-contain" /></span>
+              <ChevronsUpDown className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          {outletMenu}
+        </DropdownMenu>
+        <span className="flex-1" />
+        {archiving && <Loader2 className="h-6 w-6 animate-spin" aria-label="Archiving" />}
+        <button onClick={toggle} className="flex h-10 w-10 items-center justify-center rounded-xl" aria-label="Toggle light / dark mode">{theme === 'dark' ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}</button>
+      </header>
+
+      {/* Larger screens: floating cellar sidebar */}
       <aside
         className={cn(
-          'glass m-3 mr-0 flex flex-col rounded-2xl border border-border/60 shadow-[0_20px_50px_-30px_hsl(var(--primary)/0.55)] transition-[width] duration-300',
+          'side-cellar m-3 mr-0 hidden flex-col rounded-2xl shadow-[0_20px_50px_-30px_hsl(344_60%_20%)] transition-[width] duration-300 lg:flex',
           collapsed ? 'w-[4.25rem]' : 'w-64'
         )}
       >
@@ -96,55 +147,35 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
         <div className="p-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className={cn('group flex w-full items-center gap-1.5 rounded-xl transition-colors hover:bg-muted/70', collapsed ? 'justify-center p-0' : 'p-0 pr-1')} title={branches.length > 1 ? `${outletName} — switch outlet` : outletName}>
+              <button className={cn('group flex w-full items-center gap-1.5 rounded-xl transition-colors hover:bg-muted/70', collapsed ? 'justify-center p-0' : 'p-0 pr-1')} title={branches.length > 1 ? `${outletName}: switch outlet` : outletName}>
                 <div className={cn('min-w-0 flex-1 rounded-xl bg-white shadow-md', collapsed ? 'p-1' : 'p-2')}>
                   <img src={collapsed ? outletBadge : outletLogo} alt={outletName} className={cn('w-full object-contain', collapsed ? 'h-9' : 'h-14')} />
                 </div>
                 {!collapsed && <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-64">
-              <DropdownMenuLabel>Outlets</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {branches.map(b => (
-                <DropdownMenuItem key={b.id} onClick={() => setCurrentBranchId(b.id)} className="gap-2">
-                  <img src={b.badgeUrl || b.logoUrl || DEFAULT_LOGO} alt={b.branchName} className="w-6 h-6 rounded-md bg-white object-contain shrink-0" />
-                  <span className="flex-1 truncate">{b.branchName}</span>
-                  {b.id === currentBranch?.id && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
-                </DropdownMenuItem>
-              ))}
-              {can('settings', 'view') && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to="/settings" className="gap-2">
-                      <Settings className="w-4 h-4" /> Manage Outlets
-                    </Link>
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
+            {outletMenu}
           </DropdownMenu>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 pb-3 space-y-4">
+        <nav className="flex-1 overflow-y-auto px-3 pb-3 space-y-3">
           {groups.map(g => (
             <div key={g.title} className="space-y-1">
               {!collapsed
-                ? <p className="px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/70">{g.title}</p>
+                ? <p className="px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/80">{g.title}</p>
                 : <div className="mx-auto h-px w-6 bg-border" />}
               {g.items.map(item => (
                 <Link
                   key={item.to}
                   to={item.to as '/'}
                   activeOptions={{ exact: item.to === '/' }}
-                  data-tone={item.tone}
-                  title={collapsed ? item.label : undefined}
+                  data-tone="gold"
+                  title={item.label}
                   className={cn('nav-item', collapsed && 'justify-center px-0')}
                   activeProps={{ className: 'is-active' }}
                 >
-                  <item.icon className="w-[18px] h-[18px] shrink-0" />
+                  <item.icon className="h-8 w-8 shrink-0" />
                   {!collapsed && <span className="truncate">{item.label}</span>}
                 </Link>
               ))}
@@ -155,17 +186,15 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
         {/* Archive */}
         {canArchive && (
           <div className="px-3 pb-2">
-            <Button
-              variant="secondary"
-              size={collapsed ? 'icon' : 'sm'}
+            <button
               onClick={handleArchive}
               disabled={archiving}
-              className={cn(collapsed ? 'w-10 h-10 mx-auto flex' : 'w-full h-9')}
-              title="Copy all data to your Google Sheet; transactions older than 3 months are then removed from the app"
+              className={cn('flex w-full items-center gap-3 rounded-xl bg-muted py-1 text-sm font-semibold transition hover:brightness-125 disabled:opacity-60', collapsed ? 'justify-center' : 'px-3')}
+              title="Copy all data to your Google Sheet. Old records are removed only when the database is almost full."
             >
-              {archiving ? <Loader2 className="animate-spin" /> : <FileSpreadsheet />}
-              {!collapsed && (archiving ? 'Archiving…' : 'Archive Now')}
-            </Button>
+              {archiving ? <Loader2 className="h-8 w-8 animate-spin p-1" /> : <ArchiveIcon className="h-8 w-8 shrink-0" />}
+              {!collapsed && (archiving ? 'Archiving...' : 'Archive Now')}
+            </button>
           </div>
         )}
 
@@ -175,7 +204,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
             <DropdownMenuTrigger asChild>
               <button className={cn('flex items-center gap-2 min-w-0 rounded-lg p-1 hover:bg-muted/70 transition-colors', !collapsed && 'flex-1')}>
                 <Avatar className="w-8 h-8 ring-2 ring-primary/30">
-                  <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-primary-foreground text-xs font-bold">{initial}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">{initial}</AvatarFallback>
                 </Avatar>
                 {!collapsed && (
                   <span className="text-left min-w-0">
@@ -193,19 +222,39 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="ghost" size="icon" onClick={toggle} className="h-8 w-8 shrink-0" title="Toggle light / dark mode">
+          <Button variant="ghost" size="icon" onClick={toggle} className="h-8 w-8 shrink-0 hover:bg-muted hover:text-foreground" title="Toggle light / dark mode">
             {theme === 'dark' ? <Sun /> : <Moon />}
           </Button>
-          <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="h-8 w-8 shrink-0" title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+          <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="h-8 w-8 shrink-0 hover:bg-muted hover:text-foreground" title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
             {collapsed ? <ChevronRight /> : <ChevronLeft />}
           </Button>
         </div>
       </aside>
 
       {/* Main content */}
-      <main data-tone={toneFor(location.pathname)} className="flex-1 min-w-0 h-screen overflow-y-auto">
+      <main data-tone={toneFor(location.pathname)} className="flex-1 min-w-0 min-h-0 overflow-y-auto">
         <div key={location.pathname} className={cn('animate-rise min-h-full', landing && 'landing')}>{children}</div>
       </main>
+
+      {/* Phones and tablets: icons at the bottom, everything else under More */}
+      <nav className="relative z-30 flex shrink-0 gap-1 border-t bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(60_10_30/0.18)] lg:hidden" aria-label="Main">
+        {mainItems.map(item => (
+          <Link key={item.to} to={item.to as '/'} aria-label={item.label} title={item.label} className={cn(tab, isOn(item.to) ? tabOn : 'opacity-85')}><item.icon className="h-9 w-9" /></Link>
+        ))}
+        <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, restItems.some(i => isOn(i.to)) ? tabOn : 'opacity-85')}><MoreIcon className="h-9 w-9" /></button>
+      </nav>
+      <Sheet open={more} onOpenChange={setMore}>
+        <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl">
+          <SheetHeader><SheetTitle className="truncate">{user?.firstName || 'More'}</SheetTitle><SheetDescription className="truncate">{roleName || user?.email}</SheetDescription></SheetHeader>
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            {restItems.map(item => (
+              <Link key={item.to} to={item.to as '/'} onClick={() => setMore(false)} className={cn(moreTile, isOn(item.to) && 'ring-2 ring-primary')}><item.icon className="h-11 w-11" />{item.label}</Link>
+            ))}
+            {canArchive && <button className={moreTile} disabled={archiving} onClick={() => { setMore(false); handleArchive(); }}><ArchiveIcon className="h-11 w-11" />Archive Now</button>}
+            <button className={cn(moreTile, 'text-destructive')} onClick={() => logout()}><LogOut className="h-11 w-11 p-1.5" />Sign Out</button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

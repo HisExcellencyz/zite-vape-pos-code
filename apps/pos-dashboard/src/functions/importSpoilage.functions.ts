@@ -1,7 +1,8 @@
 import { z } from 'zod/v3';
 import { signedInFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { num, getInventoryRow, setStock } from '../lib/server';
+import { applyPlan, planStock } from '../lib/batches.server';
+import { errMsg } from '../lib/format';
 
 const REASONS = ['Spoilage', 'Transit Damage', 'Over-ripe'] as const;
 
@@ -23,16 +24,15 @@ export const importSpoilage = signedInFn({
       const line = `Row ${i + 2}`;
       if (!p) { problems.push(`${line}: product not found`); continue; }
       if (!(r.quantity > 0)) { problems.push(`${line}: quantity must be above 0`); continue; }
-      const inv = await getInventoryRow(p.id);
-      const stock = num(inv?.currentStock);
-      if (r.quantity > stock + 0.0001) { problems.push(`${line}: only ${stock} ${p.baseUnit ?? ''} of ${p.productName} in stock`); continue; }
+      let plan: Awaited<ReturnType<typeof planStock>>;
+      try { plan = await planStock(p.id, r.quantity, p.productName, p.baseUnit); } catch (e) { problems.push(`${line}: ${errMsg(e)}`); continue; }
       const reason = (REASONS as readonly string[]).includes(r.reason) ? (r.reason as (typeof REASONS)[number]) : 'Spoilage';
       const date = /^\d{4}-\d{2}-\d{2}/.test(r.date) ? r.date.slice(0, 10) : new Date().toISOString().slice(0, 10);
       await zite.spoilageLog.create({ record: {
         date, product: p.id, quantityLost: r.quantity, reason,
-        lostValue: Math.round(r.quantity * num(inv?.costPricePerBaseUnit) * 100) / 100, loggedBy: context.user.id,
+        lostValue: plan.cost, loggedBy: context.user.id,
       } });
-      await setStock(p.id, stock - r.quantity);
+      await applyPlan(plan);
       created++;
     }
     return { created, skipped: input.rows.length - created, problems: problems.slice(0, 20) };

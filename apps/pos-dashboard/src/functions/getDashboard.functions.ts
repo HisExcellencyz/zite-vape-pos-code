@@ -10,7 +10,8 @@ export const getDashboard = signedInFn({
   .validator(z.object({ from: z.string(), to: z.string() }))
   .handler(async ({ data: input }) => {
     const p = [input.from, input.to];
-    const [pl, sp, units, products, inv, customers] = await Promise.all([
+    const [value, pl, sp, units, products, inv, customers] = await Promise.all([
+      zite.sql({ query: `SELECT COALESCE(SUM("quantityRemaining" * "costPerBaseUnit"),0) AS v, COUNT(*) AS n FROM "StockBatches" WHERE "status" = 'In Stock'`, params: [] }),
       zite.sql({
         query: `SELECT COALESCE(SUM("totalAmount"),0) AS r, COALESCE(SUM("costOfGoods"),0) AS c, COUNT(*) AS n
           FROM "ProduceSales" WHERE "saleDate" >= $1::timestamptz AND "saleDate" < $2::timestamptz`,
@@ -51,6 +52,8 @@ export const getDashboard = signedInFn({
       cogs: num(pl.rows[0]?.c),
       spoilage: num(sp.rows[0]?.v),
       saleCount: num(pl.rows[0]?.n),
+      stockValue: num(value.rows[0]?.v),
+      batchCount: num(value.rows[0]?.n),
       byUnit: units.rows.map((r) => ({ unitName: String(r.u), revenue: num(r.r), quantity: num(r.q) })),
       lowStock,
       aging: buckets,

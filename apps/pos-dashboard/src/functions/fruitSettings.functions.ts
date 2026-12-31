@@ -2,11 +2,25 @@ import { z } from 'zod/v3';
 import { signedInFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { assertFruit, getFruitAccess, saveFruitConfig } from '../lib/fruitAccess.server';
+import { normalizePerms } from '../lib/fruitConfig';
+import { num, one } from '../lib/server';
 
-export const getMyFruitAccess = signedInFn({ method: 'GET', description: "The signed-in user's Fruit POS role and permissions" })
+/** Purchases other people made that this user can confirm, oldest first. */
+async function waitingFor(userId: string) {
+  const { records } = await zite.producePurchases.findAll({ filters: { status: { in: ['Awaiting Arrival', 'Partly Arrived'] } }, sort: [{ field: 'purchaseDate', direction: 'asc' }], limit: 100 });
+  const others = records.filter(p => one(p.createdByUser) !== userId);
+  if (!others.length) return [];
+  const { records: users } = await zite.auth.findAllUsers({ limit: 200 });
+  const nameOf = new Map(users.map(u => [u.id, u.name || u.email]));
+  return others.map(p => ({ id: p.id, purchaseNumber: num(p.purchaseNumber), supplierName: p.supplierName ?? '', createdBy: nameOf.get(one(p.createdByUser) ?? '') ?? 'Someone' }));
+}
+
+export const getMyFruitAccess = signedInFn({ method: 'GET', description: "The signed-in user's Fruit POS role, permissions and the purchases waiting for them to confirm" })
   .handler(async ({ context }) => {
     const a = await getFruitAccess(context.user.id);
-    return { roleName: a.roleName, full: a.full, perms: a.perms };
+    // The alert is an extra: if it fails, the user still gets into the app.
+    const arrivals = a.can('purchases', 'edit') ? await waitingFor(context.user.id).catch((e) => { console.error('Arrivals alert failed', e); return []; }) : [];
+    return { roleName: a.roleName, full: a.full, perms: a.perms, arrivals };
   });
 
 export const getFruitSettings = signedInFn({ method: 'GET', description: 'Fruit POS delivery defaults, riders and commission settings' })
@@ -37,7 +51,7 @@ export const getFruitRoles = signedInFn({ method: 'GET', description: 'Fruit POS
     const a = await assertFruit(context.user.id, 'users', 'view');
     const { records } = await zite.auth.findAllUsers({ limit: 200 });
     return {
-      roles: a.cfg.roles,
+      roles: a.cfg.roles.map(r => ({ ...r, perms: normalizePerms(r.perms) })),
       userRoles: a.cfg.userRoles,
       users: records.map(u => ({ id: u.id, name: u.name || u.email, email: u.email })),
     };

@@ -1,6 +1,6 @@
 // Shared (browser + server) shape of the Fruit POS settings, roles and permission areas.
 
-export const AREAS = ['dashboard', 'pos', 'inventory', 'customers', 'sales', 'spoilage', 'deliveries', 'reports', 'settings', 'users', 'archive'] as const;
+export const AREAS = ['dashboard', 'pos', 'inventory', 'purchases', 'stocktake', 'customers', 'sales', 'spoilage', 'deliveries', 'reports', 'settings', 'users', 'archive'] as const;
 export const ACTIONS = ['view', 'create', 'edit', 'delete', 'export'] as const;
 export type Area = typeof AREAS[number];
 export type Action = typeof ACTIONS[number];
@@ -10,6 +10,8 @@ export const AREA_LABELS: Record<Area, string> = {
   dashboard: 'Dashboard',
   pos: 'Point of Sale',
   inventory: 'Inventory (products, units, stock)',
+  purchases: 'Purchases (create = buy, edit = confirm arrivals and change costs)',
+  stocktake: 'Stock Take & Valuation',
   customers: 'Customers & Debt',
   sales: 'Sales History',
   spoilage: 'Spoilage Log',
@@ -44,9 +46,15 @@ export function fullPermissions(): PermMatrix {
   AREAS.forEach(a => { p[a] = {}; ACTIONS.forEach(ac => { p[a][ac] = true; }); });
   return p;
 }
+/** Areas added after roles were first set up follow this older area until the role is saved again. */
+const INHERITS: Partial<Record<Area, Area>> = { purchases: 'inventory', stocktake: 'inventory' };
 export function normalizePerms(raw?: PermMatrix): PermMatrix {
   const p: PermMatrix = {};
-  AREAS.forEach(a => { p[a] = {}; ACTIONS.forEach(ac => { p[a][ac] = raw?.[a]?.[ac] === true; }); });
+  AREAS.forEach(a => {
+    const from = raw?.[a] ?? raw?.[INHERITS[a] ?? ''];
+    p[a] = {};
+    ACTIONS.forEach(ac => { p[a][ac] = from?.[ac] === true; });
+  });
   return p;
 }
 export const isAdminName = (n?: string) => (n || '').toLowerCase().includes('admin');

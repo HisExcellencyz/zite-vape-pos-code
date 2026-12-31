@@ -31,6 +31,7 @@ import { useBranch, commissionAmount, autoOn, Commission } from '../hooks/useBra
 import { usePermissions } from '../hooks/usePermissions';
 import { DatePicker } from '@project/components/ui/date-picker';
 import SummaryTiles from '../components/SummaryTiles';
+import { PosIcon } from '../components/BarIcons';
 import CategoryRibbon, { CategoryLite, matchesCategory, productCategoryId, flattenCategories } from '../components/CategoryRibbon';
 import DateRangeFilter, { Range, inRange, eatBounds } from '../components/DateRangeFilter';
 import { isCashPayment } from '../lib/payments';
@@ -894,11 +895,14 @@ export default function POSPage() {
 
   const fmt = (n: number) => `KES ${n.toLocaleString()}`;
   const mergedPayable = mergeList.reduce((s, h) => s + heldTotals(h).payable, 0);
+  // Phones and tablets: the cart slides up from the bottom, and closes once it has been checked out or held.
+  const [cartOpen, setCartOpen] = useState(false);
+  useEffect(() => { if (cart.length === 0) setCartOpen(false); }, [cart.length]);
   const timeOf = (iso: string) =>
     iso ? new Date(iso).toLocaleTimeString('en-KE', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Nairobi' }) : '';
 
   return (
-    <div className="p-6 h-[calc(100vh-0px)] flex gap-6">
+    <div className="p-6 lg:h-[calc(100vh-0px)] lg:flex gap-6">
       {/* Left: Product Catalog */}
       <div className="flex-1 flex flex-col min-w-0">
         <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
@@ -1023,7 +1027,14 @@ export default function POSPage() {
       </div>
 
       {/* Right: Cart */}
-      <div className="w-96 shrink-0 flex flex-col min-h-0 bg-card border border-border rounded-xl">
+      <button type="button" onClick={() => setCartOpen(true)} className="tile-cellar sticky bottom-2 z-30 mt-3 flex w-full items-center gap-3 rounded-2xl px-4 py-2 text-left lg:hidden">
+        <PosIcon className="h-9 w-9 shrink-0" />
+        <span className="flex-1 font-semibold">{cart.length ? `${cart.length} item${cart.length === 1 ? '' : 's'} in cart` : 'Cart'}{heldOrders.length > 0 && <span className="block text-xs font-normal">{heldOrders.length} pending order{heldOrders.length === 1 ? '' : 's'}</span>}</span>
+        {cart.length > 0 && <span className="text-xl font-extrabold">{fmt(payable)}</span>}
+      </button>
+      {cartOpen && <button type="button" aria-label="Close cart" className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setCartOpen(false)} />}
+      <div className={`fixed inset-x-0 bottom-0 z-40 h-[90dvh] rounded-t-3xl lg:visible lg:static lg:z-auto lg:h-auto lg:w-96 lg:rounded-xl shrink-0 flex flex-col min-h-0 bg-card border border-border ${cartOpen ? '' : 'invisible'}`}>
+        <button type="button" onClick={() => setCartOpen(false)} className="flex items-center justify-center gap-1 pt-2 text-xs font-semibold text-muted-foreground lg:hidden"><ChevronDown className="h-4 w-4" /> Back to products</button>
         <div className="p-4 border-b border-border">
           {/* Cart / Pending Orders tabs */}
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">

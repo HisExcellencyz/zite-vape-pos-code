@@ -98,6 +98,8 @@
 //   "ProduceSaleItemsProduceUnits" — columns: "produceSaleItemsId", "produceUnitsId" (joins "Produce Sale Items" and "Produce Units")
 //   "DebtPaymentsProduceCustomers" — columns: "debtPaymentsId", "produceCustomersId" (joins "Debt Payments" and "Produce Customers")
 //   "ProduceProductsSpoilageLog" — columns: "produceProductsId", "spoilageLogId" (joins "Produce Products" and "Spoilage Log")
+//   "ProduceProductsStockBatches" — columns: "produceProductsId", "stockBatchesId" (joins "Produce Products" and "Stock Batches")
+//   "ProducePurchasesStockBatches" — columns: "producePurchasesId", "stockBatchesId" (joins "Produce Purchases" and "Stock Batches")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -860,7 +862,7 @@ export type ProduceProductsRecordType = {
   productName?: string;
   sku?: string;
   category?: "Fruits" | "Vegetables" | "Herbs & Spices" | "Other" | string;
-  baseUnit?: "kg" | "g" | "piece" | string;
+  baseUnit?: "kg" | "g" | "piece" | "box" | "crate" | "sack" | "bunch" | "punnet" | "tray" | "litre" | string;
   /** "Reorder Threshold". 2 decimal places, format: local (e.g. 1,000,000.50) */
   reorderThreshold?: number;
   active?: boolean;
@@ -875,6 +877,14 @@ export type ProduceProductsRecordType = {
   /** Links to spoilageLog ("Spoilage Log"). "Spoilage Log" */
   spoilageLog?: string | string[];
   imageUrl?: string;
+  secondaryUnit?: string;
+  /** "Secondary Size". 3 decimal places, format: local (e.g. 1,000,000.50) */
+  secondarySize?: number;
+  tertiaryUnit?: string;
+  /** "Tertiary Size". 3 decimal places, format: local (e.g. 1,000,000.50) */
+  tertiarySize?: number;
+  /** Links to stockBatches ("Stock Batches"). Single record only. "Stock Batches" */
+  stockBatches?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Produce Products" table. */
@@ -882,7 +892,7 @@ export type ProduceProductsRecordInput = {
   productName: string | null;
   sku: string | null;
   category: "Fruits" | "Vegetables" | "Herbs & Spices" | "Other" | string | null;
-  baseUnit: "kg" | "g" | "piece" | string | null;
+  baseUnit: "kg" | "g" | "piece" | "box" | "crate" | "sack" | "bunch" | "punnet" | "tray" | "litre" | string | null;
   reorderThreshold: string | number | null;
   active: string | boolean | null;
   produceUnits: string | string[] | null;
@@ -891,6 +901,11 @@ export type ProduceProductsRecordInput = {
   produceSaleItems: string | string[] | null;
   spoilageLog: string | string[] | null;
   imageUrl: string | null;
+  secondaryUnit: string | null;
+  secondarySize: string | number | null;
+  tertiaryUnit: string | null;
+  tertiarySize: string | number | null;
+  stockBatches: string | string[] | null;
 };
 
 /** A record in the "Produce Units" table, as it is read back. */
@@ -1130,6 +1145,112 @@ export type SpoilageLogRecordInput = {
   loggedBy: string | string[] | null;
 };
 
+/** A record in the "Produce Purchases" table, as it is read back. */
+export type ProducePurchasesRecordType = {
+  id: string;
+  /** Primary field. Read-only. "Purchase Number" */
+  purchaseNumber?: number;
+  /** "Purchase Date". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  purchaseDate?: string;
+  supplierName?: string;
+  status?: "Awaiting Arrival" | "Partly Arrived" | "Arrived" | "Cancelled" | string;
+  /** "Total Cost". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
+  totalCost?: number;
+  notes?: string;
+  createdByUser?: string | string[];
+  confirmedBy?: string | string[];
+  /** "Confirmed At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  confirmedAt?: string;
+  /** Links to stockBatches ("Stock Batches"). Single record only. "Stock Batches" */
+  stockBatches?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Produce Purchases" table. */
+export type ProducePurchasesRecordInput = {
+  purchaseDate: string | Date | null;
+  supplierName: string | null;
+  status: "Awaiting Arrival" | "Partly Arrived" | "Arrived" | "Cancelled" | string | null;
+  totalCost: string | number | null;
+  notes: string | null;
+  createdByUser: string | string[] | null;
+  confirmedBy: string | string[] | null;
+  confirmedAt: string | Date | null;
+  stockBatches: string | string[] | null;
+};
+
+/** A record in the "Stock Batches" table, as it is read back. */
+export type StockBatchesRecordType = {
+  id: string;
+  /** Primary field. Read-only. "Batch Number" */
+  batchNumber?: number;
+  /** Links to produceProducts ("Produce Products"). Single record only. "Batch Product" */
+  batchProduct?: string | string[];
+  /** Links to producePurchases ("Produce Purchases"). Single record only. "Batch Purchase" */
+  batchPurchase?: string | string[];
+  status?: "Ordered" | "In Stock" | "Finished" | "Not Arrived" | string;
+  unitName?: string;
+  /** "Unit Size". 3 decimal places, format: local (e.g. 1,000,000.50) */
+  unitSize?: number;
+  /** "Quantity Ordered". 3 decimal places, format: local (e.g. 1,000,000.50) */
+  quantityOrdered?: number;
+  /** "Quantity Arrived". 3 decimal places, format: local (e.g. 1,000,000.50) */
+  quantityArrived?: number;
+  /** "Quantity Remaining". 3 decimal places, format: local (e.g. 1,000,000.50) */
+  quantityRemaining?: number;
+  /** "Cost per Base Unit". Value is a raw number; display as currency with symbol "KES", 4 decimal places, format: local (e.g. 1,000,000.50) */
+  costPerBaseUnit?: number;
+  /** "Arrived At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  arrivedAt?: string;
+  supplierName?: string;
+};
+
+/** What you may write when creating or updating a record in the "Stock Batches" table. */
+export type StockBatchesRecordInput = {
+  batchProduct: string | string[] | null;
+  batchPurchase: string | string[] | null;
+  status: "Ordered" | "In Stock" | "Finished" | "Not Arrived" | string | null;
+  unitName: string | null;
+  unitSize: string | number | null;
+  quantityOrdered: string | number | null;
+  quantityArrived: string | number | null;
+  quantityRemaining: string | number | null;
+  costPerBaseUnit: string | number | null;
+  arrivedAt: string | Date | null;
+  supplierName: string | null;
+};
+
+/** A record in the "Stock Takes" table, as it is read back. */
+export type StockTakesRecordType = {
+  id: string;
+  /** Primary field. Read-only. "Stock Take Number" */
+  stockTakeNumber?: number;
+  /** "Counted At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h, tz: Africa/Nairobi, timezone displayed to user */
+  countedAt?: string;
+  countedBy?: string | string[];
+  /** "Products Counted". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  productsCounted?: number;
+  /** "Expected Value". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
+  expectedValue?: number;
+  /** "Counted Value". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
+  countedValue?: number;
+  /** "Difference". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
+  difference?: number;
+  notes?: string;
+  countsJson?: string;
+};
+
+/** What you may write when creating or updating a record in the "Stock Takes" table. */
+export type StockTakesRecordInput = {
+  countedAt: string | Date | null;
+  countedBy: string | string[] | null;
+  productsCounted: string | number | null;
+  expectedValue: string | number | null;
+  countedValue: string | number | null;
+  difference: string | number | null;
+  notes: string | null;
+  countsJson: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -1173,6 +1294,9 @@ export const zite = {
   produceSaleItems: createTableClient<ProduceSaleItemsRecordType, ProduceSaleItemsRecordInput>('ProduceSaleItems'), // "Produce Sale Items"
   debtPayments: createTableClient<DebtPaymentsRecordType, DebtPaymentsRecordInput>('DebtPayments'), // "Debt Payments"
   spoilageLog: createTableClient<SpoilageLogRecordType, SpoilageLogRecordInput>('SpoilageLog'), // "Spoilage Log"
+  producePurchases: createTableClient<ProducePurchasesRecordType, ProducePurchasesRecordInput>('ProducePurchases'), // "Produce Purchases"
+  stockBatches: createTableClient<StockBatchesRecordType, StockBatchesRecordInput>('StockBatches'), // "Stock Batches"
+  stockTakes: createTableClient<StockTakesRecordType, StockTakesRecordInput>('StockTakes'), // "Stock Takes"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

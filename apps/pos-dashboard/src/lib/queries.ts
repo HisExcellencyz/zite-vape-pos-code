@@ -7,6 +7,11 @@ export const catalogQuery = queryOptions({ queryKey: ['products', 'catalog'], qu
 import { getDashboard } from '../functions/getDashboard.functions';
 import { getSales } from '../functions/getSales.functions';
 import { getSpoilage } from '../functions/getSpoilage.functions';
+import { getPurchases } from '../functions/purchases.functions';
+import { getStockTakes } from '../functions/stockTake.functions';
+
+export const purchasesQuery = queryOptions({ queryKey: ['purchases', 'list'], queryFn: () => getPurchases() });
+export const stockTakesQuery = queryOptions({ queryKey: ['stock-takes', 'list'], queryFn: () => getStockTakes() });
 
 export const dashboardQuery = (from: string, to: string) =>
   queryOptions({ queryKey: ['dashboard', { from, to }], queryFn: () => getDashboard({ data: { from, to } }) });

@@ -1,11 +1,11 @@
 import { z } from 'zod/v3';
-import { signedInFn, ZiteError } from 'zitejs/start';
+import { signedInFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { num, getInventoryRow, setStock } from '../lib/server';
+import { applyPlan, planStock } from '../lib/batches.server';
 
 export const logSpoilage = signedInFn({
   method: 'POST',
-  description: 'Logs spoiled produce, deducting stock at cost',
+  description: 'Logs spoiled produce, deducting stock at cost from the oldest batches first',
 })
   .validator(z.object({
     productId: z.string(),
@@ -14,12 +14,8 @@ export const logSpoilage = signedInFn({
     date: z.string(),
   }))
   .handler(async ({ data: input, context }) => {
-    const row = await getInventoryRow(input.productId);
-    const stock = num(row?.currentStock);
-    if (input.quantity > stock + 0.0001) {
-      throw new ZiteError({ code: 'BAD_REQUEST', message: 'Exceeds stock', userFacingMessage: `Only ${stock} in stock — can't log more than that.` });
-    }
-    const lostValue = Math.round(input.quantity * num(row?.costPricePerBaseUnit) * 100) / 100;
+    const plan = await planStock(input.productId, input.quantity);
+    const lostValue = plan.cost;
     await zite.spoilageLog.create({
       record: {
         date: input.date,
@@ -30,6 +26,6 @@ export const logSpoilage = signedInFn({
         loggedBy: context.user.id,
       },
     });
-    await setStock(input.productId, stock - input.quantity);
+    await applyPlan(plan);
     return { lostValue };
   });

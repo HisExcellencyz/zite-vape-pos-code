@@ -4,18 +4,20 @@ import { getDashboard, type GetDashboardOutputType } from '../functions/getDashb
 import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
 import { Skeleton } from '@project/components/ui/skeleton';
 import {
-  DollarSign, ShoppingCart, TrendingDown, TrendingUp, Package, Users, MapPin, Store,
+  Package, Users, MapPin, Store,
   LineChart as LineIcon, PieChart as PieIcon, BarChart3, Building2, Table2, Bike,
 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, LabelList } from 'recharts';
+import { ExpensesIcon, IncomeIcon, InventoryIcon, ProfitIcon } from '../components/BarIcons';
+import { compact } from '../lib/compact';
 import DateRangeFilter from '../components/DateRangeFilter';
 import { cn } from '@project/components/lib/utils';
 import { useBranch } from '../hooks/useBranch';
 
 const fmt = (n: number) => 'KES ' + n.toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-2))', 'hsl(var(--chart-5))', '#8b5cf6', '#f0b429', '#1cb5f2'];
+const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-2))', 'hsl(var(--chart-5))', '#7A8F3C', '#A8642F', '#5B8A9A'];
 const AXIS = { fontSize: 10, fill: 'hsl(var(--muted-foreground))' };
-const GRID = 'hsl(var(--border))';
+const LABEL = { fontSize: 10, fontWeight: 700, fill: 'hsl(var(--foreground))' };
 const TIP = { background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' };
 
 // Every tile has a FIXED total size: a fixed-height header (single-line title) plus a fixed-height body (in pixels),
@@ -32,8 +34,7 @@ const BORDER = 2; // the card's 1px top + bottom border
 const rowHeight = (body: number) => HEADER_H + body + PAD_B + BORDER;
 
 type View = 'chart' | 'table';
-const KPI_BG: Record<string, string> = { sky: 'bg-accent/15', emerald: 'bg-accent/15', red: 'bg-destructive/15', pink: 'bg-primary/15', amber: 'bg-secondary/15' };
-const KPI_BORDER: Record<string, string> = { sky: 'border-l-sky-500', emerald: 'border-l-emerald-500', red: 'border-l-red-500', pink: 'border-l-pink-500', amber: 'border-l-amber-500' };
+
 
 /** One row holding two tiles. The row's height is fixed, and both columns are exactly equal width. */
 function TileRow({ body, children }: { body: number; children: ReactNode }) {
@@ -173,10 +174,10 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
   useEffect(() => { if (query.error) console.error(query.error); }, [query.error]);
 
   const kpis = data ? [
-    { label: 'Total Sales', value: fmt(data.totalRevenue), icon: ShoppingCart, color: 'text-accent', tint: 'sky', change: `${data.totalSales} orders, before discounts` },
-    { label: 'Profit / Loss', value: fmt(data.profitLoss), icon: data.profitLoss >= 0 ? TrendingUp : TrendingDown, color: data.profitLoss >= 0 ? 'text-accent' : 'text-destructive', tint: data.profitLoss >= 0 ? 'emerald' : 'red', change: data.profitLoss >= 0 ? 'Profit' : 'Loss' },
-    { label: 'Total Expenses', value: fmt(data.totalExpenses), icon: DollarSign, color: 'text-primary', tint: 'pink', change: `Incl. ${fmt(data.totalPurchases)} purchases, ${fmt(data.totalDiscounts || 0)} discounts` },
-    { label: 'Stock Value', value: fmt(data.stockValue), icon: Package, color: 'text-secondary', tint: 'amber', change: 'At cost price' },
+    { label: 'Total Sales', value: fmt(data.totalRevenue), icon: IncomeIcon, tile: 'tile-cellar', change: `${data.totalSales} orders, before discounts` },
+    { label: 'Profit / Loss', value: fmt(data.profitLoss), icon: ProfitIcon, tile: data.profitLoss >= 0 ? 'tile-gold' : 'text-destructive', change: data.profitLoss >= 0 ? 'Profit' : 'Loss' },
+    { label: 'Total Expenses', value: fmt(data.totalExpenses), icon: ExpensesIcon, tile: '', change: `Incl. ${fmt(data.totalPurchases)} purchases, ${fmt(data.totalDiscounts || 0)} discounts` },
+    { label: 'Stock Value', value: fmt(data.stockValue), icon: InventoryIcon, tile: '', change: 'At cost price' },
   ] : [];
 
   const d = data?.deliveryStats;
@@ -202,15 +203,15 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
         {loading || !data
           ? [...Array(4)].map((_, i) => <Card key={i} className="bg-card"><CardContent className="p-3"><Skeleton className="h-12 w-full" /></CardContent></Card>)
           : kpis.map(kpi => (
-            <Card key={kpi.label} className={`bg-card border-border border-l-4 ${KPI_BORDER[kpi.tint]}`}>
+            <Card key={kpi.label} className={cn('bg-card border-border', kpi.tile)}>
               <CardContent className="p-3">
-                <div className="flex items-center justify-between gap-2">
+                <div className="relative">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest truncate">{kpi.label}</p>
-                    <p className={`text-[15px] sm:text-lg font-extrabold leading-tight mt-0.5 break-words ${kpi.color}`}>{kpi.value}</p>
+                    <p className="pr-9 min-h-[2rem] sm:min-h-0 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{kpi.label}</p>
+                    <p className="text-lg sm:text-xl font-extrabold leading-tight mt-0.5 break-words">{kpi.value}</p>
                     <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2">{kpi.change}</p>
                   </div>
-                  <div className={`hidden sm:flex w-8 h-8 shrink-0 rounded-xl items-center justify-center ring-1 ring-current/20 ${kpi.color} ${KPI_BG[kpi.tint]}`}><kpi.icon className="w-4 h-4" /></div>
+                  <kpi.icon className="absolute -right-1 -top-1 w-9 h-9 sm:w-12 sm:h-12" />
                 </div>
               </CardContent>
             </Card>
@@ -225,11 +226,10 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
               {data.revenueByDay.length === 0 ? <Empty text="No sales data yet" /> : views.get('rev') === 'chart' ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={data.revenueByDay}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
                     <XAxis dataKey="date" tick={AXIS} tickFormatter={x => x.slice(5)} />
-                    <YAxis tick={AXIS} tickFormatter={v => `${(v / 1000).toFixed(0)}k`} />
+                    <YAxis width={44} tick={AXIS} tickFormatter={compact} />
                     <Tooltip contentStyle={TIP} formatter={(v: number) => [fmt(v), 'Revenue']} />
-                    <Line type="monotone" dataKey="revenue" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={false} />
+                    <Line type="monotone" dataKey="revenue" stroke="hsl(var(--chart-1))" strokeWidth={3} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               ) : <MiniTable head={['Date', 'Revenue']} rows={data.revenueByDay.map(r => [r.date, fmt(r.revenue)])} />}
@@ -255,11 +255,13 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
               {data.topProducts.length === 0 ? <Empty text="No sales data yet" /> : views.get('prod') === 'chart' ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.topProducts} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-                    <XAxis type="number" tick={AXIS} />
+                    <XAxis type="number" tick={AXIS} tickFormatter={compact} />
                     <YAxis type="category" dataKey="productName" width={100} tick={AXIS} />
                     <Tooltip contentStyle={TIP} />
-                    <Bar dataKey="totalSold" name="Units sold" fill="hsl(var(--chart-3))" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="totalSold" name="Units sold" radius={[0, 6, 6, 0]}>
+                      {data.topProducts.map((_, i) => <Cell key={i} fill={i === 0 ? 'hsl(var(--chart-2))' : 'hsl(var(--chart-1))'} />)}
+                      <LabelList dataKey="totalSold" position="right" formatter={compact} style={LABEL} />
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               ) : <MiniTable head={['Product', 'Sold', 'Revenue']} rows={data.topProducts.map(p => [p.productName, p.totalSold, fmt(p.revenue)])} />}
@@ -269,8 +271,7 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
               {data.topCustomers.length === 0 ? <Empty text="No customer data yet" /> : views.get('cust', 'table') === 'chart' ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.topCustomers.slice(0, 10)} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-                    <XAxis type="number" tick={AXIS} tickFormatter={v => `${(v / 1000).toFixed(0)}k`} />
+                    <XAxis type="number" tick={AXIS} tickFormatter={compact} />
                     <YAxis type="category" dataKey="customerName" width={100} tick={AXIS} />
                     <Tooltip contentStyle={TIP} formatter={(v: number) => [fmt(v), 'Spent']} />
                     <Bar dataKey="totalSpent" fill="hsl(var(--chart-1))" radius={[0, 4, 4, 0]} />
@@ -286,7 +287,6 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
               {d.totalDeliveries === 0 ? <Empty text="No delivery data yet. Add distances in POS." /> : views.get('del', 'table') === 'chart' ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={[{ n: 'Shortest', km: d.shortestKm }, { n: 'Average', km: d.avgDistanceKm }, { n: 'Longest', km: d.longestKm }]}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
                     <XAxis dataKey="n" tick={AXIS} />
                     <YAxis tick={AXIS} />
                     <Tooltip contentStyle={TIP} formatter={(v: number) => [`${v} km`, 'Distance']} />
@@ -300,7 +300,6 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
               {data.riderStats.length === 0 ? <Empty text="No rider data yet. Choose a rider at POS when checking out." /> : views.get('rider', 'table') === 'chart' ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.riderStats.slice(0, 10)} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
                     <XAxis type="number" tick={AXIS} allowDecimals={false} />
                     <YAxis type="category" dataKey="name" width={100} tick={AXIS} />
                     <Tooltip contentStyle={TIP} />

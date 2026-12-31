@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { Plus, Search, Users, ArrowUpDown } from 'lucide-react';
+import { Plus, Search, HandCoins, ArrowUpDown } from 'lucide-react';
 import { getCustomers, type GetCustomersOutputType } from '../functions/getCustomers.functions';
 import { importCustomers } from '../functions/importCustomers.functions';
 import ImportExport from '../components/ImportExport';
@@ -12,7 +12,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { customersQuery } from '../lib/queries';
-import { PageHeader, EmptyState } from '../components/Common';
+import { ActionButton, PageHeader, EmptyState, RowCard, SortChips } from '../components/Common';
+import { CustomersIcon } from '../components/AppIcons';
 import CustomerDialog from '../components/CustomerDialog';
 import PaymentDialog from '../components/PaymentDialog';
 import CustomerSheet from '../components/CustomerSheet';
@@ -53,7 +54,7 @@ export default function Customers() {
 
   return (
     <div>
-      <PageHeader title="Customers & Debt" subtitle={list ? `Total outstanding: ${kes(totalOwed)}` : 'Credit limits and repayments'}
+      <PageHeader icon={CustomersIcon} title="Customers & Debt" subtitle={list ? `Total outstanding: ${kes(totalOwed)}` : 'Credit limits and repayments'}
         actions={<>
           <ImportExport entity="Customers" headers={['Customer Name', 'Phone Number', 'Credit Limit', 'Notes', 'Outstanding Debt', 'Debt Since']}
             example={[['Mama Wanjiku', '0712345678', 10000, 'Market stall 14', '', '']]}
@@ -63,24 +64,33 @@ export default function Customers() {
               load();
               return `${r.created} added, ${r.updated} updated${r.skipped ? `, ${r.skipped} skipped` : ''}`;
             }} />
-          <Button onClick={() => setAdding(true)}><Plus className="mr-2 h-4 w-4" />Add Customer</Button>
+          <ActionButton icon={Plus} label="Add Customer" onClick={() => setAdding(true)} />
         </>} />
-      <div className="mb-4 flex flex-wrap gap-2">
-        <div className="relative min-w-[220px] flex-1">
+      <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:gap-2">
+        <div className="relative min-w-[180px] flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input className="pl-9" placeholder="Search name or phone…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
         </div>
         {['all', '0-7', '8-15', '16-29', '30+'].map((b) => (
-          <Button key={b} size="sm" variant={aging === b ? 'default' : 'outline'} onClick={() => { navigate({ to: '/customers', search: b === 'all' ? {} : { aging: b } }); setPage(0); }}>
+          <Button key={b} size="sm" className="shrink-0" variant={aging === b ? 'default' : 'outline'} onClick={() => { navigate({ to: '/customers', search: b === 'all' ? {} : { aging: b } }); setPage(0); }}>
             {b === 'all' ? 'All' : AGING_LABEL[b]}
           </Button>
         ))}
       </div>
+      <SortChips className="mb-3 md:hidden" sort={sort} onChange={setSort} options={[['customerName', 'Name'], ['outstandingDebt', 'Owes'], ['creditLimit', 'Limit']]} />
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         {!list ? <div className="space-y-2 p-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div> : rows.length === 0 ? (
-          <EmptyState icon={<Users className="h-6 w-6" />} title="No customers" text="Add credit customers to sell on store credit." />
-        ) : (
-          <Table>
+          <EmptyState icon={<CustomersIcon className="h-12 w-12" />} title="No customers" text="Add credit customers to sell on store credit." />
+        ) : (<>
+          <div className="divide-y md:hidden">
+            {rows.slice(page * PAGE, page * PAGE + PAGE).map((c) => (
+              <RowCard key={c.id} onClick={() => setOpenId(c.id)} title={c.customerName} sub={c.phoneNumber}
+                value={<span className={c.aging === '30+' ? 'text-destructive' : ''}>{kes(c.outstandingDebt)}</span>} note={c.aging ? AGING_LABEL[c.aging] : `limit ${kes(c.creditLimit)}`}>
+                <Button size="icon" variant="outline" className="shrink-0" title="Record payment" aria-label={`Record payment from ${c.customerName}`} disabled={c.outstandingDebt <= 0} onClick={() => setPaying(c)}><HandCoins className="h-5 w-5" /></Button>
+              </RowCard>
+            ))}
+          </div>
+          <Table className="hidden md:table">
             <TableHeader><TableRow><Th k="customerName">Customer</Th><TableHead>Phone</TableHead><Th k="creditLimit">Credit Limit</Th><Th k="outstandingDebt">Outstanding</Th><TableHead>Aging</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>
               {rows.slice(page * PAGE, page * PAGE + PAGE).map((c) => (
@@ -97,7 +107,7 @@ export default function Customers() {
               ))}
             </TableBody>
           </Table>
-        )}
+        </>)}
       </div>
       {rows.length > PAGE && (
         <div className="mt-3 flex items-center justify-end gap-2 text-sm">

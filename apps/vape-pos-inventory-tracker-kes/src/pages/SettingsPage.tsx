@@ -21,6 +21,7 @@ import { useTableControls, TableControls, SortTh, FieldDef } from '../components
 const DEFAULT_LOGO = 'https://images.fillout.com/orgid-811092/flowpublicid-6hepsbbapu/widgetid-default/xmArbfbmsBwLWSE2d2Et7u/pasted-image-1788367385543-n4ulma8b.png';
 
 import CommissionEditor from '../components/CommissionEditor';
+import DatabaseSettings from '../components/DatabaseSettings';
 import type { Commission } from '../hooks/useBranch';
 import { usePermissions } from '../hooks/usePermissions';
 import { Field, FormSection, SubmitButton, useConfirm } from '../components/DialogKit';
@@ -329,10 +330,11 @@ export default function SettingsPage() {
       </div>
 
       <Tabs defaultValue="outlets">
-        <TabsList className="bg-muted">
+        <TabsList className="bg-muted max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="outlets">Outlets</TabsTrigger>
           <TabsTrigger value="business">Business Overview</TabsTrigger>
           <TabsTrigger value="delivery">Delivery</TabsTrigger>
+          <TabsTrigger value="database">Database</TabsTrigger>
         </TabsList>
 
         <TabsContent value="outlets" className="mt-4 space-y-4">
@@ -442,6 +444,8 @@ export default function SettingsPage() {
             </DialogContent>
           </Dialog>
         </TabsContent>
+
+        <TabsContent value="database" className="mt-4"><DatabaseSettings canEdit={can('settings', 'edit')} /></TabsContent>
 
         <TabsContent value="business" className="mt-4 -mx-6">
           <DashboardPage scope="business" />

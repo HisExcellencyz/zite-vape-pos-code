@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, Loader2 } from 'lucide-react';
+import { Plus, Loader2 } from 'lucide-react';
 import { getSpoilage, type GetSpoilageOutputType } from '../functions/getSpoilage.functions';
 import { getCatalog, type GetCatalogOutputType } from '../functions/getCatalog.functions';
 import { logSpoilage } from '../functions/logSpoilage.functions';
@@ -16,9 +16,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { catalogQuery, spoilageQuery } from '../lib/queries';
-import { PageHeader, StatCard, EmptyState } from '../components/Common';
+import { ActionButton, PageHeader, StatCard, EmptyState, RowCard } from '../components/Common';
+import { SpoilageIcon } from '../components/AppIcons';
 import { kes, qty, fmtDate, errMsg, toDateStr } from '../lib/format';
 import ImportExport from '../components/ImportExport';
+import { planTake } from '../lib/batchMath';
 
 const REASONS = ['Spoilage', 'Transit Damage', 'Over-ripe'] as const;
 type Product = GetCatalogOutputType['products'][0];
@@ -68,7 +70,7 @@ function LogDialog({ open, onClose, onSaved }: { open: boolean; onClose: () => v
             <div className="space-y-1"><Label>Date</Label><DatePicker value={date} onChange={setDate} /></div>
           </div>
           <div className="grid grid-cols-3 gap-2">{REASONS.map((r) => <Button key={r} size="sm" variant={reason === r ? 'default' : 'outline'} onClick={() => setReason(r)}>{r}</Button>)}</div>
-          {p && q > 0 && <p className="rounded-lg bg-secondary p-3 text-xs">Lost value at cost: <b>{kes(q * p.costPrice)}</b></p>}
+          {p && q > 0 && q <= p.currentStock && <p className="rounded-lg bg-secondary p-3 text-xs">Lost value at cost, oldest batch first: <b>{kes(planTake(p.batches, q).cost)}</b></p>}
           {error && <p className="text-xs text-destructive">{error}</p>}
         </div>
         <DialogFooter>
@@ -98,7 +100,7 @@ export default function Spoilage() {
 
   return (
     <div>
-      <PageHeader title="Spoilage Log" subtitle="Waste is valued at cost and counted in the P&L"
+      <PageHeader icon={SpoilageIcon} title="Spoilage Log" subtitle="Waste is valued at cost and counted in the P&L"
         actions={<>
           <ImportExport entity="Spoilage" headers={['Date', 'SKU', 'Product Name', 'Quantity', 'Base Unit', 'Reason', 'Lost Value']}
             example={[[toDateStr(new Date()), 'FR-TOM', 'Tomatoes', 6, 'kg', 'Over-ripe', '']]}
@@ -109,26 +111,29 @@ export default function Spoilage() {
               if (r.problems.length) toast.warning(r.problems.join('\n'));
               return `${r.created} entries logged${r.skipped ? `, ${r.skipped} skipped` : ''}`;
             }} />
-          <Button onClick={() => setLogging(true)}><Plus className="mr-2 h-4 w-4" />Log Waste</Button>
+          <ActionButton icon={Plus} label="Log Waste" onClick={() => setLogging(true)} />
         </>} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {['all', ...REASONS].map((r) => <Button key={r} size="sm" variant={reason === r ? 'default' : 'outline'} onClick={() => setReason(r)}>{r === 'all' ? 'All reasons' : r}</Button>)}
-        <div className="w-40"><DatePicker value={from} onChange={setFrom} /></div>
-        <div className="w-40"><DatePicker value={to} onChange={setTo} /></div>
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><DatePicker value={from} onChange={setFrom} /></div>
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><DatePicker value={to} onChange={setTo} /></div>
         {(from || to) && <Button variant="ghost" size="sm" onClick={() => { setFrom(undefined); setTo(undefined); }}>All dates</Button>}
       </div>
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:mb-6 sm:grid-cols-3 sm:gap-4">
         {data ? (<>
-          <StatCard label="Total lost" value={kes(data.totalLost)} tone="danger" hint={`${data.entries.length} entries`} />
+          <div className="col-span-2 sm:col-span-1"><StatCard icon={SpoilageIcon} label="Total lost" value={kes(data.totalLost)} tone="danger" hint={`${data.entries.length} entries`} /></div>
           <StatCard label="Top reason" value={data.topReason ?? '—'} />
           <StatCard label="Most wasted" value={data.topProduct ?? '—'} />
         </>) : [0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)}
       </div>
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         {!data ? <Skeleton className="m-4 h-32" /> : data.entries.length === 0 ? (
-          <EmptyState icon={<Trash2 className="h-6 w-6" />} title="No waste logged" text="Nothing matches these filters — great news!" />
-        ) : (
-          <Table>
+          <EmptyState icon={<SpoilageIcon className="h-12 w-12" />} title="No waste logged" text="Nothing matches these filters." />
+        ) : (<>
+          <div className="divide-y md:hidden">
+            {rows.map((e) => <RowCard key={e.id} title={e.productName} sub={`${fmtDate(e.date)} · ${e.reason}`} value={<span className="text-destructive">{kes(e.lostValue)}</span>} note={qty(e.quantityLost, e.baseUnit)} />)}
+          </div>
+          <Table className="hidden md:table">
             <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Product</TableHead><TableHead>Quantity Lost</TableHead><TableHead>Reason</TableHead><TableHead className="text-right">Lost Value</TableHead></TableRow></TableHeader>
             <TableBody>
               {rows.map((e) => (
@@ -142,7 +147,7 @@ export default function Spoilage() {
               ))}
             </TableBody>
           </Table>
-        )}
+        </>)}
       </div>
       {data && data.entries.length > 25 && (
         <div className="mt-3 flex justify-end gap-2">

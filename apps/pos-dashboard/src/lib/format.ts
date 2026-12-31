@@ -9,7 +9,14 @@ export const kes = (n: number) =>
 export const qty = (n: number, unit?: string) =>
   `${Number(n.toFixed(3)).toLocaleString('en-KE')}${unit ? ` ${unit}` : ''}`;
 
-export const BASE_UNITS = ['kg', 'box', 'piece', 'g'];
+export const BASE_UNITS = ['kg', 'g', 'piece', 'box', 'crate', 'sack', 'bunch', 'punnet', 'tray', 'litre'];
+
+/** Short numbers for charts: 950, 35.8K, 8.6M. */
+export const compact = (n: number) => {
+  const a = Math.abs(n);
+  const f = (v: number, d: number) => String(Number(v.toFixed(d)));
+  return a >= 999950 ? `${f(n / 1e6, 1)}M` : a >= 1000 ? `${f(n / 1000, 1)}K` : f(n, 2);
+};
 
 const VULGAR: Record<string, number> = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
 

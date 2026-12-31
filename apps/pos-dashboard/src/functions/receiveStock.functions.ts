@@ -1,11 +1,13 @@
 import { z } from 'zod/v3';
 import { signedInFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { ensureInventory, setStock, num } from '../lib/server';
+import { num } from '../lib/server';
+import { addBatch, fail } from '../lib/batches.server';
+import { assertFruit } from '../lib/fruitAccess.server';
 
 export const receiveStock = signedInFn({
   method: 'POST',
-  description: 'Receives a stock delivery and updates weighted average cost',
+  description: 'Records the opening stock of a new product as its first batch. Later deliveries go through Purchases.',
 })
   .validator(z.object({
     productId: z.string(),
@@ -14,11 +16,14 @@ export const receiveStock = signedInFn({
     supplierName: z.string(),
   }))
   .handler(async ({ data: input, context }) => {
-    const inv = await ensureInventory(input.productId);
-    const oldStock = Math.max(0, num(inv.currentStock));
-    const oldCost = num(inv.costPricePerBaseUnit);
-    const newStock = oldStock + input.quantity;
-    const newCost = (oldStock * oldCost + input.totalCost) / newStock;
+    await assertFruit(context.user.id, 'inventory', 'create');
+    const [product, before] = await Promise.all([
+      zite.produceProducts.findOne({ id: input.productId }),
+      zite.stockBatches.findAll({ filters: { batchProduct: input.productId }, limit: 1 }),
+    ]);
+    if (!product) throw fail('This product no longer exists.');
+    if (before.records.length) throw fail('This product already has stock history. Add new deliveries in Purchases.');
+    const newCost = input.totalCost / input.quantity;
     await zite.stockReceipts.create({
       record: {
         receivedAt: new Date().toISOString(),
@@ -29,6 +34,6 @@ export const receiveStock = signedInFn({
         receivedBy: context.user.id,
       },
     });
-    await setStock(input.productId, newStock, newCost);
-    return { newStock, newCost };
+    const newStock = await addBatch({ productId: input.productId, quantity: input.quantity, cost: newCost, supplierName: input.supplierName, unitName: product.baseUnit ?? 'kg' });
+    return { newStock: num(newStock), newCost };
   });
