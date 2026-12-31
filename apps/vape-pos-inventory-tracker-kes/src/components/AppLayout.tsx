@@ -2,7 +2,7 @@ import { useEffect, ReactNode, useState } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { useAuth, logout } from 'zitejs/auth';
 import { syncToGoogleSheets } from '../functions/syncToGoogleSheets.functions';
-import { LogOut, ChevronLeft, ChevronRight, ChevronsUpDown, Check, Sun, Moon, Loader2 } from 'lucide-react';
+import { LogOut, PanelLeftClose, PanelLeftOpen, ChevronsUpDown, Check, Sun, Moon, Loader2 } from 'lucide-react';
 import { cn } from '@project/components/lib/utils';
 import { Button } from '@project/components/ui/button';
 import { Avatar, AvatarFallback } from '@project/components/ui/avatar';
@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 import { useConfirm } from './DialogKit';
 import {
   AddressesIcon, ArchiveIcon, CustomersIcon, DashboardIcon, ExpensesIcon, IncomeIcon, InventoryIcon, MoreIcon, PosIcon, ReportsIcon,
-  SettingsIcon, SuppliersIcon, type BarIcon,
+  SettingsIcon, SuppliersIcon, TutorialIcon, type BarIcon,
 } from './BarIcons';
 import { usePermissions } from '../hooks/usePermissions';
 import { useBranch } from '../hooks/useBranch';
@@ -22,8 +22,9 @@ import { useTheme } from '../hooks/useTheme';
 import { BRAND_BADGE, BRAND_WORDMARK } from '../lib/brand';
 
 // `area` links each menu item to the permission matrix on the Users page.
+// No `area` = open to everyone. Tutorial stays last.
 // `alt` is an extra area that also shows the item. `tone` colours the item. `main` puts it in the phone's bottom bar.
-type NavItem = { to: string; icon: BarIcon; label: string; area: string; alt?: string; tone: string; main?: boolean };
+type NavItem = { to: string; icon: BarIcon; label: string; area?: string; alt?: string; tone: string; main?: boolean };
 const navGroups: { title: string; items: NavItem[] }[] = [
   { title: 'Overview', items: [
     { to: '/', icon: DashboardIcon, label: 'Dashboard', area: 'reports', tone: 'gold', main: true },
@@ -43,6 +44,9 @@ const navGroups: { title: string; items: NavItem[] }[] = [
   { title: 'Admin', items: [
     { to: '/settings', icon: SettingsIcon, label: 'Settings', area: 'settings', tone: 'gold' },
   ] },
+  { title: 'Help', items: [
+    { to: '/tutorial', icon: TutorialIcon, label: 'Tutorial', tone: 'gold' },
+  ] },
 ];
 
 const allItems = navGroups.flatMap(g => g.items);
@@ -52,14 +56,15 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const { user } = useAuth();
   const { can, roleName } = usePermissions();
   const { branches, currentBranch, setCurrentBranchId } = useBranch();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('uptown-sidebar') === 'collapsed');
+  const togglePanel = () => { localStorage.setItem('uptown-sidebar', collapsed ? 'open' : 'collapsed'); setCollapsed(!collapsed); };
   const [more, setMore] = useState(false);
   useEffect(() => { document.documentElement.classList.toggle('zite-badge', !!(window as { __ziteBranding?: boolean }).__ziteBranding); }, []);
   const [archiving, setArchiving] = useState(false);
   const { theme, toggle } = useTheme();
   const location = useLocation();
 
-  const visible = (item: { area: string; alt?: string }) => can(item.area, 'view') || (!!item.alt && can(item.alt, 'view'));
+  const visible = (item: { area?: string; alt?: string }) => !item.area || can(item.area, 'view') || (!!item.alt && can(item.alt, 'view'));
   const groups = navGroups.map(g => ({ ...g, items: g.items.filter(visible) })).filter(g => g.items.length);
   // Open sidebar: the wide logo. Closed sidebar: the square badge. Both sit straight on the dark menu: the logos have white lettering.
   const outletLogo = currentBranch?.logoUrl || BRAND_WORDMARK;
@@ -69,7 +74,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const initial = (user?.firstName?.[0] || user?.email?.[0] || 'U').toUpperCase();
 
   const items = allItems.filter(visible);
-  const mainItems = items.filter(i => i.main), restItems = items.filter(i => !i.main);
+  const mainItems = items.filter(i => i.main), restItems = items.filter(i => !i.main && i.area);
   const isOn = (to: string) => (to === '/' ? location.pathname === '/' : location.pathname.startsWith(to));
   const tab = 'relative flex h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium leading-none transition';
   const tabOn = 'font-bold text-primary', tabOff = 'text-muted-foreground';
@@ -149,7 +154,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
             <DropdownMenuTrigger asChild>
               <button className={cn('group flex w-full items-center gap-1.5 rounded-xl transition-colors hover:bg-muted/70', collapsed ? 'justify-center p-0' : 'p-0 pr-1')} title={branches.length > 1 ? `${outletName}: switch outlet` : outletName}>
                 <div className={cn('min-w-0 flex-1', collapsed && 'p-0.5')}>
-                  <img src={collapsed ? outletBadge : outletLogo} alt={outletName} className={cn('w-full object-contain', collapsed ? 'h-12 rounded-xl' : 'h-28')} />
+                  <img src={collapsed ? outletBadge : outletLogo} alt={outletName} className={cn('w-full object-contain', collapsed ? 'h-12 rounded-xl' : 'panel-logo h-28')} />
                 </div>
                 {!collapsed && <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />}
               </button>
@@ -158,8 +163,16 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
           </DropdownMenu>
         </div>
 
+        {/* Open: icons and names. Collapsed: icons only. */}
+        <div className="px-3 pb-3">
+        <button onClick={togglePanel} aria-expanded={!collapsed} aria-label={collapsed ? 'Open the menu' : 'Collapse the menu'} title={collapsed ? 'Open the menu: icons and names' : 'Collapse the menu: icons only'} data-tour="panel"
+          className={cn('flex h-9 w-full items-center gap-3 rounded-xl border border-border text-xs font-semibold transition hover:bg-muted', collapsed ? 'justify-center' : 'px-3')}>
+          {collapsed ? <PanelLeftOpen className="h-5 w-5 shrink-0" /> : <PanelLeftClose className="h-5 w-5 shrink-0" />}{!collapsed && 'Collapse menu'}
+        </button>
+        </div>
+
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 pb-3 space-y-3">
+        <nav className="panel-nav flex-1 overflow-y-auto px-3 pb-3 space-y-3">
           {groups.map(g => (
             <div key={g.title} className="space-y-1">
               {!collapsed
@@ -225,9 +238,6 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
           <Button variant="ghost" size="icon" onClick={toggle} className="h-8 w-8 shrink-0 hover:bg-muted hover:text-foreground" title="Toggle light / dark mode">
             {theme === 'dark' ? <Sun /> : <Moon />}
           </Button>
-          <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="h-8 w-8 shrink-0 hover:bg-muted hover:text-foreground" title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
-            {collapsed ? <ChevronRight /> : <ChevronLeft />}
-          </Button>
         </div>
       </aside>
 
@@ -241,7 +251,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
         {mainItems.map(item => (
           <Link key={item.to} to={item.to as '/'} aria-label={item.label} title={item.label} className={cn(tab, isOn(item.to) ? tabOn : tabOff)}><item.icon className="h-6 w-6" />{item.label}</Link>
         ))}
-        <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, restItems.some(i => isOn(i.to)) ? tabOn : tabOff)}><MoreIcon className="h-6 w-6" />More</button>
+        <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, restItems.some(i => isOn(i.to)) || isOn('/tutorial') ? tabOn : tabOff)}><MoreIcon className="h-6 w-6" />More</button>
       </nav>
       <Sheet open={more} onOpenChange={setMore}>
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl">
@@ -252,6 +262,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
             ))}
             {canArchive && <button className={moreTile} disabled={archiving} onClick={() => { setMore(false); handleArchive(); }}><ArchiveIcon className="h-6 w-6 text-primary" />Archive Now</button>}
             <button className={cn(moreTile, 'text-destructive')} onClick={() => logout()}><LogOut className="h-6 w-6" />Sign Out</button>
+            <Link to={'/tutorial' as '/'} onClick={() => setMore(false)} className={cn(moreTile, isOn('/tutorial') && 'ring-2 ring-primary')}><TutorialIcon className="h-6 w-6 text-primary" />Tutorial</Link>
           </div>
         </SheetContent>
       </Sheet>

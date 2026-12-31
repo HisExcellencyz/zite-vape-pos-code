@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { Moon, Sun, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Moon, Sun, PanelLeftClose, PanelLeftOpen, Loader2 } from 'lucide-react';
 import { useAuth } from 'zitejs/auth';
 import { toast } from 'sonner';
 import { cn } from '@project/components/lib/utils';
@@ -12,12 +12,12 @@ import { archiveToSheets } from './functions/archiveToSheets.functions';
 import { useTheme } from './lib/prefs';
 import {
   ArchiveIcon, BellIcon, CustomersIcon, DashboardIcon, InventoryIcon, MoreIcon, PosIcon, PurchasesIcon, ReportsIcon, SalesIcon,
-  SettingsIcon, SpoilageIcon, StockTakeIcon, type AppIcon,
+  SettingsIcon, SpoilageIcon, StockTakeIcon, TutorialIcon, type AppIcon,
 } from './components/AppIcons';
 
-type To = '/' | '/pos' | '/inventory' | '/purchases' | '/stock-take' | '/customers' | '/sales' | '/spoilage' | '/reports' | '/settings';
-/** main = in the phone's bottom bar; the rest are under More. */
-const NAV: { to: To; label: string; short?: string; icon: AppIcon; area: string; alt?: string; main?: boolean }[] = [
+type To = '/' | '/pos' | '/inventory' | '/purchases' | '/stock-take' | '/customers' | '/sales' | '/spoilage' | '/reports' | '/settings' | '/tutorial';
+/** main = in the phone's bottom bar; the rest are under More. No area = open to everyone. Tutorial stays last. */
+const NAV: { to: To; label: string; short?: string; icon: AppIcon; area?: string; alt?: string; main?: boolean }[] = [
   { to: '/', label: 'Dashboard', icon: DashboardIcon, area: 'dashboard', main: true },
   { to: '/pos', label: 'Point of Sale', short: 'Sell', icon: PosIcon, area: 'pos', main: true },
   { to: '/inventory', label: 'Inventory', icon: InventoryIcon, area: 'inventory', main: true },
@@ -28,9 +28,10 @@ const NAV: { to: To; label: string; short?: string; icon: AppIcon; area: string;
   { to: '/spoilage', label: 'Spoilage Log', short: 'Spoilage', icon: SpoilageIcon, area: 'spoilage' },
   { to: '/reports', label: 'Reports', icon: ReportsIcon, area: 'reports' },
   { to: '/settings', label: 'Settings', icon: SettingsIcon, area: 'settings', alt: 'users' },
+  { to: '/tutorial', label: 'Tutorial', icon: TutorialIcon },
 ];
 
-const useNav = () => { const { can } = useAccess(); return NAV.filter((n) => can(n.area) || (!!n.alt && can(n.alt))); };
+const useNav = () => { const { can } = useAccess(); return NAV.filter((n) => !n.area || can(n.area) || (!!n.alt && can(n.alt))); };
 
 function Count({ n, className }: { n: number; className?: string }) {
   if (!n) return null;
@@ -71,9 +72,15 @@ function Sidebar({ collapsed, onToggle, arrivals }: { collapsed: boolean; onTogg
     <div className="side-fresh flex h-full flex-col text-sidebar-foreground">
       {/* Open: the wide logo. Closed: the round badge. */}
       <div className={cn('rounded-2xl bg-white shadow-md', collapsed ? 'mx-2 my-3 p-1' : 'm-3 p-1.5')}>
-        <img src={collapsed ? BADGE_URL : LOGO_URL} alt="Sayari Matunda" className={cn('w-full object-contain', collapsed ? 'h-12' : 'h-24')} />
+        <img src={collapsed ? BADGE_URL : LOGO_URL} alt="Sayari Matunda" className={cn('w-full object-contain', collapsed ? 'h-12' : 'panel-logo h-24')} />
       </div>
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3">
+      <div className="px-3 pb-2">
+        <button onClick={onToggle} aria-expanded={!collapsed} aria-label={collapsed ? 'Open the menu' : 'Collapse the menu'} title={collapsed ? 'Open the menu: icons and names' : 'Collapse the menu: icons only'} data-tour="panel"
+          className={cn('flex h-9 w-full items-center gap-3 rounded-xl border border-sidebar-border text-xs font-semibold transition hover:bg-sidebar-accent', collapsed ? 'justify-center' : 'px-3')}>
+          {collapsed ? <PanelLeftOpen className="h-5 w-5 shrink-0" /> : <PanelLeftClose className="h-5 w-5 shrink-0" />}{!collapsed && 'Collapse menu'}
+        </button>
+      </div>
+      <nav className="panel-nav flex-1 space-y-1 overflow-y-auto px-3">
         {items.map(({ to, label, icon: Icon }) => (
           <Link key={to} to={to} activeOptions={{ exact: to === '/' }} title={label}
             className={cn('relative flex items-center gap-3 rounded-xl py-2.5 text-sm font-semibold transition-colors', collapsed ? 'justify-center px-0' : 'px-3')}
@@ -100,9 +107,6 @@ function Sidebar({ collapsed, onToggle, arrivals }: { collapsed: boolean; onTogg
         <button onClick={() => setDark(!dark)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md hover:bg-sidebar-accent" title="Toggle light / dark mode">
           {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
-        <button onClick={onToggle} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md hover:bg-sidebar-accent" title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
-          {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-        </button>
       </div>
       {archive.dialog}
     </div>
@@ -120,7 +124,7 @@ function MobileBars({ arrivals }: { arrivals: number }) {
   useEffect(() => { document.documentElement.classList.toggle('zite-badge', !!(window as { __ziteBranding?: boolean }).__ziteBranding); }, []);
   const archive = useArchive();
   const items = useNav();
-  const main = items.filter((n) => n.main), rest = items.filter((n) => !n.main);
+  const main = items.filter((n) => n.main), rest = items.filter((n) => !n.main && n.area);
   const on = (to: string) => (to === '/' ? path === '/' : path.startsWith(to));
   const tab = 'relative flex h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium leading-none transition';
   const tabOn = 'font-bold text-primary', tabOff = 'text-muted-foreground';
@@ -142,7 +146,7 @@ function MobileBars({ arrivals }: { arrivals: number }) {
             <span className="relative"><Icon className="h-6 w-6" />{to === '/purchases' && <Count n={arrivals} className="absolute -right-3.5 -top-1.5" />}</span>{short || label}
           </Link>
         ))}
-        <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, rest.some((n) => on(n.to)) ? tabOn : tabOff)}><MoreIcon className="h-6 w-6" />More</button>
+        <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, rest.some((n) => on(n.to)) || on('/tutorial') ? tabOn : tabOff)}><MoreIcon className="h-6 w-6" />More</button>
       </nav>
       <Sheet open={more} onOpenChange={setMore}>
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl">
@@ -153,6 +157,7 @@ function MobileBars({ arrivals }: { arrivals: number }) {
             ))}
             {can('archive', 'create') && <button className={tile} disabled={archive.busy} onClick={() => { setMore(false); archive.ask(); }}><ArchiveIcon className="h-6 w-6 text-primary" />Archive Now</button>}
             <button className={tile} onClick={() => setDark(!dark)}>{dark ? <Sun className="h-6 w-6 text-primary" /> : <Moon className="h-6 w-6 text-primary" />}{dark ? 'Light mode' : 'Dark mode'}</button>
+            <Link to="/tutorial" onClick={() => setMore(false)} className={cn(tile, on('/tutorial') && 'ring-2 ring-primary')}><TutorialIcon className="h-6 w-6 text-primary" />Tutorial</Link>
           </div>
         </SheetContent>
       </Sheet>
@@ -207,7 +212,7 @@ function Guarded() {
   const { loaded, can } = useAccess();
   const item = NAV.find(n => (n.to === '/' ? path === '/' : path.startsWith(n.to)));
   if (!loaded) return null;
-  if (item && !can(item.area) && !(item.alt && can(item.alt))) {
+  if (item?.area && !can(item.area) && !(item.alt && can(item.alt))) {
     return <p className="py-20 text-center text-sm text-muted-foreground">Your role doesn't have access to this page.</p>;
   }
   return <Outlet />;

@@ -13,5 +13,6 @@ export {
   Settings as SettingsIcon,
   Archive as ArchiveIcon,
   Menu as MoreIcon,
+  CirclePlay as TutorialIcon,
   TrendingUp as ProfitIcon,
 } from 'lucide-react';

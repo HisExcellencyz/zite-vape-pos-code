@@ -442,15 +442,15 @@ export default function PurchaseOrdersPage() {
             {items.length > 0 && (
               <div className="space-y-2">
                 {items.map((item, i) => (
-                  <div key={item.productId} className="flex items-center gap-3 bg-background/60 border border-border rounded-lg p-3">
-                    <div className="flex-1 min-w-0">
+                  <div key={item.productId} className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-2 sm:flex-nowrap bg-background/60 border border-border rounded-lg p-3">
+                    <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                       <p className="text-sm font-medium text-foreground break-words whitespace-normal">{item.productName}</p>
                       <p className="text-xs text-muted-foreground break-all">{item.sku}</p>
                     </div>
                     <Input type="number" value={item.quantity} onChange={e => setItems(items.map((it, j) => j === i ? { ...it, quantity: Number(e.target.value) || 1 } : it))} className="w-16 h-8 text-center" />
                     <span className="text-xs text-muted-foreground">×</span>
-                    <Input type="number" value={item.unitPrice} onChange={e => setItems(items.map((it, j) => j === i ? { ...it, unitPrice: Number(e.target.value) || 0 } : it))} className="w-24 h-8" />
-                    <span className="text-sm font-semibold w-24 text-right">{fmt(item.unitPrice * item.quantity)}</span>
+                    <Input type="number" value={item.unitPrice} onChange={e => setItems(items.map((it, j) => j === i ? { ...it, unitPrice: Number(e.target.value) || 0 } : it))} className="w-20 h-8 sm:w-24" />
+                    <span className="ml-auto text-sm font-semibold text-right sm:w-24">{fmt(item.unitPrice * item.quantity)}</span>
                     <button onClick={() => setItems(items.filter((_, j) => j !== i))}><Trash2 className="w-3.5 h-3.5 text-destructive" /></button>
                   </div>
                 ))}

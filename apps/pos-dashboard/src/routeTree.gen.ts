@@ -21,6 +21,7 @@ import { Route as AppSalesRouteImport } from './routes/_app/sales'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSpoilageRouteImport } from './routes/_app/spoilage'
 import { Route as AppStockTakeRouteImport } from './routes/_app/stock-take'
+import { Route as AppTutorialRouteImport } from './routes/_app/tutorial'
 import { Route as ApiEndpointRouteImport } from './routes/api/$endpoint'
 
 const AppRoute = AppRouteImport.update({
@@ -82,6 +83,11 @@ const AppStockTakeRoute = AppStockTakeRouteImport.update({
   path: '/stock-take',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTutorialRoute = AppTutorialRouteImport.update({
+  id: '/tutorial',
+  path: '/tutorial',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiEndpointRoute = ApiEndpointRouteImport.update({
   id: '/api/$endpoint',
   path: '/api/$endpoint',
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/spoilage': typeof AppSpoilageRoute
   '/stock-take': typeof AppStockTakeRoute
+  '/tutorial': typeof AppTutorialRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
 export interface FileRoutesByTo {
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/spoilage': typeof AppSpoilageRoute
   '/stock-take': typeof AppStockTakeRoute
+  '/tutorial': typeof AppTutorialRoute
   '/api/$endpoint': typeof ApiEndpointRoute
   '/': typeof AppIndexRoute
 }
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/_app/spoilage': typeof AppSpoilageRoute
   '/_app/stock-take': typeof AppStockTakeRoute
+  '/_app/tutorial': typeof AppTutorialRoute
   '/api/$endpoint': typeof ApiEndpointRoute
   '/_app/': typeof AppIndexRoute
 }
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/spoilage'
     | '/stock-take'
+    | '/tutorial'
     | '/api/$endpoint'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/spoilage'
     | '/stock-take'
+    | '/tutorial'
     | '/api/$endpoint'
     | '/'
   id:
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/_app/spoilage'
     | '/_app/stock-take'
+    | '/_app/tutorial'
     | '/api/$endpoint'
     | '/_app/'
   fileRoutesById: FileRoutesById
@@ -269,6 +281,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStockTakeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/tutorial': {
+      id: '/_app/tutorial'
+      path: '/tutorial'
+      fullPath: '/tutorial'
+      preLoaderRoute: typeof AppTutorialRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/$endpoint': {
       id: '/api/$endpoint'
       path: '/api/$endpoint'
@@ -290,6 +309,7 @@ interface AppRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   AppSpoilageRoute: typeof AppSpoilageRoute
   AppStockTakeRoute: typeof AppStockTakeRoute
+  AppTutorialRoute: typeof AppTutorialRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
@@ -304,6 +324,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   AppSpoilageRoute: AppSpoilageRoute,
   AppStockTakeRoute: AppStockTakeRoute,
+  AppTutorialRoute: AppTutorialRoute,
   AppIndexRoute: AppIndexRoute,
 }
 

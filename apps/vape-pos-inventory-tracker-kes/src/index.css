@@ -507,3 +507,22 @@
   html.zite-badge main .fixed.bottom-0.z-40 { padding-bottom: 4.5rem; }
 }
 @media (min-width: 1024px) { html.zite-badge main { padding-bottom: 3rem; } html.zite-badge .pos-screen { height: calc(100vh - 3rem); } }
+
+/* Short screens: a tighter side panel, so the last option (Tutorial) shows without scrolling. */
+@media (max-height: 860px) {
+  .panel-nav a { padding-block: 0.36rem !important; }
+  .panel-logo { height: 4.75rem !important; }
+  .panel-nav { padding-bottom: 0.25rem; }
+  .panel-nav > * + * { margin-top: 0.4rem !important; }
+  .panel-nav > * > * + * { margin-top: 0.05rem !important; }
+}
+@media (max-height: 700px) {
+  .panel-nav a { padding-block: 0.18rem !important; font-size: 0.8125rem; }
+  .panel-nav > * + * { margin-top: 0.2rem !important; }
+  .panel-logo { height: 3.5rem !important; }
+}
+
+/* Phones: long content wraps or scrolls inside a pop-up instead of running off its right edge. */
+@media (max-width: 639px) {
+  [role='dialog'] > *, [role='dialog'] form > * { min-width: 0; }
+}

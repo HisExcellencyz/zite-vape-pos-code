@@ -26,6 +26,7 @@ import { Route as AppSalesRouteImport } from './routes/_app/sales'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppStoragesRouteImport } from './routes/_app/storages'
 import { Route as AppSuppliersRouteImport } from './routes/_app/suppliers'
+import { Route as AppTutorialRouteImport } from './routes/_app/tutorial'
 import { Route as AppUsersRouteImport } from './routes/_app/users'
 import { Route as ApiEndpointRouteImport } from './routes/api/$endpoint'
 
@@ -113,6 +114,11 @@ const AppSuppliersRoute = AppSuppliersRouteImport.update({
   path: '/suppliers',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTutorialRoute = AppTutorialRouteImport.update({
+  id: '/tutorial',
+  path: '/tutorial',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppUsersRoute = AppUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/storages': typeof AppStoragesRoute
   '/suppliers': typeof AppSuppliersRoute
+  '/tutorial': typeof AppTutorialRoute
   '/users': typeof AppUsersRoute
   '/api/$endpoint': typeof ApiEndpointRoute
 }
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/storages': typeof AppStoragesRoute
   '/suppliers': typeof AppSuppliersRoute
+  '/tutorial': typeof AppTutorialRoute
   '/users': typeof AppUsersRoute
   '/api/$endpoint': typeof ApiEndpointRoute
   '/': typeof AppIndexRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/_app/storages': typeof AppStoragesRoute
   '/_app/suppliers': typeof AppSuppliersRoute
+  '/_app/tutorial': typeof AppTutorialRoute
   '/_app/users': typeof AppUsersRoute
   '/api/$endpoint': typeof ApiEndpointRoute
   '/_app/': typeof AppIndexRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/storages'
     | '/suppliers'
+    | '/tutorial'
     | '/users'
     | '/api/$endpoint'
   fileRoutesByTo: FileRoutesByTo
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/storages'
     | '/suppliers'
+    | '/tutorial'
     | '/users'
     | '/api/$endpoint'
     | '/'
@@ -245,6 +256,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/_app/storages'
     | '/_app/suppliers'
+    | '/_app/tutorial'
     | '/_app/users'
     | '/api/$endpoint'
     | '/_app/'
@@ -376,6 +388,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSuppliersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/tutorial': {
+      id: '/_app/tutorial'
+      path: '/tutorial'
+      fullPath: '/tutorial'
+      preLoaderRoute: typeof AppTutorialRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/users': {
       id: '/_app/users'
       path: '/users'
@@ -409,6 +428,7 @@ interface AppRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   AppStoragesRoute: typeof AppStoragesRoute
   AppSuppliersRoute: typeof AppSuppliersRoute
+  AppTutorialRoute: typeof AppTutorialRoute
   AppUsersRoute: typeof AppUsersRoute
   AppIndexRoute: typeof AppIndexRoute
 }
@@ -429,6 +449,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   AppStoragesRoute: AppStoragesRoute,
   AppSuppliersRoute: AppSuppliersRoute,
+  AppTutorialRoute: AppTutorialRoute,
   AppUsersRoute: AppUsersRoute,
   AppIndexRoute: AppIndexRoute,
 }

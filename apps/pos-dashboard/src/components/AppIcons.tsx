@@ -14,6 +14,7 @@ export {
   Archive as ArchiveIcon,
   Bell as BellIcon,
   Menu as MoreIcon,
+  CirclePlay as TutorialIcon,
   Coins as ValueIcon,
   Banknote as RevenueIcon,
   TriangleAlert as LowStockIcon,

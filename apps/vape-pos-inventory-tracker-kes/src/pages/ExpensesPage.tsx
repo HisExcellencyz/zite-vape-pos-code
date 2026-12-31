@@ -633,14 +633,14 @@ export default function ExpensesPage() {
             ) : (
               <div className="space-y-2">
                 {cart.map((item, i) => (
-                  <div key={item.product.id} className="flex items-center gap-3 bg-background/60 border border-border rounded-lg p-3">
-                    <div className="flex-1 min-w-0">
+                  <div key={item.product.id} className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-2 sm:flex-nowrap bg-background/60 border border-border rounded-lg p-3">
+                    <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                       <p className="text-sm font-medium text-foreground break-words whitespace-normal">{item.product.productName}</p>
                     </div>
                     <Input type="number" value={item.quantity} onChange={e => setCart(cart.map((c, j) => j === i ? { ...c, quantity: Number(e.target.value) || 1 } : c))} className="w-16 h-8 text-center" />
                     <span className="text-xs text-muted-foreground">×</span>
-                    <Input type="number" value={item.unitPrice} onChange={e => setCart(cart.map((c, j) => j === i ? { ...c, unitPrice: Number(e.target.value) || 0 } : c))} className="w-24 h-8" />
-                    <span className="text-sm font-semibold w-24 text-right">{fmt(item.unitPrice * item.quantity)}</span>
+                    <Input type="number" value={item.unitPrice} onChange={e => setCart(cart.map((c, j) => j === i ? { ...c, unitPrice: Number(e.target.value) || 0 } : c))} className="w-20 h-8 sm:w-24" />
+                    <span className="ml-auto text-sm font-semibold text-right sm:w-24">{fmt(item.unitPrice * item.quantity)}</span>
                     <button onClick={() => setCart(cart.filter((_, j) => j !== i))}><Trash2 className="w-3.5 h-3.5 text-destructive" /></button>
                   </div>
                 ))}
