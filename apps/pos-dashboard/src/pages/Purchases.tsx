@@ -59,7 +59,7 @@ export default function Purchases() {
         actions={<>
           <ImportExport entity="Purchases" headers={['Purchase Number', 'Date', 'Supplier', 'Status', 'Made By', 'Confirmed By', 'Product', 'Batch', 'Ordered', 'Arrived', 'Unit', 'Cost per Unit', 'Left in Stock']}
             getRows={() => (list ?? []).flatMap((p) => p.items.map((i) => [p.purchaseNumber, p.date, p.supplierName, p.status, p.createdBy, p.confirmedBy, i.productName, i.batchNumber, i.ordered, i.arrived, i.unitName, i.unitCost, i.remaining]))} />
-          {can('purchases', 'create') && <ActionButton icon={Plus} label="New Purchase" onClick={() => setAdding(true)} />}
+          {can('purchases', 'create') && <ActionButton icon={Plus} label="New Purchase" short="New" onClick={() => setAdding(true)} />}
         </>} />
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -84,7 +84,7 @@ export default function Purchases() {
       <SortChips className="mb-3" sort={sort} onChange={setSort} options={[['date', 'Date'], ['supplierName', 'Supplier'], ['totalCost', 'Cost'], ['createdBy', 'Made by']]} />
 
       {!list ? <Skeleton className="h-40 rounded-2xl" /> : rows.length === 0 ? (
-        <div className="rounded-2xl border bg-card"><EmptyState icon={<PurchasesIcon className="h-12 w-12" />} title={show === 'open' ? 'Nothing on the way' : 'No purchases yet'} text="Add a purchase when you buy stock. A colleague confirms what arrives, and only then does stock go up." /></div>
+        <div className="rounded-2xl border bg-card"><EmptyState icon={<PurchasesIcon className="h-8 w-8" />} title={show === 'open' ? 'Nothing on the way' : 'No purchases yet'} text="Add a purchase when you buy stock. A colleague confirms what arrives, and only then does stock go up." /></div>
       ) : (
         <div className="space-y-3">
           {rows.map((p) => {
@@ -93,7 +93,7 @@ export default function Purchases() {
             return (
               <article key={p.id} className={cn('rounded-2xl border bg-card shadow-sm', mineToConfirm && 'ring-2 ring-accent')}>
                 <button className="flex w-full items-center gap-3 p-3 text-left sm:p-4" aria-expanded={wide} onClick={() => setExpanded(wide ? null : p.id)}>
-                  <PurchasesIcon className="h-10 w-10 shrink-0" />
+                  <PurchasesIcon className="h-6 w-6 shrink-0 text-primary" />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2"><b>#{p.purchaseNumber} {p.supplierName || 'No supplier'}</b><Badge className={TONE[p.status]}>{p.status}</Badge></span>
                     <span className="block truncate text-xs text-muted-foreground">{p.items.map((i) => i.productName).join(', ')}</span>

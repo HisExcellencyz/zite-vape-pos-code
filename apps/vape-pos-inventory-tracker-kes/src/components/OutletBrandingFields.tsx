@@ -8,7 +8,7 @@ import { Label } from '@project/components/ui/label';
 import { cn } from '@project/components/lib/utils';
 import { extractLogoColors } from '../lib/outletTheme';
 
-/** Image slot sized exactly like the sidebar: white card, h-14 wide logo or h-9 square badge. */
+/** Image slot sized and coloured like the sidebar: dark, h-28 wide logo or h-12 square badge. */
 function LogoSlot({ label, hint, value, onChange, square }: { label: string; hint: string; value: string; onChange: (v: string) => void; square?: boolean }) {
   const { upload, isUploading } = useUpload();
   const input = useRef<HTMLInputElement>(null);
@@ -20,9 +20,9 @@ function LogoSlot({ label, hint, value, onChange, square }: { label: string; hin
     <div className="space-y-1.5">
       <Label>{label}</Label>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={() => input.current?.click()} className={cn('flex items-center justify-center rounded-xl border-2 border-dashed border-border bg-white shadow-md hover:border-primary', square ? 'h-[52px] w-[52px] p-1' : 'h-[72px] w-56 p-2')}>
+        <button type="button" onClick={() => input.current?.click()} className={cn('flex items-center justify-center rounded-xl border-2 side-cellar border-dashed border-border shadow-md hover:border-primary', square ? 'h-14 w-14 p-1' : 'h-[7.75rem] w-56 p-1')}>
           {isUploading ? <Loader2 className="h-5 w-5 animate-spin text-neutral-400" />
-            : value ? <img src={value} alt={label} className={cn('w-full object-contain', square ? 'h-9' : 'h-14')} />
+            : value ? <img src={value} alt={label} className={cn('w-full object-contain', square ? 'h-12 rounded-xl' : 'h-28')} />
             : <Upload className="h-5 w-5 text-neutral-400" />}
         </button>
         {value && <Button type="button" variant="ghost" size="icon" onClick={() => onChange('')}><X className="h-4 w-4" /></Button>}
@@ -67,7 +67,7 @@ export default function OutletBrandingFields(p: Props) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-4">
-        <LogoSlot label="Sidebar Logo" hint="Wide logo, about 4:1 (e.g. 800×200 px, transparent PNG)." value={p.logoUrl} onChange={p.setLogoUrl} />
+        <LogoSlot label="Sidebar Logo" hint="Wide logo for the open sidebar, 16:9 (e.g. 1600×900 px). Use light lettering on a transparent background: the menu is dark." value={p.logoUrl} onChange={p.setLogoUrl} />
         <LogoSlot square label="Badge" hint="Square icon (512×512 px) for the collapsed sidebar." value={p.badgeUrl} onChange={p.setBadgeUrl} />
       </div>
       <div className="grid grid-cols-2 gap-3">

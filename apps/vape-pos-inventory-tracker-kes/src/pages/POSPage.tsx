@@ -1028,7 +1028,7 @@ export default function POSPage() {
 
       {/* Right: Cart */}
       <button type="button" onClick={() => setCartOpen(true)} className="tile-cellar sticky bottom-2 z-30 mt-3 flex w-full items-center gap-3 rounded-2xl px-4 py-2 text-left lg:hidden">
-        <PosIcon className="h-9 w-9 shrink-0" />
+        <PosIcon className="h-6 w-6 shrink-0" />
         <span className="flex-1 font-semibold">{cart.length ? `${cart.length} item${cart.length === 1 ? '' : 's'} in cart` : 'Cart'}{heldOrders.length > 0 && <span className="block text-xs font-normal">{heldOrders.length} pending order{heldOrders.length === 1 ? '' : 's'}</span>}</span>
         {cart.length > 0 && <span className="text-xl font-extrabold">{fmt(payable)}</span>}
       </button>

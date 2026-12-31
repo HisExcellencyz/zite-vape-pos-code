@@ -103,7 +103,7 @@ export default function Pos() {
     <div className="pb-16 lg:pb-0">
       <PageHeader icon={PosIcon} title="Point of Sale" subtitle="Tap a product, pick how it's sold, then check out" />
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="flex gap-2">
             <div className="relative min-w-0 flex-1">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -119,7 +119,7 @@ export default function Pos() {
           {!products ? (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-20" />)}</div>
           ) : filtered.length === 0 ? (
-            <EmptyState icon={<PosIcon className="h-12 w-12" />} title="No products" text="Add products and their sell units in Inventory." />
+            <EmptyState icon={<PosIcon className="h-8 w-8" />} title="No products" text="Add products and their sell units in Inventory." />
           ) : view === 'grid' ? (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
               {filtered.map((p) => (
@@ -176,7 +176,7 @@ export default function Pos() {
 
         {cart.length > 0 && (
           <button onClick={() => setCartOpen(true)} className="tile-hero fixed inset-x-3 bottom-[4.75rem] z-30 flex items-center gap-3 rounded-2xl px-4 py-2 text-white shadow-lg lg:hidden">
-            <PosIcon className="h-9 w-9" /><span className="flex-1 text-left font-semibold">{cart.length} item{cart.length === 1 ? '' : 's'}</span><span className="font-display text-xl font-semibold">{kes(total)}</span>
+            <PosIcon className="h-6 w-6" /><span className="flex-1 text-left font-semibold">{cart.length} item{cart.length === 1 ? '' : 's'}</span><span className="font-display text-xl font-semibold">{kes(total)}</span>
           </button>
         )}
         {cartOpen && <button aria-label="Close sale" className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setCartOpen(false)} />}

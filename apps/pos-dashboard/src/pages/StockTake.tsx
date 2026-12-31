@@ -77,7 +77,7 @@ export default function StockTake() {
         actions={<>
           <ImportExport entity="Valuation" headers={['Product', 'SKU', 'Batch', 'Arrived', 'Supplier', 'Left', 'Unit', 'Cost per Unit', 'Value']}
             getRows={() => rows.flatMap((p) => p.batches.map((b) => [p.productName, p.sku, b.batchNumber, b.arrivedAt.slice(0, 10), b.supplierName, b.remaining, p.baseUnit, b.cost, Math.round(b.remaining * b.cost * 100) / 100]))} />
-          {can('stocktake', 'create') && !counting && <ActionButton icon={ClipboardCheck} label="Start Counting" onClick={() => setCounting(true)} />}
+          {can('stocktake', 'create') && !counting && <ActionButton icon={ClipboardCheck} label="Start Counting" short="Count" onClick={() => setCounting(true)} />}
         </>} />
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -94,7 +94,7 @@ export default function StockTake() {
       {counting && <p className="mb-3 rounded-2xl bg-secondary p-3 text-sm text-secondary-foreground">Type what you count for each product, in any of its units. Skip a product to leave it as it is. Where batches cost different amounts, check how much of each is left: the oldest is assumed to have sold first.</p>}
 
       {!products ? <Skeleton className="h-40 rounded-2xl" /> : shown.length === 0 ? (
-        <div className="rounded-2xl border bg-card"><EmptyState icon={<InventoryIcon className="h-12 w-12" />} title="No products" text="Add products in Inventory first." /></div>
+        <div className="rounded-2xl border bg-card"><EmptyState icon={<InventoryIcon className="h-8 w-8" />} title="No products" text="Add products in Inventory first." /></div>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {shown.map((p) => {

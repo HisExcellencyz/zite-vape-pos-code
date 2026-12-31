@@ -51,7 +51,7 @@ export default function ImportExport({ entity, headers, getRows, example, onImpo
       {onImport && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" disabled={!!busy} title="Import" aria-label="Import" className="h-10 w-10 p-0 sm:w-auto sm:px-4">{busy === 'in' ? <Loader2 className="h-5 w-5 animate-spin sm:mr-2 sm:h-4 sm:w-4" /> : <Upload className="h-5 w-5 sm:mr-2 sm:h-4 sm:w-4" />}<span className="hidden sm:inline">Import</span></Button>
+            <Button variant="outline" disabled={!!busy} title="Import" aria-label="Import" className="h-12 min-w-[3.25rem] flex-col gap-1 px-1.5 text-[10px] font-medium leading-none sm:h-10 sm:min-w-0 sm:flex-row sm:gap-2 sm:px-4 sm:text-sm">{busy === 'in' ? <Loader2 className="h-5 w-5 animate-spin sm:h-4 sm:w-4" /> : <Upload className="h-5 w-5 sm:h-4 sm:w-4" />}Import</Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => file.current?.click()}><Upload className="mr-2 h-4 w-4" />Upload CSV file</DropdownMenuItem>

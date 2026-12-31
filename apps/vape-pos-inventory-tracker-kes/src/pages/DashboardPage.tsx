@@ -207,11 +207,11 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
               <CardContent className="p-3">
                 <div className="relative">
                   <div className="min-w-0">
-                    <p className="pr-9 min-h-[2rem] sm:min-h-0 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{kpi.label}</p>
+                    <p className="pr-7 min-h-[2rem] sm:min-h-0 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{kpi.label}</p>
                     <p className="text-lg sm:text-xl font-extrabold leading-tight mt-0.5 break-words">{kpi.value}</p>
                     <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2">{kpi.change}</p>
                   </div>
-                  <kpi.icon className="absolute -right-1 -top-1 w-9 h-9 sm:w-12 sm:h-12" />
+                  <kpi.icon className={cn('absolute right-0 top-0 h-5 w-5', !kpi.tile && 'text-primary')} />
                 </div>
               </CardContent>
             </Card>

@@ -104,7 +104,7 @@ export default function Sales() {
       </div>
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         {!data ? <div className="space-y-2 p-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10" />)}</div> : data.sales.length === 0 ? (
-          <EmptyState icon={<SalesIcon className="h-12 w-12" />} title="No sales found" text="Completed sales from the Point of Sale appear here." />
+          <EmptyState icon={<SalesIcon className="h-8 w-8" />} title="No sales found" text="Completed sales from the Point of Sale appear here." />
         ) : (<>
           <div className="divide-y md:hidden">
             {data.sales.map((s) => <RowCard key={s.id} onClick={() => setOpen(s)} title={`#${s.receiptNumber} · ${s.customerName}`} sub={fmtDateTime(s.saleDate)} value={kes(s.totalAmount)} note={s.paymentMethod === 'Store Credit' ? <b className="text-warn">Store Credit</b> : s.paymentMethod} />)}

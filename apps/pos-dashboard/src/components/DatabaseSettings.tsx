@@ -25,7 +25,7 @@ export default function DatabaseSettings({ canEdit }: { canEdit: boolean }) {
   if (!data) return <p className="text-sm text-muted-foreground">Loading…</p>;
   return (
     <div className="space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
-      <div className="flex items-center gap-3"><ArchiveIcon className="h-12 w-12 shrink-0" />
+      <div className="flex items-center gap-3"><ArchiveIcon className="h-7 w-7 shrink-0 text-primary" />
         <div><p className="font-display text-2xl font-semibold">{data.percent}% full</p><p className="text-sm text-muted-foreground">{data.used.toLocaleString('en-KE')} of {data.limit.toLocaleString('en-KE')} records, shared with Uptown Drinks POS</p></div></div>
       <div className="h-3 overflow-hidden rounded-full bg-muted"><div className={cn('h-full rounded-full', data.almostFull ? 'bg-destructive' : 'bg-primary')} style={{ width: `${Math.min(100, data.percent)}%` }} /></div>
       <p className="text-sm">Archive Now always copies everything to Google Sheets. {data.almostFull ? <b className="text-destructive">The database is almost full, so the next archive will also remove records older than 3 months.</b> : 'It removes records older than 3 months only once the database is 90% full.'}</p>

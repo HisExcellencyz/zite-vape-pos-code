@@ -19,9 +19,7 @@ import {
 import { usePermissions } from '../hooks/usePermissions';
 import { useBranch } from '../hooks/useBranch';
 import { useTheme } from '../hooks/useTheme';
-import { BRAND_BADGE } from '../lib/brand';
-
-const DEFAULT_LOGO = BRAND_BADGE;
+import { BRAND_BADGE, BRAND_WORDMARK } from '../lib/brand';
 
 // `area` links each menu item to the permission matrix on the Users page.
 // `alt` is an extra area that also shows the item. `tone` colours the item. `main` puts it in the phone's bottom bar.
@@ -62,8 +60,9 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
 
   const visible = (item: { area: string; alt?: string }) => can(item.area, 'view') || (!!item.alt && can(item.alt, 'view'));
   const groups = navGroups.map(g => ({ ...g, items: g.items.filter(visible) })).filter(g => g.items.length);
-  const outletLogo = currentBranch?.logoUrl || DEFAULT_LOGO;
-  const outletBadge = currentBranch?.badgeUrl || outletLogo;
+  // Open sidebar: the wide logo. Closed sidebar: the square badge. Both sit straight on the dark menu: the logos have white lettering.
+  const outletLogo = currentBranch?.logoUrl || BRAND_WORDMARK;
+  const outletBadge = currentBranch?.badgeUrl || currentBranch?.logoUrl || BRAND_BADGE;
   const outletName = currentBranch?.branchName || 'Uptown Drinks O\u2019Clock';
   const canArchive = can('archive', 'view');
   const initial = (user?.firstName?.[0] || user?.email?.[0] || 'U').toUpperCase();
@@ -71,9 +70,9 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const items = allItems.filter(visible);
   const mainItems = items.filter(i => i.main), restItems = items.filter(i => !i.main);
   const isOn = (to: string) => (to === '/' ? location.pathname === '/' : location.pathname.startsWith(to));
-  const tab = 'flex h-14 flex-1 items-center justify-center rounded-2xl';
-  const tabOn = 'bg-primary/20 ring-2 ring-primary';
-  const moreTile = 'flex flex-col items-center gap-1.5 rounded-2xl border bg-card p-3 text-center text-xs font-semibold';
+  const tab = 'relative flex h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium leading-none transition';
+  const tabOn = 'font-bold text-primary', tabOff = 'text-muted-foreground';
+  const moreTile = 'flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 text-center text-xs font-semibold';
 
   const confirm = useConfirm();
   const handleArchive = async () => {
@@ -100,7 +99,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
       <DropdownMenuSeparator />
       {branches.map(b => (
         <DropdownMenuItem key={b.id} onClick={() => setCurrentBranchId(b.id)} className="gap-2">
-          <img src={b.badgeUrl || b.logoUrl || DEFAULT_LOGO} alt={b.branchName} className="w-6 h-6 rounded-md bg-white object-contain shrink-0" />
+          <img src={b.badgeUrl || b.logoUrl || BRAND_BADGE} alt={b.branchName} className="w-6 h-6 rounded-md bg-white object-contain shrink-0" />
           <span className="flex-1 truncate">{b.branchName}</span>
           {b.id === currentBranch?.id && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
         </DropdownMenuItem>
@@ -125,7 +124,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="flex items-center gap-1.5" title={branches.length > 1 ? `${outletName}: switch outlet` : outletName}>
-              <span className="rounded-xl bg-white px-2 py-1"><img src={outletLogo} alt={outletName} className="h-8 max-w-[11rem] object-contain" /></span>
+              <img src={outletLogo} alt={outletName} className="h-12 max-w-[11rem] object-contain" />
               <ChevronsUpDown className="h-4 w-4" />
             </button>
           </DropdownMenuTrigger>
@@ -144,12 +143,12 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
         )}
       >
         {/* Outlet switcher */}
-        <div className="p-3">
+        <div className={collapsed ? 'px-1.5 py-3' : 'p-3'}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className={cn('group flex w-full items-center gap-1.5 rounded-xl transition-colors hover:bg-muted/70', collapsed ? 'justify-center p-0' : 'p-0 pr-1')} title={branches.length > 1 ? `${outletName}: switch outlet` : outletName}>
-                <div className={cn('min-w-0 flex-1 rounded-xl bg-white shadow-md', collapsed ? 'p-1' : 'p-2')}>
-                  <img src={collapsed ? outletBadge : outletLogo} alt={outletName} className={cn('w-full object-contain', collapsed ? 'h-9' : 'h-14')} />
+                <div className={cn('min-w-0 flex-1', collapsed && 'p-0.5')}>
+                  <img src={collapsed ? outletBadge : outletLogo} alt={outletName} className={cn('w-full object-contain', collapsed ? 'h-12 rounded-xl' : 'h-28')} />
                 </div>
                 {!collapsed && <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />}
               </button>
@@ -175,7 +174,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
                   className={cn('nav-item', collapsed && 'justify-center px-0')}
                   activeProps={{ className: 'is-active' }}
                 >
-                  <item.icon className="h-8 w-8 shrink-0" />
+                  <item.icon className="h-5 w-5 shrink-0" />
                   {!collapsed && <span className="truncate">{item.label}</span>}
                 </Link>
               ))}
@@ -189,10 +188,10 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
             <button
               onClick={handleArchive}
               disabled={archiving}
-              className={cn('flex w-full items-center gap-3 rounded-xl bg-muted py-1 text-sm font-semibold transition hover:brightness-125 disabled:opacity-60', collapsed ? 'justify-center' : 'px-3')}
+              className={cn('flex w-full items-center gap-3 rounded-xl bg-muted py-2.5 text-sm font-semibold transition hover:brightness-125 disabled:opacity-60', collapsed ? 'justify-center' : 'px-3')}
               title="Copy all data to your Google Sheet. Old records are removed only when the database is almost full."
             >
-              {archiving ? <Loader2 className="h-8 w-8 animate-spin p-1" /> : <ArchiveIcon className="h-8 w-8 shrink-0" />}
+              {archiving ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArchiveIcon className="h-5 w-5 shrink-0" />}
               {!collapsed && (archiving ? 'Archiving...' : 'Archive Now')}
             </button>
           </div>
@@ -236,22 +235,22 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
         <div key={location.pathname} className={cn('animate-rise min-h-full', landing && 'landing')}>{children}</div>
       </main>
 
-      {/* Phones and tablets: icons at the bottom, everything else under More */}
+      {/* Phones and tablets: named icons at the bottom, everything else under More */}
       <nav className="relative z-30 flex shrink-0 gap-1 border-t bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(60_10_30/0.18)] lg:hidden" aria-label="Main">
         {mainItems.map(item => (
-          <Link key={item.to} to={item.to as '/'} aria-label={item.label} title={item.label} className={cn(tab, isOn(item.to) ? tabOn : 'opacity-85')}><item.icon className="h-9 w-9" /></Link>
+          <Link key={item.to} to={item.to as '/'} aria-label={item.label} title={item.label} className={cn(tab, isOn(item.to) ? tabOn : tabOff)}><item.icon className="h-6 w-6" />{item.label}</Link>
         ))}
-        <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, restItems.some(i => isOn(i.to)) ? tabOn : 'opacity-85')}><MoreIcon className="h-9 w-9" /></button>
+        <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, restItems.some(i => isOn(i.to)) ? tabOn : tabOff)}><MoreIcon className="h-6 w-6" />More</button>
       </nav>
       <Sheet open={more} onOpenChange={setMore}>
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl">
           <SheetHeader><SheetTitle className="truncate">{user?.firstName || 'More'}</SheetTitle><SheetDescription className="truncate">{roleName || user?.email}</SheetDescription></SheetHeader>
           <div className="mt-4 grid grid-cols-3 gap-3">
             {restItems.map(item => (
-              <Link key={item.to} to={item.to as '/'} onClick={() => setMore(false)} className={cn(moreTile, isOn(item.to) && 'ring-2 ring-primary')}><item.icon className="h-11 w-11" />{item.label}</Link>
+              <Link key={item.to} to={item.to as '/'} onClick={() => setMore(false)} className={cn(moreTile, isOn(item.to) && 'ring-2 ring-primary')}><item.icon className="h-6 w-6 text-primary" />{item.label}</Link>
             ))}
-            {canArchive && <button className={moreTile} disabled={archiving} onClick={() => { setMore(false); handleArchive(); }}><ArchiveIcon className="h-11 w-11" />Archive Now</button>}
-            <button className={cn(moreTile, 'text-destructive')} onClick={() => logout()}><LogOut className="h-11 w-11 p-1.5" />Sign Out</button>
+            {canArchive && <button className={moreTile} disabled={archiving} onClick={() => { setMore(false); handleArchive(); }}><ArchiveIcon className="h-6 w-6 text-primary" />Archive Now</button>}
+            <button className={cn(moreTile, 'text-destructive')} onClick={() => logout()}><LogOut className="h-6 w-6" />Sign Out</button>
           </div>
         </SheetContent>
       </Sheet>

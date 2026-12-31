@@ -17,15 +17,15 @@ import {
 
 type To = '/' | '/pos' | '/inventory' | '/purchases' | '/stock-take' | '/customers' | '/sales' | '/spoilage' | '/reports' | '/settings';
 /** main = in the phone's bottom bar; the rest are under More. */
-const NAV: { to: To; label: string; icon: AppIcon; area: string; alt?: string; main?: boolean }[] = [
+const NAV: { to: To; label: string; short?: string; icon: AppIcon; area: string; alt?: string; main?: boolean }[] = [
   { to: '/', label: 'Dashboard', icon: DashboardIcon, area: 'dashboard', main: true },
-  { to: '/pos', label: 'Point of Sale', icon: PosIcon, area: 'pos', main: true },
+  { to: '/pos', label: 'Point of Sale', short: 'Sell', icon: PosIcon, area: 'pos', main: true },
   { to: '/inventory', label: 'Inventory', icon: InventoryIcon, area: 'inventory', main: true },
   { to: '/purchases', label: 'Purchases', icon: PurchasesIcon, area: 'purchases', main: true },
   { to: '/stock-take', label: 'Stock Take', icon: StockTakeIcon, area: 'stocktake' },
-  { to: '/customers', label: 'Customers & Debt', icon: CustomersIcon, area: 'customers' },
-  { to: '/sales', label: 'Sales History', icon: SalesIcon, area: 'sales' },
-  { to: '/spoilage', label: 'Spoilage Log', icon: SpoilageIcon, area: 'spoilage' },
+  { to: '/customers', label: 'Customers & Debt', short: 'Customers', icon: CustomersIcon, area: 'customers' },
+  { to: '/sales', label: 'Sales History', short: 'Sales', icon: SalesIcon, area: 'sales' },
+  { to: '/spoilage', label: 'Spoilage Log', short: 'Spoilage', icon: SpoilageIcon, area: 'spoilage' },
   { to: '/reports', label: 'Reports', icon: ReportsIcon, area: 'reports' },
   { to: '/settings', label: 'Settings', icon: SettingsIcon, area: 'settings', alt: 'users' },
 ];
@@ -69,24 +69,25 @@ function Sidebar({ collapsed, onToggle, arrivals }: { collapsed: boolean; onTogg
   const initial = (user?.firstName?.[0] || user?.email?.[0] || 'U').toUpperCase();
   return (
     <div className="side-fresh flex h-full flex-col text-sidebar-foreground">
-      <div className={cn('m-3 rounded-2xl bg-white shadow-md', collapsed ? 'p-1' : 'p-2')}>
-        <img src={collapsed ? BADGE_URL : LOGO_URL} alt="Sayari Matunda" className={cn('w-full object-contain', collapsed ? 'h-9' : 'h-14')} />
+      {/* Open: the wide logo. Closed: the round badge. */}
+      <div className={cn('rounded-2xl bg-white shadow-md', collapsed ? 'mx-2 my-3 p-1' : 'm-3 p-1.5')}>
+        <img src={collapsed ? BADGE_URL : LOGO_URL} alt="Sayari Matunda" className={cn('w-full object-contain', collapsed ? 'h-12' : 'h-24')} />
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         {items.map(({ to, label, icon: Icon }) => (
           <Link key={to} to={to} activeOptions={{ exact: to === '/' }} title={label}
-            className={cn('relative flex items-center gap-3 rounded-xl py-1.5 text-sm font-semibold transition-colors', collapsed ? 'justify-center px-0' : 'px-3')}
+            className={cn('relative flex items-center gap-3 rounded-xl py-2.5 text-sm font-semibold transition-colors', collapsed ? 'justify-center px-0' : 'px-3')}
             activeProps={{ className: 'bg-sidebar-primary text-sidebar-primary-foreground shadow-md' }}
             inactiveProps={{ className: 'hover:bg-sidebar-accent' }}>
-            <Icon className="h-8 w-8 shrink-0" />{!collapsed && <span className="flex-1">{label}</span>}
+            <Icon className="h-5 w-5 shrink-0" />{!collapsed && <span className="flex-1">{label}</span>}
             {to === '/purchases' && <Count n={arrivals} className={collapsed ? 'absolute right-0 top-0' : ''} />}
           </Link>
         ))}
       </nav>
       {can('archive', 'create') && <div className="px-3 py-2">
         <button onClick={archive.ask} disabled={archive.busy} title="Copy all data to Google Sheets. Old records are removed only when the database is almost full."
-          className={cn('flex w-full items-center gap-3 rounded-xl bg-sidebar-accent py-1.5 text-sm font-semibold transition hover:brightness-110 disabled:opacity-60', collapsed ? 'justify-center' : 'px-3')}>
-          {archive.busy ? <Loader2 className="h-8 w-8 animate-spin p-1" /> : <ArchiveIcon className="h-8 w-8 shrink-0" />}
+          className={cn('flex w-full items-center gap-3 rounded-xl bg-sidebar-accent py-2.5 text-sm font-semibold transition hover:brightness-110 disabled:opacity-60', collapsed ? 'justify-center' : 'px-3')}>
+          {archive.busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArchiveIcon className="h-5 w-5 shrink-0" />}
           {!collapsed && (archive.busy ? 'Archiving…' : 'Archive Now')}
         </button>
       </div>}
@@ -120,36 +121,37 @@ function MobileBars({ arrivals }: { arrivals: number }) {
   const items = useNav();
   const main = items.filter((n) => n.main), rest = items.filter((n) => !n.main);
   const on = (to: string) => (to === '/' ? path === '/' : path.startsWith(to));
-  const tab = 'relative flex h-14 flex-1 items-center justify-center rounded-2xl transition';
-  const tile = 'flex flex-col items-center gap-1.5 rounded-2xl border bg-card p-3 text-center text-xs font-semibold shadow-sm';
+  const tab = 'relative flex h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium leading-none transition';
+  const tabOn = 'font-bold text-primary', tabOff = 'text-muted-foreground';
+  const tile = 'flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 text-center text-xs font-semibold shadow-sm';
   return (
     <>
       <header className="side-fresh sticky top-0 z-30 flex items-center gap-2 px-3 py-2 text-sidebar-foreground shadow-md lg:hidden">
-        <span className="rounded-xl bg-white px-2 py-1"><img src={LOGO_URL} alt="Sayari Matunda" className="h-8" /></span>
+        <span className="rounded-xl bg-white px-1.5 py-0.5"><img src={LOGO_URL} alt="Sayari Matunda" className="h-11" /></span>
         <span className="flex-1" />
         {can('purchases') && (
-          <button onClick={() => nav({ to: '/purchases' })} className="relative p-1" aria-label={arrivals ? `${arrivals} deliveries to confirm` : 'No deliveries to confirm'} title="Deliveries to confirm">
-            <BellIcon className="h-9 w-9" /><Count n={arrivals} className="absolute -right-0.5 -top-0.5" />
+          <button onClick={() => nav({ to: '/purchases' })} className="relative flex flex-col items-center gap-0.5 px-1 text-[10px] font-medium leading-none" aria-label={arrivals ? `${arrivals} deliveries to confirm` : 'No deliveries to confirm'} title="Deliveries to confirm">
+            <BellIcon className="h-6 w-6" />Arrivals<Count n={arrivals} className="absolute right-0 -top-1.5" />
           </button>
         )}
       </header>
       <nav className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t bg-card/95 px-2 pt-1 shadow-[0_-6px_20px_rgb(20_60_20/0.12)] backdrop-blur pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden" aria-label="Main">
-        {main.map(({ to, label, icon: Icon }) => (
-          <Link key={to} to={to} aria-label={label} title={label} className={cn(tab, on(to) ? 'bg-primary/15 ring-2 ring-primary' : 'opacity-80')}>
-            <span className="relative"><Icon className="h-9 w-9" />{to === '/purchases' && <Count n={arrivals} className="absolute -right-3 -top-1" />}</span>
+        {main.map(({ to, label, short, icon: Icon }) => (
+          <Link key={to} to={to} aria-label={label} title={label} className={cn(tab, on(to) ? tabOn : tabOff)}>
+            <span className="relative"><Icon className="h-6 w-6" />{to === '/purchases' && <Count n={arrivals} className="absolute -right-3.5 -top-1.5" />}</span>{short || label}
           </Link>
         ))}
-        <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, rest.some((n) => on(n.to)) ? 'bg-primary/15 ring-2 ring-primary' : 'opacity-80')}><MoreIcon className="h-9 w-9" /></button>
+        <button onClick={() => setMore(true)} aria-label="More" title="More" className={cn(tab, rest.some((n) => on(n.to)) ? tabOn : tabOff)}><MoreIcon className="h-6 w-6" />More</button>
       </nav>
       <Sheet open={more} onOpenChange={setMore}>
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl">
           <SheetHeader><SheetTitle className="truncate font-display">{user?.firstName || user?.name || 'More'}</SheetTitle></SheetHeader>
           <div className="mt-4 grid grid-cols-3 gap-3">
-            {rest.map(({ to, label, icon: Icon }) => (
-              <Link key={to} to={to} onClick={() => setMore(false)} className={cn(tile, on(to) && 'ring-2 ring-primary')}><Icon className="h-11 w-11" />{label}</Link>
+            {rest.map(({ to, label, short, icon: Icon }) => (
+              <Link key={to} to={to} onClick={() => setMore(false)} className={cn(tile, on(to) && 'ring-2 ring-primary')}><Icon className="h-6 w-6 text-primary" />{short || label}</Link>
             ))}
-            {can('archive', 'create') && <button className={tile} disabled={archive.busy} onClick={() => { setMore(false); archive.ask(); }}><ArchiveIcon className="h-11 w-11" />Archive Now</button>}
-            <button className={tile} onClick={() => setDark(!dark)}>{dark ? <Sun className="h-11 w-11 p-1.5 text-accent" /> : <Moon className="h-11 w-11 p-1.5 text-primary" />}{dark ? 'Light mode' : 'Dark mode'}</button>
+            {can('archive', 'create') && <button className={tile} disabled={archive.busy} onClick={() => { setMore(false); archive.ask(); }}><ArchiveIcon className="h-6 w-6 text-primary" />Archive Now</button>}
+            <button className={tile} onClick={() => setDark(!dark)}>{dark ? <Sun className="h-6 w-6 text-primary" /> : <Moon className="h-6 w-6 text-primary" />}{dark ? 'Light mode' : 'Dark mode'}</button>
           </div>
         </SheetContent>
       </Sheet>

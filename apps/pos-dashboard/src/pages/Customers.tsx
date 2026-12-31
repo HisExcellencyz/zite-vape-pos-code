@@ -64,7 +64,7 @@ export default function Customers() {
               load();
               return `${r.created} added, ${r.updated} updated${r.skipped ? `, ${r.skipped} skipped` : ''}`;
             }} />
-          <ActionButton icon={Plus} label="Add Customer" onClick={() => setAdding(true)} />
+          <ActionButton icon={Plus} label="Add Customer" short="Add" onClick={() => setAdding(true)} />
         </>} />
       <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:gap-2">
         <div className="relative min-w-[180px] flex-1">
@@ -80,7 +80,7 @@ export default function Customers() {
       <SortChips className="mb-3 md:hidden" sort={sort} onChange={setSort} options={[['customerName', 'Name'], ['outstandingDebt', 'Owes'], ['creditLimit', 'Limit']]} />
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         {!list ? <div className="space-y-2 p-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div> : rows.length === 0 ? (
-          <EmptyState icon={<CustomersIcon className="h-12 w-12" />} title="No customers" text="Add credit customers to sell on store credit." />
+          <EmptyState icon={<CustomersIcon className="h-8 w-8" />} title="No customers" text="Add credit customers to sell on store credit." />
         ) : (<>
           <div className="divide-y md:hidden">
             {rows.slice(page * PAGE, page * PAGE + PAGE).map((c) => (

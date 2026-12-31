@@ -111,12 +111,12 @@ export default function Spoilage() {
               if (r.problems.length) toast.warning(r.problems.join('\n'));
               return `${r.created} entries logged${r.skipped ? `, ${r.skipped} skipped` : ''}`;
             }} />
-          <ActionButton icon={Plus} label="Log Waste" onClick={() => setLogging(true)} />
+          <ActionButton icon={Plus} label="Log Waste" short="Add" onClick={() => setLogging(true)} />
         </>} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {['all', ...REASONS].map((r) => <Button key={r} size="sm" variant={reason === r ? 'default' : 'outline'} onClick={() => setReason(r)}>{r === 'all' ? 'All reasons' : r}</Button>)}
-        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><DatePicker value={from} onChange={setFrom} /></div>
-        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><DatePicker value={to} onChange={setTo} /></div>
+        <div className="min-w-[9.5rem] flex-1 sm:w-40 sm:flex-none"><DatePicker value={from} onChange={setFrom} /></div>
+        <div className="min-w-[9.5rem] flex-1 sm:w-40 sm:flex-none"><DatePicker value={to} onChange={setTo} /></div>
         {(from || to) && <Button variant="ghost" size="sm" onClick={() => { setFrom(undefined); setTo(undefined); }}>All dates</Button>}
       </div>
       <div className="mb-4 grid grid-cols-2 gap-3 sm:mb-6 sm:grid-cols-3 sm:gap-4">
@@ -128,7 +128,7 @@ export default function Spoilage() {
       </div>
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         {!data ? <Skeleton className="m-4 h-32" /> : data.entries.length === 0 ? (
-          <EmptyState icon={<SpoilageIcon className="h-12 w-12" />} title="No waste logged" text="Nothing matches these filters." />
+          <EmptyState icon={<SpoilageIcon className="h-8 w-8" />} title="No waste logged" text="Nothing matches these filters." />
         ) : (<>
           <div className="divide-y md:hidden">
             {rows.map((e) => <RowCard key={e.id} title={e.productName} sub={`${fmtDate(e.date)} · ${e.reason}`} value={<span className="text-destructive">{kes(e.lostValue)}</span>} note={qty(e.quantityLost, e.baseUnit)} />)}

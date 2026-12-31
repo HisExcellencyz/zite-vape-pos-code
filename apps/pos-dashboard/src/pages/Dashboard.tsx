@@ -69,9 +69,9 @@ export default function Dashboard() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="rounded-xl border bg-card p-5 shadow-sm">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><InventoryIcon className="h-7 w-7" />Sales by Unit Type</h2>
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><InventoryIcon className="h-5 w-5 text-primary" />Sales by Unit Type</h2>
           {!data ? <Skeleton className="h-60" /> : data.byUnit.length === 0 ? (
-            <EmptyState icon={<InventoryIcon className="h-12 w-12" />} title="No sales yet" text="Sales in this period will appear here by unit." />
+            <EmptyState icon={<InventoryIcon className="h-8 w-8" />} title="No sales yet" text="Sales in this period will appear here by unit." />
           ) : (
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={data.byUnit}>
@@ -88,9 +88,9 @@ export default function Dashboard() {
         </section>
 
         <section className="rounded-xl border bg-card p-5 shadow-sm">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><LowStockIcon className="h-7 w-7" />Low-Stock Alerts{!!data?.lowStock.length && <span className="rounded-full bg-accent px-2 text-sm text-accent-foreground">{data.lowStock.length}</span>}</h2>
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><LowStockIcon className="h-5 w-5 text-primary" />Low-Stock Alerts{!!data?.lowStock.length && <span className="rounded-full bg-accent px-2 text-sm text-accent-foreground">{data.lowStock.length}</span>}</h2>
           {!data ? <Skeleton className="h-60" /> : data.lowStock.length === 0 ? (
-            <EmptyState icon={<InventoryIcon className="h-12 w-12" />} title="All stocked up" text="Nothing is below its reorder threshold." />
+            <EmptyState icon={<InventoryIcon className="h-8 w-8" />} title="All stocked up" text="Nothing is below its reorder threshold." />
           ) : (
             <div className="max-h-60 divide-y overflow-auto">
               {data.lowStock.map((p) => (

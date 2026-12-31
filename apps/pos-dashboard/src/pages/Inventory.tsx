@@ -92,14 +92,14 @@ export default function Inventory() {
               return `${r.created} added, ${r.updated} updated${r.skipped ? `, ${r.skipped} skipped` : ''}. Opening stock was added for new products only.`;
             }} />
           {can('purchases') && <ActionButton icon={Truck} label="Purchases" variant="outline" onClick={() => navigate({ to: '/purchases' })} />}
-          <ActionButton icon={Plus} label="Add Product" onClick={() => setAdding(true)} />
+          <ActionButton icon={Plus} label="Add Product" short="Add" onClick={() => setAdding(true)} />
         </>} />
       <div className="mb-3 flex gap-2">
         <div className="relative min-w-0 flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input className="pl-9" placeholder="Search products…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
         </div>
-        <ActionButton icon={AlertTriangle} label="Low stock only" aria-pressed={lowOnly} variant={lowOnly ? 'default' : 'outline'} onClick={() => { setLowOnly(!lowOnly); setPage(0); }} />
+        <ActionButton icon={AlertTriangle} label="Low stock only" short="Low stock" aria-pressed={lowOnly} variant={lowOnly ? 'default' : 'outline'} onClick={() => { setLowOnly(!lowOnly); setPage(0); }} />
         <ViewToggle mode={view} onChange={setView} />
       </div>
       <SortChips className={cn('mb-3', view === 'list' && 'md:hidden')} sort={sort} onChange={setSort} options={[['productName', 'Name'], ['currentStock', 'Stock'], ['costPrice', 'Cost'], ['category', 'Category']]} />
@@ -120,7 +120,7 @@ export default function Inventory() {
       ) : (
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         {!products ? <div className="space-y-2 p-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10" />)}</div> : rows.length === 0 ? (
-          <EmptyState icon={<InventoryIcon className="h-12 w-12" />} title="No products found" text="Add your first product to start tracking stock." />
+          <EmptyState icon={<InventoryIcon className="h-8 w-8" />} title="No products found" text="Add your first product to start tracking stock." />
         ) : (<>
           <div className="divide-y md:hidden">
             {pageRows.map((p) => (
