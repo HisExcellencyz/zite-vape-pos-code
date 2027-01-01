@@ -198,7 +198,7 @@ export default function SettingsPage() {
     }
   };
 
-  // â”€â”€ Delivery riders â”€â”€
+  // ── Delivery riders ──
   const openRider = (type: RiderType, r?: Rider) => {
     setRiderDialog({ type, id: r?.id });
     setRName(r?.name || ''); setRPhone(r?.phone || ''); setRNotes(r?.notes || ''); setRFee(r?.fee === undefined ? '' : String(r.fee));
@@ -346,7 +346,7 @@ export default function SettingsPage() {
         <TabsContent value="outlets" className="mt-4 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <p className="text-sm text-muted-foreground max-w-xl">
-              Each outlet is independent, with its own name, address, logo and cover photo â€” there's no shared
+              Each outlet is independent, with its own name, address, logo and cover photo — there's no shared
               business name across outlets. Switch between them from the sidebar, and the Dashboard can be
               filtered to a single outlet at a time. Suppliers, customers and addresses are shared by all outlets.
             </p>

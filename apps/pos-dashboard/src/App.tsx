@@ -83,7 +83,7 @@ function Sidebar({ collapsed, onToggle, arrivals }: { collapsed: boolean; onTogg
         <button onClick={archive.ask} disabled={archive.busy} title="Copy all data to Google Sheets. Old records are removed only when the database is almost full."
           className={cn('flex w-full items-center gap-3 rounded-xl bg-sidebar-accent py-2.5 text-sm font-semibold transition hover:brightness-110 disabled:opacity-60', collapsed ? 'justify-center' : 'px-3')}>
           {archive.busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArchiveIcon className="h-5 w-5 shrink-0" />}
-          {!collapsed && (archive.busy ? 'Archivingâ€¦' : 'Archive Now')}
+          {!collapsed && (archive.busy ? 'Archiving…' : 'Archive Now')}
         </button>
       </div>}
       <div className={cn('m-3 mt-2 flex rounded-xl border border-sidebar-border p-2', collapsed ? 'flex-col items-center gap-2' : 'items-center gap-1')}>

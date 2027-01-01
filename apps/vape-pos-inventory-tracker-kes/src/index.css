@@ -109,12 +109,12 @@
   }
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   Aurora UI â€” shared design layer for Uptown Drinks POS and the
+/* ═══════════════════════════════════════════════════════════════════
+   Aurora UI — shared design layer for Uptown Drinks POS and the
    G-Shock Vapes Portal. Brand colours come from each app's tokens;
    everything below only uses those tokens, so the apps look alike
    while keeping their own palette.
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+   ═══════════════════════════════════════════════════════════════════ */
 
 @layer base {
   :root {
@@ -418,7 +418,7 @@
   .dark .glass { background-color: hsl(var(--card) / 0.6); box-shadow: 0 0 0 1px hsl(var(--secondary) / 0.12), 0 20px 50px -30px hsl(var(--primary) / 0.7); }
 }
 
-/* Calm surfaces: plain cards and tiles â€” one neutral border, no rotating glows,
+/* Calm surfaces: plain cards and tiles — one neutral border, no rotating glows,
    no coloured values or dots. Brand colour is kept for actions and navigation. */
 @layer components {
   .bg-card.border, .tile, .stat-tile {
