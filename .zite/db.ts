@@ -575,6 +575,8 @@ export type PurchasesRecordType = {
   purchaseItems?: string | string[];
   /** Links to expenseCategories ("Expense Categories"). "Expense Type" */
   expenseType?: string | string[];
+  /** "Courier Fee". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
+  courierFee?: number;
 };
 
 /** What you may write when creating or updating a record in the "Purchases" table. */
@@ -588,6 +590,7 @@ export type PurchasesRecordInput = {
   createdBy: string | string[] | null;
   purchaseItems: string | string[] | null;
   expenseType: string | string[] | null;
+  courierFee: string | number | null;
 };
 
 /** A record in the "Purchase Items" table, as it is read back. */
@@ -783,6 +786,8 @@ export type PurchaseOrdersRecordType = {
   createdAt?: string;
   /** Read-only. "Updated At". Auto-set when record was last modified (ISO 8601) */
   updatedAt?: string;
+  /** "Courier Fee". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
+  courierFee?: number;
 };
 
 /** What you may write when creating or updating a record in the "Purchase Orders" table. */
@@ -796,6 +801,7 @@ export type PurchaseOrdersRecordInput = {
   totalAmount: string | number | null;
   notes: string | null;
   itemsJson: string | null;
+  courierFee: string | number | null;
 };
 
 /** A record in the "Addresses" table, as it is read back. */
@@ -1163,6 +1169,16 @@ export type ProducePurchasesRecordType = {
   confirmedAt?: string;
   /** Links to stockBatches ("Stock Batches"). Single record only. "Stock Batches" */
   stockBatches?: string | string[];
+  supplierId?: string;
+  /** "Courier Fee". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
+  courierFee?: number;
+  courierPaidApart?: boolean;
+  /** "Bill Amount". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
+  billAmount?: number;
+  /** "Amount Paid". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
+  amountPaid?: number;
+  paymentsJson?: string;
+  billOnly?: boolean;
 };
 
 /** What you may write when creating or updating a record in the "Produce Purchases" table. */
@@ -1176,6 +1192,13 @@ export type ProducePurchasesRecordInput = {
   confirmedBy: string | string[] | null;
   confirmedAt: string | Date | null;
   stockBatches: string | string[] | null;
+  supplierId: string | null;
+  courierFee: string | number | null;
+  courierPaidApart: string | boolean | null;
+  billAmount: string | number | null;
+  amountPaid: string | number | null;
+  paymentsJson: string | null;
+  billOnly: string | boolean | null;
 };
 
 /** A record in the "Stock Batches" table, as it is read back. */
@@ -1251,20 +1274,29 @@ export type StockTakesRecordInput = {
   countsJson: string | null;
 };
 
+/** A record in the "Daily Records" table, as it is read back. */
 export type DailyRecordsRecordType = {
   id: string;
+  /** Primary field. Read-only. "Record Number" */
   recordNumber?: number;
   day?: string;
+  /** "Collection". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
   collection?: number;
+  /** "Expenses". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
   expenses?: number;
+  /** "Debts Paid". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
   debtsPaid?: number;
+  /** "Unpaid". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
   unpaid?: number;
+  /** "Outstanding Debts". Value is a raw number; display as currency with symbol "KES", 2 decimal places, format: local (e.g. 1,000,000.50) */
   outstandingDebts?: number;
   notes?: string;
   recordedBy?: string | string[];
+  /** "Recorded At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   recordedAt?: string;
 };
 
+/** What you may write when creating or updating a record in the "Daily Records" table. */
 export type DailyRecordsRecordInput = {
   day: string | null;
   collection: string | number | null;
@@ -1275,6 +1307,22 @@ export type DailyRecordsRecordInput = {
   notes: string | null;
   recordedBy: string | string[] | null;
   recordedAt: string | Date | null;
+};
+
+/** A record in the "Produce Suppliers" table, as it is read back. */
+export type ProduceSuppliersRecordType = {
+  id: string;
+  /** Primary field. "Supplier Name" */
+  supplierName?: string;
+  phone?: string;
+  notes?: string;
+};
+
+/** What you may write when creating or updating a record in the "Produce Suppliers" table. */
+export type ProduceSuppliersRecordInput = {
+  supplierName: string | null;
+  phone: string | null;
+  notes: string | null;
 };
 
 export interface ZiteAuthUser {
@@ -1324,6 +1372,7 @@ export const zite = {
   stockBatches: createTableClient<StockBatchesRecordType, StockBatchesRecordInput>('StockBatches'), // "Stock Batches"
   stockTakes: createTableClient<StockTakesRecordType, StockTakesRecordInput>('StockTakes'), // "Stock Takes"
   dailyRecords: createTableClient<DailyRecordsRecordType, DailyRecordsRecordInput>('DailyRecords'), // "Daily Records"
+  produceSuppliers: createTableClient<ProduceSuppliersRecordType, ProduceSuppliersRecordInput>('ProduceSuppliers'), // "Produce Suppliers"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

@@ -1719,6 +1719,19 @@
               "inverseFieldId": "fw9pRLVapGA"
             }
           }
+        },
+        {
+          "id": "feSoVJ6hPZW",
+          "sdkName": "courierFee",
+          "definition": {
+            "name": "Courier Fee",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
         }
       ]
     },
@@ -2443,6 +2456,19 @@
               "dateFormat": "local",
               "timeFormat": "12h",
               "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fniGB8M2Jva",
+          "sdkName": "courierFee",
+          "definition": {
+            "name": "Courier Fee",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
             }
           }
         }
@@ -3996,6 +4022,81 @@
               "inverseFieldId": "fs8A2n89xjp"
             }
           }
+        },
+        {
+          "id": "fnqUxKhKfFD",
+          "sdkName": "supplierId",
+          "definition": {
+            "name": "Supplier Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1mdFdQGeyf",
+          "sdkName": "courierFee",
+          "definition": {
+            "name": "Courier Fee",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "f3rmDgxfT2F",
+          "sdkName": "courierPaidApart",
+          "definition": {
+            "name": "Courier Paid Apart",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "foAZZdgZaNe",
+          "sdkName": "billAmount",
+          "definition": {
+            "name": "Bill Amount",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "fh5cvYsjJtR",
+          "sdkName": "amountPaid",
+          "definition": {
+            "name": "Amount Paid",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "KES"
+            }
+          }
+        },
+        {
+          "id": "fmEoWSAwzDV",
+          "sdkName": "paymentsJson",
+          "definition": {
+            "name": "Payments Json",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftKDKM1rtXd",
+          "sdkName": "billOnly",
+          "definition": {
+            "name": "Bill Only",
+            "type": "checkbox",
+            "template": {}
+          }
         }
       ]
     },
@@ -4314,9 +4415,9 @@
             "name": "Collection",
             "type": "currency",
             "template": {
-              "currencySymbol": "KES",
+              "numberFormat": "local",
               "decimalPlaces": 2,
-              "numberFormat": "local"
+              "currencySymbol": "KES"
             }
           }
         },
@@ -4327,9 +4428,9 @@
             "name": "Expenses",
             "type": "currency",
             "template": {
-              "currencySymbol": "KES",
+              "numberFormat": "local",
               "decimalPlaces": 2,
-              "numberFormat": "local"
+              "currencySymbol": "KES"
             }
           }
         },
@@ -4340,9 +4441,9 @@
             "name": "Debts Paid",
             "type": "currency",
             "template": {
-              "currencySymbol": "KES",
+              "numberFormat": "local",
               "decimalPlaces": 2,
-              "numberFormat": "local"
+              "currencySymbol": "KES"
             }
           }
         },
@@ -4353,9 +4454,9 @@
             "name": "Unpaid",
             "type": "currency",
             "template": {
-              "currencySymbol": "KES",
+              "numberFormat": "local",
               "decimalPlaces": 2,
-              "numberFormat": "local"
+              "currencySymbol": "KES"
             }
           }
         },
@@ -4366,9 +4467,9 @@
             "name": "Outstanding Debts",
             "type": "currency",
             "template": {
-              "currencySymbol": "KES",
+              "numberFormat": "local",
               "decimalPlaces": 2,
-              "numberFormat": "local"
+              "currencySymbol": "KES"
             }
           }
         },
@@ -4406,6 +4507,41 @@
               "timeFormat": "12h",
               "displayTimeZone": false
             }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tsPwhFAWSFN",
+      "sdkName": "produceSuppliers",
+      "name": "Produce Suppliers",
+      "primaryFieldId": "fqKDA2X8pBq",
+      "fields": [
+        {
+          "id": "fqKDA2X8pBq",
+          "sdkName": "supplierName",
+          "definition": {
+            "name": "Supplier Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsgzKHLX4c1",
+          "sdkName": "phone",
+          "definition": {
+            "name": "Phone",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9LhARSWxE5",
+          "sdkName": "notes",
+          "definition": {
+            "name": "Notes",
+            "type": "long_text",
+            "template": {}
           }
         }
       ]
