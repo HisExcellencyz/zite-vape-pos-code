@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -25,9 +25,9 @@
     --shadow: var(--shadow-md);
 
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --font-display: 'Playfair Display', 'Plus Jakarta Sans', serif;
-  --font-brand: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-brand: 'Plus Jakarta Sans', system-ui, sans-serif;
 
   /* The bar by day: whisky amber and red wine, bottle green for good news, on champagne, with a touch of ice blue. */
   --background: 38 60% 96%;
@@ -411,10 +411,8 @@
   }
 }
 
-/* Uptown Drinks O'Clock brand type: Playfair Display serif for headings, Orbitron for the wordmark */
+/* Glass cards on dark */
 @layer base {
-  :is(main, .page-bar) h1, [role='dialog'] h2, .card-title, .section-title { font-family: var(--font-display); letter-spacing: 0; }
-  .text-gradient { font-family: var(--font-brand); letter-spacing: 0.04em; }
   .dark .glass { background-color: hsl(var(--card) / 0.6); box-shadow: 0 0 0 1px hsl(var(--secondary) / 0.12), 0 20px 50px -30px hsl(var(--primary) / 0.7); }
 }
 
@@ -592,3 +590,22 @@ main .sticky.-mx-6:empty { display: none; }
 .dark .page-bar :is(h1, [data-open-tab]), .dark .page-bar nav a, .dark .page-bar .text-xs.text-muted-foreground { color: #fff !important; }
 .side-cellar.side-cellar.side-cellar :is(h1, h1 + p) { color: #fff !important; }
 .page-bar h1, .side-cellar h1 { background-image: none !important; -webkit-text-fill-color: currentColor !important; }
+
+/* Same fonts in the same places in all four apps (Sayari, Uptown, G-Shock Admin, Partner Portal). Keep this block identical in each. */
+body, button, input, select, textarea, [data-sonner-toaster], [data-sonner-toast] { font-family: var(--font-sans); }
+h1, h2, h3, .font-display, .font-mono, .section-title, .card-title, .text-gradient { font-family: var(--font-sans) !important; }
+h1, h2, h3, .font-display, .section-title, .card-title, .text-gradient { letter-spacing: -0.01em !important; }
+.font-mono { font-variant-numeric: tabular-nums; }
+.page-bar h1 { font-size: 24px !important; line-height: 1.2 !important; font-weight: 800 !important; }
+.page-bar [data-open-tab] { font-size: 18px; font-weight: 600; }
+.page-bar nav a { font-size: 14px; font-weight: 600; }
+.page-bar .text-xs.text-muted-foreground { font-size: 12px; }
+aside nav a, aside nav a > span:not(.nav-count) { font-size: 14px !important; font-weight: 600 !important; }
+:is(main, [role='dialog'], [role='alertdialog']) :is(h2, h3), .section-title, .card-title { font-weight: 700 !important; }
+main :is(h2, h3), .section-title, .card-title { font-size: 16px !important; line-height: 1.35 !important; }
+.font-display { font-weight: 700; }
+.stat-tile.stat-tile .stat-label { font-size: 12px; font-weight: 600; }
+.stat-tile.stat-tile .stat-value { font-size: 18px; font-weight: 800; }
+main table thead th, main table thead th button { font-size: 12px !important; font-weight: 700 !important; }
+@media (max-width: 1023px) { :is(.page-bar.page-bar.page-bar, .side-fresh.side-fresh, .side-cellar.side-cellar, .side-dark.side-dark) h1 { font-size: 20px !important; line-height: 1.2 !important; font-weight: 800 !important; } }
+@media (max-width: 639px) { .stat-tile.stat-tile .stat-value { font-size: 16px; } }
