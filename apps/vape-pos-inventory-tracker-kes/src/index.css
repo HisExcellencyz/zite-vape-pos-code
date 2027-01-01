@@ -591,3 +591,9 @@ button:is(.text-primary, .text-accent):not([class~='bg-primary']):not([class~='b
 
 /* A frozen filter strip with nothing in it (Petty Cash) takes no space. */
 main .sticky.-mx-6:empty { display: none; }
+
+/* Header text follows its background: black on the light header, white on the dark one. The phone's top bar is always dark. */
+.page-bar :is(h1, [data-open-tab]), .page-bar nav a, .page-bar .text-xs.text-muted-foreground { color: #000 !important; }
+.dark .page-bar :is(h1, [data-open-tab]), .dark .page-bar nav a, .dark .page-bar .text-xs.text-muted-foreground { color: #fff !important; }
+.side-cellar.side-cellar.side-cellar :is(h1, h1 + p) { color: #fff !important; }
+.page-bar h1, .side-cellar h1 { background-image: none !important; -webkit-text-fill-color: currentColor !important; }

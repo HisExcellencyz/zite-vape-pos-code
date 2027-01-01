@@ -2,7 +2,7 @@
 // The pictures use sample data. Files are in the "tutorial" folder of the GitHub code repository.
 import type { Step } from '../components/TutorialPlayer';
 
-export const TUTORIAL_MEDIA = 'https://cdn.jsdelivr.net/gh/HisExcellencyz/zite-vape-pos-code@ad60bb04250e42ba1c7cc4e15a173046d3d87348/tutorial/sayari/';
+export const TUTORIAL_MEDIA = 'https://cdn.jsdelivr.net/gh/HisExcellencyz/zite-vape-pos-code@26f5641c8f0834d863582841e872ac158068d1a0/tutorial/sayari/';
 export const STEPS: Step[] = [
  {
   "id": "welcome",
@@ -49,30 +49,30 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "Welcome to Sayari Matunda. This short tutorial shows you how to sell, buy and count your stock.",
-     "img": "phone-33dc9eee4f.webp"
+     "img": "phone-51b094dba4.webp"
     },
     {
      "at": 6.91,
      "say": "The main pages are at the bottom of the screen. Tap an icon to open its page.",
-     "img": "phone-33dc9eee4f.webp",
+     "img": "phone-51b094dba4.webp",
      "spot": [ 0.51, 91.03, 98.97, 8.72]
     },
     {
      "at": 12.25,
      "say": "Tap More to find the rest, such as Customers and Settings.",
-     "img": "phone-33dc9eee4f.webp",
+     "img": "phone-51b094dba4.webp",
      "spot": [ 78.31, 91.67, 20.92, 8.08]
     },
     {
      "at": 16.21,
      "say": "Tap any of these to open it. The Tutorial is always the last one.",
-     "img": "phone-51b094dba4.webp",
+     "img": "phone-866e5a6cb0.webp",
      "spot": [ 0.51, 66.92, 98.97, 32.82]
     },
     {
      "at": 20.91,
      "say": "Some pages have tabs at the top. Inventory, for example, has Products, Purchase Orders, Stock Check and Spoilage. The top stays in place while you scroll.",
-     "img": "phone-866e5a6cb0.webp",
+     "img": "phone-929b006d16.webp",
      "spot": [ 0.51, 7.56, 98.97, 6.92]
     }
    ]
@@ -113,19 +113,19 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "The Dashboard shows how the business is doing. The first tile is your net profit: sales, minus what the produce cost you, courier fees and spoilage.",
-     "img": "phone-929b006d16.webp",
+     "img": "phone-3950dcad71.webp",
      "spot": [ 1.79, 24.62, 96.41, 15.96]
     },
     {
      "at": 10.5,
      "say": "Tap Today, 7 days or 30 days to change the period.",
-     "img": "phone-929b006d16.webp",
+     "img": "phone-3950dcad71.webp",
      "spot": [ 1.79, 18.46, 96.41, 5.38]
     },
     {
      "at": 14.63,
      "say": "Low-Stock Alerts shows what to buy soon.",
-     "img": "phone-3950dcad71.webp",
+     "img": "phone-9340ca2470.webp",
      "spot": [ 1.79, 44.87, 96.41, 22.69]
     }
    ]
@@ -154,7 +154,7 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "Open the Dashboard and tap the Reports tab. Choose the days you want, then tap Download PDF. Several days come as one file.",
-     "img": "phone-9340ca2470.webp",
+     "img": "phone-82f359e349.webp",
      "spot": [ 1.79, 20.51, 96.41, 65.13]
     }
    ]
@@ -219,19 +219,19 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "To make a sale, tap POS at the bottom. Then tap the product the customer wants.",
-     "img": "phone-33dc9eee4f.webp",
+     "img": "phone-51b094dba4.webp",
      "spot": [ 50.26, 51.75, 47.95, 24.7]
     },
     {
      "at": 6.17,
      "say": "Choose the quantity: a quarter, a half, one, or type your own. Then tap how it is sold, such as a kilo or a crate.",
-     "img": "phone-82f359e349.webp",
+     "img": "phone-92f88585b4.webp",
      "spot": [ 0.51, 75.26, 98.97, 24.49]
     },
     {
      "at": 14.11,
      "say": "Tap View sale to see the items. Use plus and minus to change the quantity.",
-     "img": "phone-92f88585b4.webp",
+     "img": "phone-112e2bfcdb.webp",
      "spot": [ 4.1, 54.23, 91.79, 5.9]
     },
     {
@@ -243,13 +243,13 @@ export const STEPS: Step[] = [
     {
      "at": 26.65,
      "say": "For a delivery, switch this on and add the fee and the rider.",
-     "img": "phone-92f88585b4.webp",
+     "img": "phone-112e2bfcdb.webp",
      "spot": [ 7.44, 76.54, 85.13, 3.85]
     },
     {
      "at": 30.53,
      "say": "Then tap Complete Sale. The stock goes down by itself.",
-     "img": "phone-92f88585b4.webp",
+     "img": "phone-112e2bfcdb.webp",
      "spot": [ 4.1, 91.03, 91.79, 6.92]
     },
     {
@@ -308,25 +308,25 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "In Inventory, the Products tab lists every product, with its stock and its cost. An orange label means the stock is running low.",
-     "img": "phone-87297d5242.webp",
+     "img": "phone-929b006d16.webp",
      "spot": [ 2.05, 39.62, 95.9, 47.95]
     },
     {
      "at": 9.2,
      "say": "To add a new product, tap Add.",
-     "img": "phone-866e5a6cb0.webp",
+     "img": "phone-929b006d16.webp",
      "spot": [ 32.56, 17.95, 15.9, 7.44]
     },
     {
      "at": 11.58,
      "say": "Type the product name, choose the category, and set the level at which you want a low stock warning.",
-     "img": "phone-88892b31bd.webp",
+     "img": "phone-87297d5242.webp",
      "spot": [ 5.13, 22.59, 89.74, 38.33]
     },
     {
      "at": 18.05,
      "say": "Now set the units. Only the primary unit is needed, for example the kilo. You can add a second unit, such as a crate, and a third, such as a sack. Say how many kilos each one holds, and its price.",
-     "img": "phone-89094cedd8.webp",
+     "img": "phone-88892b31bd.webp",
      "spot": [ 8.46, 62.33, 83.08, 37.41]
     },
     {
@@ -385,31 +385,31 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "When you buy stock, tap Inventory at the bottom, then Purchase Orders at the top. Then tap New.",
-     "img": "phone-6024732186.webp",
+     "img": "phone-89094cedd8.webp",
      "spot": [ 17.18, 17.95, 15.9, 7.44]
     },
     {
      "at": 6.51,
      "say": "Pick the supplier, or type a new name. Then choose the product, the quantity and the unit.",
-     "img": "phone-7284623186.webp",
+     "img": "phone-6024732186.webp",
      "spot": [ 5.13, 23.72, 89.74, 23.46]
     },
     {
      "at": 12.27,
      "say": "Enter the cost price you paid this time. If the price has changed, the app keeps this stock as a separate batch with its own cost.",
-     "img": "phone-a5e531c845.webp",
+     "img": "phone-7284623186.webp",
      "spot": [ 63.5, 37.69, 28.04, 9.49]
     },
     {
      "at": 20.52,
      "say": "If a courier brings the goods, add the courier fee. It is counted in what the purchase costs you.",
-     "img": "phone-bc05ddf0fb.webp",
+     "img": "phone-a5e531c845.webp",
      "spot": [ 8.46, 58.23, 83.08, 7.18]
     },
     {
      "at": 26.57,
      "say": "Tap Save order. The rest of the team is told. The stock goes up only after someone else confirms that it arrived.",
-     "img": "phone-bc05ddf0fb.webp",
+     "img": "phone-a5e531c845.webp",
      "spot": [ 58.88, 89.13, 35.99, 6.92]
     }
    ]
@@ -456,19 +456,19 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "A red number on Inventory, or on the bell, means someone else has bought stock, and it is waiting for you to check, in Purchase Orders.",
-     "img": "phone-6024732186.webp",
+     "img": "phone-89094cedd8.webp",
      "spot": [ 39.54, 91.67, 20.92, 8.08]
     },
     {
      "at": 8.87,
      "say": "Check the goods. Then tap What arrived.",
-     "img": "phone-c1a306d8c2.webp",
+     "img": "phone-bc05ddf0fb.webp",
      "spot": [ 5.13, 80.71, 32.94, 5.9]
     },
     {
      "at": 11.72,
      "say": "For each product, say whether all of it arrived, only part of it, or none. If you are not sure yet, leave it for later.",
-     "img": "phone-c2a3291f44.webp",
+     "img": "phone-c1a306d8c2.webp",
      "spot": [ 5.13, 36.09, 89.74, 35.51]
     },
     {
@@ -556,31 +556,31 @@ export const STEPS: Step[] = [
     {
      "at": 14.42,
      "say": "If a product has batches bought at different prices, say how much of each batch is left. The app suggests the split for you.",
-     "img": "web-e5a8567d16.webp",
+     "img": "web-f0cb7a59d8.webp",
      "spot": [ 22.5, 43.49, 36.41, 17.63]
     },
     {
      "at": 22.42,
      "say": "When you finish, click Review variance.",
-     "img": "web-e5a8567d16.webp",
+     "img": "web-f0cb7a59d8.webp",
      "spot": [ 21.48, 87.5, 77.03, 11.05]
     },
     {
      "at": 25.19,
      "say": "The variance report compares what the app expected with what you counted. Red is missing stock, and green is extra.",
-     "img": "web-f0cb7a59d8.webp",
+     "img": "web-f1e2919289.webp",
      "spot": [ 21.64, 48.52, 56.72, 11.45]
     },
     {
      "at": 32.83,
      "say": "If it is right, click Update stock. Your stock now matches your count.",
-     "img": "web-f0cb7a59d8.webp",
+     "img": "web-f1e2919289.webp",
      "spot": [ 68.92, 67.73, 9.52, 6.05]
     },
     {
      "at": 37.59,
      "say": "The report is kept here, and you can download it at any time.",
-     "img": "web-f1e2919289.webp",
+     "img": "web-f99d951533.webp",
      "spot": [ 66.08, 64.05, 12.36, 6.58]
     }
    ]
@@ -645,13 +645,13 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "When produce goes bad, open Inventory, then the Spoilage tab, and click Log Waste.",
-     "img": "web-f99d951533.webp",
+     "img": "phone-000cc94054.webp",
      "spot": [ 88.25, 6.97, 10.27, 6.58]
     },
     {
      "at": 5.96,
      "say": "Choose the product, the quantity and the reason. The loss is taken off your profit, so your figures stay true.",
-     "img": "phone-000cc94054.webp",
+     "img": "phone-0ce4f3813b.webp",
      "spot": [ 29.61, 28.29, 40.78, 43.42]
     }
    ]
@@ -686,31 +686,31 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "Each day, open Daily Record, under Finances. It keeps the money of each day, typed by hand. Click Record a Day.",
-     "img": "phone-0ce4f3813b.webp",
+     "img": "phone-0def68052b.webp",
      "spot": [ 87.12, 0.79, 11.39, 6.58]
     },
     {
      "at": 8.23,
      "say": "Type the collection, the expenses, the debts paid, and what was left unpaid. If you like, click Use app figures, and the app fills in what it knows.",
-     "img": "phone-0def68052b.webp",
+     "img": "phone-0f56cb6bd2.webp",
      "spot": [ 31.64, 28.82, 36.72, 31.71]
     },
     {
      "at": 17.65,
      "say": "Outstanding debts is worked out for you: the last total, plus unpaid, minus debts paid. You can type over it.",
-     "img": "phone-0def68052b.webp",
+     "img": "phone-0f56cb6bd2.webp",
      "spot": [ 31.64, 59.21, 36.72, 9.34]
     },
     {
      "at": 25.16,
      "say": "Check the cash in hand, then click Save day.",
-     "img": "phone-0def68052b.webp",
+     "img": "phone-0f56cb6bd2.webp",
      "spot": [ 31.56, 82.63, 36.88, 7.63]
     },
     {
      "at": 28.31,
      "say": "Every day is in this table. Click a heading to sort it.",
-     "img": "phone-0f56cb6bd2.webp",
+     "img": "phone-1a44175789.webp",
      "spot": [ 21.56, 39.74, 76.88, 60]
     }
    ]
@@ -763,13 +763,13 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "Click Expenses, under Finances, to see what was spent each day, and how much of your collection it took.",
-     "img": "phone-1a44175789.webp",
+     "img": "phone-1cae9a390e.webp",
      "spot": [ 40.78, 17.11, 57.73, 16.84]
     },
     {
      "at": 6.77,
      "say": "These are the same figures as in the Daily Record. To add a day, click here, type the expenses, and save.",
-     "img": "phone-1a44175789.webp",
+     "img": "phone-1cae9a390e.webp",
      "spot": [ 86.61, 0.79, 11.91, 6.58]
     }
    ]
@@ -804,13 +804,13 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "Click Income, under Finances, to see every sale. Search by customer or receipt number, or choose the dates.",
-     "img": "phone-1cae9a390e.webp",
+     "img": "phone-2a43556e57.webp",
      "spot": [ 21.48, 10.79, 60.16, 6.05]
     },
     {
      "at": 7.86,
      "say": "Click a sale to see what was sold.",
-     "img": "phone-1cae9a390e.webp",
+     "img": "phone-2a43556e57.webp",
      "spot": [ 21.56, 17.76, 76.88, 18.88]
     }
    ]
@@ -845,19 +845,19 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "Click Customers, under People, to see who owes you money, and for how long.",
-     "img": "phone-2a43556e57.webp",
+     "img": "phone-2f0bb3db11.webp",
      "spot": [ 21.56, 17.76, 76.88, 27.43]
     },
     {
      "at": 5.04,
      "say": "Click a customer to see what they owe, their credit limit and their statement.",
-     "img": "phone-2f0bb3db11.webp",
+     "img": "phone-3b764ee73e.webp",
      "spot": [ 62.5, 11.45, 36.02, 9.21]
     },
     {
      "at": 9.62,
      "say": "When they pay, click Record payment.",
-     "img": "phone-2f0bb3db11.webp",
+     "img": "phone-3b764ee73e.webp",
      "spot": [ 61.56, 21.45, 11.8, 5.53]
     }
    ]
@@ -898,19 +898,19 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "Click Suppliers, under People. Every purchase adds its own bill here, and it stays until you pay it.",
-     "img": "phone-3b764ee73e.webp",
+     "img": "phone-5cefb16c98.webp",
      "spot": [ 21.48, 10.79, 25.57, 16.84]
     },
     {
      "at": 6.83,
      "say": "Click a supplier to see each bill, and what was paid.",
-     "img": "phone-5cefb16c98.webp",
+     "img": "phone-5ea2f650e3.webp",
      "spot": [ 59.61, 0.26, 40.23, 99.47]
     },
     {
      "at": 10.25,
      "say": "Click Pay, then type the amount: all of it, or only a part. Choose how you paid, and save. The oldest bills are paid first.",
-     "img": "phone-5ea2f650e3.webp",
+     "img": "phone-9f2082203b.webp",
      "spot": [ 36.56, 45.92, 26.88, 19.74]
     }
    ]
@@ -951,19 +951,19 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "In Settings, the Delivery tab sets your delivery fee, the rider charges and your riders.",
-     "img": "phone-9f2082203b.webp",
+     "img": "phone-23a06ff653.webp",
      "spot": [ 21.48, 19.21, 77.03, 32.11]
     },
     {
      "at": 6.16,
      "say": "Users and roles decides who can open each page, and each tab in it. For example, a cashier may only sell.",
-     "img": "phone-23a06ff653.webp",
+     "img": "phone-33dc9eee4f.webp",
      "spot": [ 21.48, 0.26, 77.03, 99.47]
     },
     {
      "at": 13.86,
      "say": "Archive Now copies all your records to Google Sheets. Old records are removed only when the database is almost full.",
-     "img": "phone-9f2082203b.webp",
+     "img": "phone-23a06ff653.webp",
      "spot": [ 0.55, 83.82, 18.91, 6.58]
     }
    ]
@@ -1015,7 +1015,7 @@ export const STEPS: Step[] = [
     {
      "at": 0.25,
      "say": "That is all. You can come back at any time: tap More, then Tutorial, the last option. Happy selling!",
-     "img": "phone-51b094dba4.webp",
+     "img": "phone-866e5a6cb0.webp",
      "spot": [ 65.38, 86.79, 29.74, 10.77]
     }
    ]

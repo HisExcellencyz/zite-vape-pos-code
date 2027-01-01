@@ -242,3 +242,9 @@ html.zite-badge main { padding-bottom: 10rem; }
   main .above-bar.sticky { bottom: 1rem; }
   html.zite-badge main .above-bar { bottom: 4.5rem; }
 }
+
+/* Header text follows its background: black on the light header, white on the dark one. The phone's top bar is always dark. */
+.page-bar :is(h1, [data-open-tab]), .page-bar nav a, .page-bar .text-xs.text-muted-foreground { color: #000 !important; }
+.dark .page-bar :is(h1, [data-open-tab]), .dark .page-bar nav a, .dark .page-bar .text-xs.text-muted-foreground { color: #fff !important; }
+.side-fresh.side-fresh.side-fresh :is(h1, h1 + p) { color: #fff !important; }
+.page-bar h1, .side-fresh h1 { background-image: none !important; -webkit-text-fill-color: currentColor !important; }
