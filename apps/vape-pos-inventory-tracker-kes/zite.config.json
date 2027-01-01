@@ -11,8 +11,8 @@
   "seoSettings": {
     "title": "Uptown; Drinks - POS",
     "description": "Uptown; Drinks - POS & Inventory System",
-    "thumbnailUrl": "https://images.fillout.com/orgid-811092/flowpublicid-6hepsbbapu/widgetid-default/azvBKarMqzUaMKsXgxKyHn/pasted-image-1794168784699-b68y3z95.png",
-    "faviconUrl": "https://images.fillout.com/orgid-811092/flowpublicid-6hepsbbapu/widgetid-default/bWyZFsJpmbC47dZ5wUVCyF/pasted-image-1794168784798-aa5mmocj.png"
+    "thumbnailUrl": "https://cdn.jsdelivr.net/gh/HisExcellencyz/zite-vape-pos-code@4dab8e526ed4c853272f7efe2b2886eb3a9d298f/brand/uptown-share.jpg",
+    "faviconUrl": "https://cdn.jsdelivr.net/gh/HisExcellencyz/zite-vape-pos-code@4dab8e526ed4c853272f7efe2b2886eb3a9d298f/brand/uptown-icon.png"
   },
   "accessMode": "external",
   "integrationSettings": {

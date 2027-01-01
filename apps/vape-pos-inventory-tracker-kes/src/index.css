@@ -109,12 +109,12 @@
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   Aurora UI — shared design layer for Uptown Drinks POS and the
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   Aurora UI â€” shared design layer for Uptown Drinks POS and the
    G-Shock Vapes Portal. Brand colours come from each app's tokens;
    everything below only uses those tokens, so the apps look alike
    while keeping their own palette.
-   ═══════════════════════════════════════════════════════════════════ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 @layer base {
   :root {
@@ -294,15 +294,12 @@
 
 /* Landing screens: brand artwork backdrop + frosted content */
 @layer components {
-  @keyframes landing-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
-  .landing-img { opacity: 0.25; animation: landing-zoom 18s cubic-bezier(.2,.8,.2,1) both; }
   .landing .bg-card, .landing .stat-tile, .landing .bg-muted {
     background-color: hsl(var(--card) / 0.88) !important;
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
   }
   .landing .bg-card { box-shadow: 0 18px 40px -22px hsl(var(--foreground) / 0.45); }
-  @media (prefers-reduced-motion: reduce) { .landing-img { animation: none; } }
 }
 
 /* Gradient accents: brand-gradient titles and tile edges (same look in every app) */
@@ -421,7 +418,7 @@
   .dark .glass { background-color: hsl(var(--card) / 0.6); box-shadow: 0 0 0 1px hsl(var(--secondary) / 0.12), 0 20px 50px -30px hsl(var(--primary) / 0.7); }
 }
 
-/* Calm surfaces: plain cards and tiles — one neutral border, no rotating glows,
+/* Calm surfaces: plain cards and tiles â€” one neutral border, no rotating glows,
    no coloured values or dots. Brand colour is kept for actions and navigation. */
 @layer components {
   .bg-card.border, .tile, .stat-tile {
@@ -441,8 +438,6 @@
     -webkit-text-fill-color: hsl(var(--foreground)) !important;
     text-shadow: none !important;
   }
-  /* Background artwork: heavily blurred and faint so it never competes with content */
-  .landing-img { filter: blur(28px) saturate(110%); opacity: 0.18 !important; transform: scale(1.1); animation: none !important; }
 }
 
 /* Distinct outlines on every tile and card, tinted with the selected outlet's brand colour */

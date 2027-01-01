@@ -3,11 +3,12 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { ZiteRouterContext } from 'zitejs/start';
 import { Toaster } from '@project/components/ui/sonner';
 import appCss from '../index.css?url';
+import { APP_ICON } from '../lib/brand';
 
 export const Route = createRootRouteWithContext<ZiteRouterContext>()({
   head: () => ({
     meta: [{ charSet: 'utf-8' }, { name: 'viewport', content: 'width=device-width, initial-scale=1' }],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [{ rel: 'stylesheet', href: appCss }, { rel: 'icon', type: 'image/png', href: APP_ICON }],
   }),
   component: Outlet,
   shellComponent: RootDocument,

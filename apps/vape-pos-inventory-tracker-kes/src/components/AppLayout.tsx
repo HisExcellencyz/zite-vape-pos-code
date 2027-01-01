@@ -18,7 +18,7 @@ import { isTab, menuItems, PAGES, pagesFor } from '../lib/pages';
 import { usePermissions } from '../hooks/usePermissions';
 import { useBranch } from '../hooks/useBranch';
 import { useTheme } from '../hooks/useTheme';
-import { BRAND_BADGE, BRAND_WORDMARK } from '../lib/brand';
+import { BRAND_BADGE, BRAND_WORDMARK, smallLogo } from '../lib/brand';
 import { usePanel } from '../hooks/usePanel';
 
 const toneFor = (path: string) => PAGES.flatMap((p) => p.tabs).find((t) => isTab(path, t.to))?.tone || 'gold';
@@ -40,8 +40,8 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const isOn = (p: Pick<typeof items[number], 'tabs'>) => p.tabs.some(t => isTab(path, t.to));
   const page = items.find(isOn);
   // Open sidebar: the wide logo. Closed sidebar: the square badge. Logos always sit on black: they have white lettering.
-  const outletLogo = currentBranch?.logoUrl || BRAND_WORDMARK;
-  const outletBadge = currentBranch?.badgeUrl || currentBranch?.logoUrl || BRAND_BADGE;
+  const outletLogo = smallLogo(currentBranch?.logoUrl) || BRAND_WORDMARK;
+  const outletBadge = smallLogo(currentBranch?.badgeUrl || currentBranch?.logoUrl) || BRAND_BADGE;
   const outletName = currentBranch?.branchName || 'Uptown Drinks O\u2019Clock';
   const canArchive = can('archive', 'view');
   const initial = (user?.firstName?.[0] || user?.email?.[0] || 'U').toUpperCase();
@@ -77,7 +77,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
       <DropdownMenuSeparator />
       {branches.map(b => (
         <DropdownMenuItem key={b.id} onClick={() => setCurrentBranchId(b.id)} className="gap-2">
-          <img src={b.badgeUrl || b.logoUrl || BRAND_BADGE} alt={b.branchName} className="w-7 h-7 rounded-md bg-black p-0.5 object-contain shrink-0" />
+          <img src={smallLogo(b.badgeUrl || b.logoUrl) || BRAND_BADGE} alt={b.branchName} className="w-7 h-7 rounded-md bg-black p-0.5 object-contain shrink-0" />
           <span className="flex-1 truncate">{b.branchName}</span>
           {b.id === currentBranch?.id && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
         </DropdownMenuItem>

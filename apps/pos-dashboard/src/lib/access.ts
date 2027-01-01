@@ -10,6 +10,6 @@ const NONE: Arrivals = [];
 
 /** The signed-in user's permissions. While loading, nothing is allowed. */
 export function useAccess() {
-  const { data } = useQuery(accessQuery);
-  return { loaded: !!data, roleName: data?.roleName, arrivals: data?.arrivals ?? NONE, can: (area: string, action = 'view') => data?.perms[area]?.[action] === true };
+  const { data, isLoading } = useQuery(accessQuery);
+  return { loaded: !!data, waiting: isLoading, roleName: data?.roleName, arrivals: data?.arrivals ?? NONE, can: (area: string, action = 'view') => data?.perms[area]?.[action] === true };
 }

@@ -1,7 +1,10 @@
-export const LOGO_URL =
-  'https://images.fillout.com/orgid-811092/flowpublicid-default/widgetid-default/jzEtVRCD8KfuKCpUQ2SHj2/pasted-image-1794164287492-3vjux84l.png';
-export const BADGE_URL =
-  'https://images.fillout.com/orgid-811092/flowpublicid-default/widgetid-default/37UhsScPuHDXcAyBdnhWDa/pasted-image-1794164287443-d0g6tfri.png';
+/** Small copies of the logos, in the "brand" folder of the GitHub code repository. */
+const FILES = 'https://cdn.jsdelivr.net/gh/HisExcellencyz/zite-vape-pos-code@4dab8e526ed4c853272f7efe2b2886eb3a9d298f/brand/';
+export const LOGO_URL = FILES + 'sayari-wide.webp';
+export const BADGE_URL = FILES + 'sayari-badge.webp';
+/** The browser tab's icon, and the landing picture. */
+export const ICON_URL = FILES + 'sayari-icon.png';
+export const COVER_URL = FILES + 'sayari-cover.webp';
 
 export const kes = (n: number) =>
   `KES ${n.toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
@@ -18,9 +21,9 @@ export const compact = (n: number) => {
   return a >= 999950 ? `${f(n / 1e6, 1)}M` : a >= 1000 ? `${f(n / 1000, 1)}K` : f(n, 2);
 };
 
-const VULGAR: Record<string, number> = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
+const VULGAR: Record<string, number> = { 'Â¼': 0.25, 'Â½': 0.5, 'Â¾': 0.75, 'â…“': 1 / 3, 'â…”': 2 / 3, 'â…›': 0.125 };
 
-/** Parses quantities typed as decimals or fractions: "0.75", "1/4", "1 1/2", "1½", "¾". NaN if invalid. */
+/** Parses quantities typed as decimals or fractions: "0.75", "1/4", "1 1/2", "1Â½", "Â¾". NaN if invalid. */
 export const parseQty = (raw: string | number | undefined | null): number => {
   if (typeof raw === 'number') return raw;
   let s = String(raw ?? '').trim().replace(',', '.');
@@ -36,10 +39,10 @@ export const parseQty = (raw: string | number | undefined | null): number => {
 };
 
 export const fmtDateTime = (iso: string) =>
-  iso ? new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+  iso ? new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' }) : 'â€”';
 
 export const fmtDate = (iso: string) =>
-  iso ? new Date(iso).toLocaleDateString('en-KE', { dateStyle: 'medium' }) : '—';
+  iso ? new Date(iso).toLocaleDateString('en-KE', { dateStyle: 'medium' }) : 'â€”';
 
 export const errMsg = (e: unknown) => {
   const err = e as { userFacingMessage?: string; message?: string };
@@ -47,9 +50,9 @@ export const errMsg = (e: unknown) => {
 };
 
 export const AGING_LABEL: Record<string, string> = {
-  '0-7': '0–7 days',
-  '8-15': '8–15 days',
-  '16-29': '16–29 days',
+  '0-7': '0â€“7 days',
+  '8-15': '8â€“15 days',
+  '16-29': '16â€“29 days',
   '30+': '30+ days',
 };
 

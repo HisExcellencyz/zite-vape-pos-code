@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Store, Plus, Pencil, Trash2, Check, Truck, Bike, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 import { useBranch, Branch, autoOn } from '../hooks/useBranch';
+import { smallLogo } from '../lib/brand';
 import { Rider, Riders, RiderType, RIDER_LABELS, DEFAULT_DELIVERY_FEE, loadRiders, persistRiders, newRiderId } from '../lib/delivery';
 import DateRangeFilter, { Range, inRange } from '../components/DateRangeFilter';
 import { useTableControls, TableControls, SortTh, FieldDef } from '../components/TableControls';
@@ -197,7 +198,7 @@ export default function SettingsPage() {
     }
   };
 
-  // ── Delivery riders ──
+  // â”€â”€ Delivery riders â”€â”€
   const openRider = (type: RiderType, r?: Rider) => {
     setRiderDialog({ type, id: r?.id });
     setRName(r?.name || ''); setRPhone(r?.phone || ''); setRNotes(r?.notes || ''); setRFee(r?.fee === undefined ? '' : String(r.fee));
@@ -345,7 +346,7 @@ export default function SettingsPage() {
         <TabsContent value="outlets" className="mt-4 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <p className="text-sm text-muted-foreground max-w-xl">
-              Each outlet is independent, with its own name, address, logo and cover photo — there's no shared
+              Each outlet is independent, with its own name, address, logo and cover photo â€” there's no shared
               business name across outlets. Switch between them from the sidebar, and the Dashboard can be
               filtered to a single outlet at a time. Suppliers, customers and addresses are shared by all outlets.
             </p>
@@ -357,7 +358,7 @@ export default function SettingsPage() {
               <Card key={b.id} className={`bg-card ${b.id === currentBranch?.id ? 'border-primary' : 'border-border'}`}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start gap-3">
-                    <img src={b.badgeUrl || b.logoUrl || DEFAULT_LOGO} alt={b.branchName} className="w-12 h-12 rounded-lg bg-black p-1 object-contain shrink-0 border border-border" />
+                    <img src={smallLogo(b.badgeUrl || b.logoUrl) || DEFAULT_LOGO} alt={b.branchName} className="w-12 h-12 rounded-lg bg-black p-1 object-contain shrink-0 border border-border" />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-foreground break-words whitespace-normal leading-snug">{b.branchName}</p>
                       {b.address && <p className="text-xs text-muted-foreground break-words whitespace-normal mt-0.5">{b.address}</p>}

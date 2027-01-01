@@ -7,7 +7,7 @@ import { cn } from '@project/components/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@project/components/ui/sheet';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@project/components/ui/alert-dialog';
 import { useAccess } from './lib/access';
-import { LOGO_URL, BADGE_URL, errMsg } from './lib/format';
+import { LOGO_URL, BADGE_URL, COVER_URL, errMsg } from './lib/format';
 import { usePanel } from './hooks/usePanel';
 import { archiveToSheets } from './functions/archiveToSheets.functions';
 import { useTheme } from './lib/prefs';
@@ -83,7 +83,7 @@ function Sidebar({ collapsed, onToggle, arrivals }: { collapsed: boolean; onTogg
         <button onClick={archive.ask} disabled={archive.busy} title="Copy all data to Google Sheets. Old records are removed only when the database is almost full."
           className={cn('flex w-full items-center gap-3 rounded-xl bg-sidebar-accent py-2.5 text-sm font-semibold transition hover:brightness-110 disabled:opacity-60', collapsed ? 'justify-center' : 'px-3')}>
           {archive.busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArchiveIcon className="h-5 w-5 shrink-0" />}
-          {!collapsed && (archive.busy ? 'Archiving…' : 'Archive Now')}
+          {!collapsed && (archive.busy ? 'Archivingâ€¦' : 'Archive Now')}
         </button>
       </div>}
       <div className={cn('m-3 mt-2 flex rounded-xl border border-sidebar-border p-2', collapsed ? 'flex-col items-center gap-2' : 'items-center gap-1')}>
@@ -237,8 +237,20 @@ function Guarded() {
   return <Outlet />;
 }
 
+/** The landing screen, while the app opens: the cover picture. Its logo is at the top centre, so that part always shows, on phones too. */
+function Landing() {
+  return (
+    <div className="relative flex min-h-dvh items-end justify-center overflow-hidden pb-[12vh]">
+      <img src={COVER_URL} alt="Sayari Matunda" className="absolute inset-0 h-full w-full object-cover object-top" />
+      <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/60 to-transparent" />
+      <p className="relative flex items-center gap-3 rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-black shadow-xl"><Loader2 className="h-5 w-5 animate-spin" />Loading...</p>
+    </div>
+  );
+}
+
 export default function App() {
   const { isLoading } = useAuth();
-  if (isLoading) return null;
+  const { waiting } = useAccess();
+  if (isLoading || waiting) return <Landing />;
   return <Layout />;
 }

@@ -2,7 +2,7 @@ import { useEffect, ReactElement } from 'react';
 import { Navigate, Outlet, useLocation } from '@tanstack/react-router';
 import { useAuth, logout, loginWithRedirect } from 'zitejs/auth';
 import { Button } from '@project/components/ui/button';
-import { ShieldAlert } from 'lucide-react';
+import { Loader2, ShieldAlert } from 'lucide-react';
 import AppLayout from './components/AppLayout';
 import { PermissionsProvider, usePermissions } from './hooks/usePermissions';
 import { BranchProvider } from './hooks/useBranch';
@@ -36,8 +36,8 @@ function AccessPending() {
   const { roleName, refresh, loading } = usePermissions();
   const { user } = useAuth();
   return (
-    <div className="landing min-h-screen flex items-end justify-center p-6 pb-[12vh]">
-      <LandingBackdrop src={LANDING_BG} position="center 35%" />
+    <div className="min-h-screen flex items-end justify-center p-6 pb-[6vh]">
+      <LandingBackdrop src={LANDING_BG} />
       <div className="max-w-md w-full bg-card border border-border rounded-2xl p-8 text-center space-y-4">
         <ShieldAlert className="w-12 h-12 mx-auto text-secondary" />
         <h1 className="text-xl font-bold text-foreground">Waiting for access</h1>
@@ -62,12 +62,9 @@ function AppRoutes() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-end justify-center pb-[18vh]">
-        <LandingBackdrop src={LANDING_BG} position="center 35%" />
-        <div className="glass flex flex-col items-center gap-3 rounded-2xl border border-border/60 px-6 py-4">
-          <div className="w-10 h-10 border-3 border-primary border-t-transparent rounded-full animate-spin" />
-          <p className="text-muted-foreground text-sm">Checking your access...</p>
-        </div>
+      <div className="min-h-screen flex items-end justify-center pb-[12vh]">
+        <LandingBackdrop src={LANDING_BG} />
+        <p className="flex items-center gap-3 rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-black shadow-xl"><Loader2 className="h-5 w-5 animate-spin" />Checking your access...</p>
       </div>
     );
   }
@@ -94,12 +91,9 @@ export default function App() {
 
   if (isLoading || !user) {
     return (
-      <div className="min-h-screen flex items-end justify-center pb-[18vh]">
-        <LandingBackdrop src={LANDING_BG} position="center 35%" />
-        <div className="glass flex flex-col items-center gap-3 rounded-2xl border border-border/60 px-6 py-4">
-          <div className="w-10 h-10 border-3 border-primary border-t-transparent rounded-full animate-spin" />
-          <p className="text-muted-foreground text-sm">Loading...</p>
-        </div>
+      <div className="min-h-screen flex items-end justify-center pb-[12vh]">
+        <LandingBackdrop src={LANDING_BG} />
+        <p className="flex items-center gap-3 rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-black shadow-xl"><Loader2 className="h-5 w-5 animate-spin" />Loading...</p>
       </div>
     );
   }

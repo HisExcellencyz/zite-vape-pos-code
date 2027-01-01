@@ -13,5 +13,11 @@
       "emailSignIn": true,
       "googleSignIn": true
     }
+  },
+  "seoSettings": {
+    "title": "Sayari Matunda - POS",
+    "description": "Sayari Matunda - POS & Inventory System",
+    "thumbnailUrl": "https://cdn.jsdelivr.net/gh/HisExcellencyz/zite-vape-pos-code@4dab8e526ed4c853272f7efe2b2886eb3a9d298f/brand/sayari-share.jpg",
+    "faviconUrl": "https://cdn.jsdelivr.net/gh/HisExcellencyz/zite-vape-pos-code@4dab8e526ed4c853272f7efe2b2886eb3a9d298f/brand/sayari-icon.png"
   }
 }
