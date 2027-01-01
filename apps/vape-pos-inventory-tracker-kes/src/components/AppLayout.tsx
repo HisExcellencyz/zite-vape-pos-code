@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 import { useConfirm } from './DialogKit';
 import { ArchiveIcon, MoreIcon, SettingsIcon, TutorialIcon } from './BarIcons';
 import { PageBar, PageFrame, PhoneTitle } from './PageFrame';
-import { isTab, PAGES, pagesFor } from '../lib/pages';
+import { isTab, menuItems, PAGES, pagesFor } from '../lib/pages';
 import { usePermissions } from '../hooks/usePermissions';
 import { useBranch } from '../hooks/useBranch';
 import { useTheme } from '../hooks/useTheme';
@@ -37,7 +37,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const path = location.pathname;
   const items = pagesFor(can);
   const sections = [...new Set(items.map(p => p.section))];
-  const isOn = (p: typeof items[number]) => p.tabs.some(t => isTab(path, t.to));
+  const isOn = (p: Pick<typeof items[number], 'tabs'>) => p.tabs.some(t => isTab(path, t.to));
   const page = items.find(isOn);
   // Open sidebar: the wide logo. Closed sidebar: the square badge. Logos always sit on black: they have white lettering.
   const outletLogo = currentBranch?.logoUrl || BRAND_WORDMARK;
@@ -46,7 +46,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
   const canArchive = can('archive', 'view');
   const initial = (user?.firstName?.[0] || user?.email?.[0] || 'U').toUpperCase();
 
-  const mainItems = items.filter(p => p.main), restItems = items.filter(p => !p.main && p.tabs[0].areas.length);
+  const mainItems = items.filter(p => p.main), restItems = items.filter(p => !p.main && p.tabs[0].areas.length).flatMap(menuItems);
   const onTutorial = isTab(path, '/tutorial');
   const tab = 'relative flex h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium leading-none transition';
   const tabOn = 'font-bold text-primary', tabOff = 'text-muted-foreground';
@@ -109,7 +109,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
           </DropdownMenuTrigger>
           {outletMenu}
         </DropdownMenu>
-        <PhoneTitle label={page?.label ?? ''} tab={page && page.tabs.length > 1 ? page.tabs.find(t => isTab(path, t.to))?.label : undefined} />
+        <PhoneTitle label={page?.label ?? ''} tab={page && (page.split || page.tabs.length > 1) ? page.tabs.find(t => isTab(path, t.to))?.label : undefined} />
         {archiving && <Loader2 className="h-6 w-6 animate-spin" aria-label="Archiving" />}
         <button onClick={toggle} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" aria-label="Toggle light / dark mode">{theme === 'dark' ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}</button>
       </header>
@@ -143,12 +143,12 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
               {!collapsed
                 ? <p className="px-3 text-[10px] font-bold text-muted-foreground/80">{name}</p>
                 : <div className="mx-auto h-px w-6 bg-border" />}
-              {items.filter(p => p.section === name).map(item => (
+              {items.filter(p => p.section === name).flatMap(menuItems).map(item => (
                 <Link
                   key={item.label}
                   to={item.tabs[0].to as '/'}
                   aria-current={isOn(item) ? 'page' : undefined}
-                  data-page={item.label.toLowerCase()}
+                  data-page={item.page.toLowerCase()}
                   title={item.label}
                   className={cn('nav-item menu-link', collapsed && 'justify-center px-0')}
                 >
@@ -231,7 +231,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
           <SheetHeader><SheetTitle className="truncate">{user?.firstName || 'More'}</SheetTitle><SheetDescription className="truncate">{roleName || user?.email}</SheetDescription></SheetHeader>
           <div className="mt-4 grid grid-cols-3 gap-3">
             {restItems.map(item => (
-              <Link key={item.label} to={item.tabs[0].to as '/'} data-page={item.label.toLowerCase()} onClick={() => setMore(false)} className={cn(moreTile, isOn(item) && 'ring-2 ring-primary')}><item.icon className="h-6 w-6 text-primary" />{item.label}</Link>
+              <Link key={item.label} to={item.tabs[0].to as '/'} data-page={item.page.toLowerCase()} onClick={() => setMore(false)} className={cn(moreTile, isOn(item) && 'ring-2 ring-primary')}><item.icon className="h-6 w-6 text-primary" />{item.label}</Link>
             ))}
             {canArchive && <button className={moreTile} disabled={archiving} onClick={() => { setMore(false); handleArchive(); }}><ArchiveIcon className="h-6 w-6 text-primary" />Archive Now</button>}
             <button className={cn(moreTile, 'text-destructive')} onClick={() => logout()}><LogOut className="h-6 w-6" />Sign Out</button>

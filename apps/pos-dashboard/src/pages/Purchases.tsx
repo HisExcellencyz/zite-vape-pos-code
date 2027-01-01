@@ -57,8 +57,8 @@ export default function Purchases() {
     <div>
       <PageHeader subtitle="One person buys, someone else confirms what arrived"
         actions={<>
-          <ImportExport entity="Purchase Orders" headers={['Purchase Number', 'Date', 'Supplier', 'Status', 'Made By', 'Confirmed By', 'Product', 'Batch', 'Ordered', 'Arrived', 'Unit', 'Cost per Unit', 'Left in Stock']}
-            getRows={() => (list ?? []).flatMap((p) => p.items.map((i) => [p.purchaseNumber, p.date, p.supplierName, p.status, p.createdBy, p.confirmedBy, i.productName, i.batchNumber, i.ordered, i.arrived, i.unitName, i.unitCost, i.remaining]))} />
+          <ImportExport entity="Purchase Orders" headers={['Purchase Number', 'Date', 'Supplier', 'Status', 'Made By', 'Confirmed By', 'Product', 'Batch', 'Ordered', 'Arrived', 'Unit', 'Cost per Unit', 'Left in Stock', 'Courier Fee', 'Bill', 'Paid']}
+            getRows={() => (list ?? []).flatMap((p) => p.items.map((i, n) => [p.purchaseNumber, p.date, p.supplierName, p.status, p.createdBy, p.confirmedBy, i.productName, i.batchNumber, i.ordered, i.arrived, i.unitName, i.unitCost, i.remaining, ...(n ? ['', '', ''] : [p.courierFee, p.billAmount, p.amountPaid])]))} />
           {can('purchases', 'create') && <ActionButton icon={Plus} label="New Order" short="New" onClick={() => setAdding(true)} />}
         </>} />
 
@@ -99,7 +99,7 @@ export default function Purchases() {
                     <span className="block truncate text-xs text-muted-foreground">{p.items.map((i) => i.productName).join(', ')}</span>
                     <span className="block text-xs text-muted-foreground">{p.mine ? 'You' : p.createdBy} · {fmtDateTime(p.date)}</span>
                   </span>
-                  <span className="shrink-0 font-display text-lg font-semibold">{kes(p.totalCost)}</span>
+                  <span className="shrink-0 text-right"><span className="block font-display text-lg font-semibold">{kes(p.totalCost)}</span>{p.billed && p.billAmount > 0 && <span className={cn('block text-xs font-bold', p.balance > 0 ? 'text-destructive' : 'text-primary')}>{p.balance > 0 ? (p.amountPaid > 0 ? 'Part paid' : 'Unpaid') : 'Paid'}</span>}</span>
                   <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition', wide && 'rotate-180')} />
                 </button>
                 {wide && (
@@ -112,6 +112,8 @@ export default function Purchases() {
                           <span className={cn('text-xs font-bold', ITEM_TONE[i.status])}>{i.status === 'Ordered' ? 'On the way' : i.status}</span></span>
                       </div>
                     ))}
+                    {p.courierFee > 0 && <p className="flex justify-between gap-4 py-2 text-sm"><span><b>Courier fee</b>{p.courierPaidApart && <span className="block text-xs text-muted-foreground">Paid to the courier, not on the supplier’s bill</span>}</span>{kes(p.courierFee)}</p>}
+                    {p.billed && <p className="flex justify-between gap-4 py-2 text-sm"><b>Supplier’s bill</b><span className="text-right">{kes(p.billAmount)}<span className="block text-xs text-muted-foreground">{p.balance > 0 ? `${kes(p.balance)} to pay` : p.balance < 0 ? `${kes(-p.balance)} overpaid` : p.billAmount ? 'Paid' : 'Nothing due'}</span></span></p>}
                     {p.notes && <p className="py-2 text-sm">{p.notes}</p>}
                     {p.confirmedBy && <p className="py-2 text-xs text-muted-foreground">Last confirmed by {p.confirmedBy} · {fmtDateTime(p.confirmedAt)}</p>}
                   </div>

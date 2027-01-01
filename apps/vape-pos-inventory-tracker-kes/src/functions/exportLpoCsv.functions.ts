@@ -30,6 +30,7 @@ export const exportLpoCsv = signedInFn({
       'Product SKU': item.sku || '',
       'Quantity': Number(item.quantity) || 0,
       'Unit Price': Number(item.unitPrice) || 0,
+      'Courier Fee': i === 0 ? order.courierFee || '' : '',
       'Notes': i === 0 ? notes : '',
     }));
 

@@ -14,6 +14,8 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppSplatRouteImport } from './routes/_app/$'
 import { Route as AppCustomersRouteImport } from './routes/_app/customers'
 import { Route as AppDailyRouteImport } from './routes/_app/daily'
+import { Route as AppSuppliersRouteImport } from './routes/_app/suppliers'
+import { Route as AppExpensesRouteImport } from './routes/_app/expenses'
 import { Route as AppInventoryRouteImport } from './routes/_app/inventory'
 import { Route as AppPosRouteImport } from './routes/_app/pos'
 import { Route as AppPurchasesRouteImport } from './routes/_app/purchases'
@@ -47,6 +49,16 @@ const AppCustomersRoute = AppCustomersRouteImport.update({
 const AppDailyRoute = AppDailyRouteImport.update({
   id: '/daily',
   path: '/daily',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSuppliersRoute = AppSuppliersRouteImport.update({
+  id: '/suppliers',
+  path: '/suppliers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppExpensesRoute = AppExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
   getParentRoute: () => AppRoute,
 } as any)
 const AppInventoryRoute = AppInventoryRouteImport.update({
@@ -105,6 +117,8 @@ export interface FileRoutesByFullPath {
   '/$': typeof AppSplatRoute
   '/customers': typeof AppCustomersRoute
   '/daily': typeof AppDailyRoute
+  '/suppliers': typeof AppSuppliersRoute
+  '/expenses': typeof AppExpensesRoute
   '/inventory': typeof AppInventoryRoute
   '/pos': typeof AppPosRoute
   '/purchases': typeof AppPurchasesRoute
@@ -120,6 +134,8 @@ export interface FileRoutesByTo {
   '/$': typeof AppSplatRoute
   '/customers': typeof AppCustomersRoute
   '/daily': typeof AppDailyRoute
+  '/suppliers': typeof AppSuppliersRoute
+  '/expenses': typeof AppExpensesRoute
   '/inventory': typeof AppInventoryRoute
   '/pos': typeof AppPosRoute
   '/purchases': typeof AppPurchasesRoute
@@ -138,6 +154,8 @@ export interface FileRoutesById {
   '/_app/$': typeof AppSplatRoute
   '/_app/customers': typeof AppCustomersRoute
   '/_app/daily': typeof AppDailyRoute
+  '/_app/suppliers': typeof AppSuppliersRoute
+  '/_app/expenses': typeof AppExpensesRoute
   '/_app/inventory': typeof AppInventoryRoute
   '/_app/pos': typeof AppPosRoute
   '/_app/purchases': typeof AppPurchasesRoute
@@ -157,6 +175,8 @@ export interface FileRouteTypes {
     | '/$'
     | '/customers'
     | '/daily'
+    | '/suppliers'
+    | '/expenses'
     | '/inventory'
     | '/pos'
     | '/purchases'
@@ -172,6 +192,8 @@ export interface FileRouteTypes {
     | '/$'
     | '/customers'
     | '/daily'
+    | '/suppliers'
+    | '/expenses'
     | '/inventory'
     | '/pos'
     | '/purchases'
@@ -189,6 +211,8 @@ export interface FileRouteTypes {
     | '/_app/$'
     | '/_app/customers'
     | '/_app/daily'
+    | '/_app/suppliers'
+    | '/_app/expenses'
     | '/_app/inventory'
     | '/_app/pos'
     | '/_app/purchases'
@@ -242,6 +266,20 @@ declare module '@tanstack/react-router' {
       path: '/daily'
       fullPath: '/daily'
       preLoaderRoute: typeof AppDailyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/suppliers': {
+      id: '/_app/suppliers'
+      path: '/suppliers'
+      fullPath: '/suppliers'
+      preLoaderRoute: typeof AppSuppliersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/expenses': {
+      id: '/_app/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof AppExpensesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/inventory': {
@@ -321,6 +359,8 @@ interface AppRouteChildren {
   AppSplatRoute: typeof AppSplatRoute
   AppCustomersRoute: typeof AppCustomersRoute
   AppDailyRoute: typeof AppDailyRoute
+  AppSuppliersRoute: typeof AppSuppliersRoute
+  AppExpensesRoute: typeof AppExpensesRoute
   AppInventoryRoute: typeof AppInventoryRoute
   AppPosRoute: typeof AppPosRoute
   AppPurchasesRoute: typeof AppPurchasesRoute
@@ -337,6 +377,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppSplatRoute: AppSplatRoute,
   AppCustomersRoute: AppCustomersRoute,
   AppDailyRoute: AppDailyRoute,
+  AppSuppliersRoute: AppSuppliersRoute,
+  AppExpensesRoute: AppExpensesRoute,
   AppInventoryRoute: AppInventoryRoute,
   AppPosRoute: AppPosRoute,
   AppPurchasesRoute: AppPurchasesRoute,

@@ -5,6 +5,7 @@ import { integrations } from 'zitejs/integrations';
 import { mergeIntoTabs } from '../lib/sheetArchive';
 import { one } from '../lib/server';
 import { getDatabaseUsage, readAll, removeAll } from '../lib/dbUsage.server';
+import { balanceOf } from '../lib/supplierBills.server';
 import type { CountLine } from './stockTake.functions';
 
 const SHEET_ID = '17-25lnkeHR2cAP35foay00fbQ_GDDGIVT1WjwEG0tJ4';
@@ -16,7 +17,7 @@ export const archiveToSheets = signedInFn({
 })
   .validator(z.object({}))
   .handler(async () => {
-    const [products, units, inventory, receipts, customers, sales, items, payments, spoilage, purchases, batches, takes, days] = await Promise.all([
+    const [products, units, inventory, receipts, customers, sales, items, payments, spoilage, purchases, batches, takes, days, suppliers] = await Promise.all([
       readAll((p) => zite.produceProducts.findAll(p)),
       readAll((p) => zite.produceUnits.findAll(p)),
       readAll((p) => zite.produceInventory.findAll(p)),
@@ -30,6 +31,7 @@ export const archiveToSheets = signedInFn({
       readAll((p) => zite.stockBatches.findAll(p)),
       readAll((p) => zite.stockTakes.findAll(p)),
       readAll((p) => zite.dailyRecords.findAll(p)),
+      readAll((p) => zite.produceSuppliers.findAll(p)),
     ]);
     // One row per counted batch: a whole count can be too long for one spreadsheet cell.
     const counts = takes.flatMap((t) => {
@@ -40,7 +42,7 @@ export const archiveToSheets = signedInFn({
     const tabs: Record<string, Record<string, unknown>[]> = {
       Products: products, 'Sell Units': units, Inventory: inventory, 'Stock Receipts': receipts, Customers: customers, Sales: sales,
       'Sale Items': items, 'Debt Payments': payments, Spoilage: spoilage, Purchases: purchases, 'Stock Batches': batches,
-      'Stock Takes': takes.map(({ countsJson, ...t }) => t), 'Stock Take Counts': counts, 'Daily Records': days,
+      'Stock Takes': takes.map(({ countsJson, ...t }) => t), 'Stock Take Counts': counts, 'Daily Records': days, Suppliers: suppliers,
     };
     const { accessToken } = await integrations.get('googlesheets');
     const res = await mergeIntoTabs(accessToken, SHEET_ID, tabs, 'id');
@@ -55,9 +57,9 @@ export const archiveToSheets = signedInFn({
     const oldSales = sales.filter((s) => old(s.saleDate));
     const oldIds = new Set(oldSales.map((s) => s.id));
     const oldItems = items.filter((i) => oldIds.has(one(i.sale) ?? ''));
-    // Purchases go only once none of their stock is left or still expected.
+    // Purchases go only once none of their stock is left or still expected, and their bill is settled.
     const live = new Set(batches.filter((b) => b.status === 'In Stock' || b.status === 'Ordered').map((b) => one(b.batchPurchase)));
-    const oldPurchases = purchases.filter((p) => old(p.purchaseDate) && !live.has(p.id));
+    const oldPurchases = purchases.filter((p) => old(p.purchaseDate) && !live.has(p.id) && balanceOf(p) === 0);
     const oldPurchaseIds = new Set(oldPurchases.map((p) => p.id));
     const oldBatches = batches.filter((b) => (one(b.batchPurchase) ? oldPurchaseIds.has(one(b.batchPurchase)!) : b.status === 'Finished' && old(b.arrivedAt)));
     const oldReceipts = receipts.filter((r) => old(r.receivedAt));

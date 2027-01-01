@@ -4,6 +4,7 @@ import { zite } from 'zitejs/db';
 import { assertFruit } from '../lib/fruitAccess.server';
 import { fail, r2, r3, r4, refreshStock } from '../lib/batches.server';
 import { ensureInventory, num, one } from '../lib/server';
+import { balanceOf, supplierNamed, syncBill } from '../lib/supplierBills.server';
 import { productUnits } from '../lib/units';
 
 export const getPurchases = signedInFn({ method: 'GET', description: 'Lists purchases with their items, who made them and what has arrived' })
@@ -14,12 +15,14 @@ export const getPurchases = signedInFn({ method: 'GET', description: 'Lists purc
       zite.produceProducts.findAll({ limit: 2000 }),
       zite.auth.findAllUsers({ limit: 200 }),
     ]);
-    const ids = purchases.records.map((p) => p.id);
+    // Bills added by hand on the Suppliers page are not orders.
+    const orders = purchases.records.filter((p) => !p.billOnly);
+    const ids = orders.map((p) => p.id);
     const items = ids.length ? (await zite.stockBatches.findAll({ filters: { batchPurchase: { in: ids } }, limit: 2000 })).records : [];
     const nameOf = new Map(users.records.map((u) => [u.id, u.name || u.email]));
     const productOf = new Map(products.records.map((p) => [p.id, p]));
     return {
-      purchases: purchases.records.map((p) => {
+      purchases: orders.map((p) => {
         const creator = one(p.createdByUser) ?? '';
         const confirmer = one(p.confirmedBy) ?? '';
         return {
@@ -29,6 +32,9 @@ export const getPurchases = signedInFn({ method: 'GET', description: 'Lists purc
           supplierName: p.supplierName ?? '',
           status: p.status ?? 'Awaiting Arrival',
           totalCost: num(p.totalCost),
+          courierFee: num(p.courierFee),
+          courierPaidApart: p.courierPaidApart === true,
+          billed: !!p.supplierId, billAmount: num(p.billAmount), amountPaid: num(p.amountPaid), balance: balanceOf(p),
           notes: p.notes ?? '',
           createdBy: nameOf.get(creator) ?? 'Unknown',
           mine: creator === context.user.id,
@@ -58,8 +64,13 @@ export const getPurchases = signedInFn({ method: 'GET', description: 'Lists purc
 export type PurchaseRow = Awaited<ReturnType<typeof getPurchases>>['purchases'][0];
 
 const purchaseInput = z.object({
-  supplierName: z.string().trim().max(200),
+  supplierName: z.string().trim().min(1, 'Name the supplier').max(200),
   notes: z.string().trim().max(1000),
+  courierFee: z.number().min(0).default(0),
+  /** The courier is paid by themselves, so the fee is not on the supplier's bill. */
+  courierPaidApart: z.boolean().default(false),
+  /** How the supplier was paid on the spot. Left out = the bill waits. */
+  paidBy: z.enum(['Cash', 'Mobile Payment', 'Bank Transfer']).optional(),
   items: z.array(z.object({
     productId: z.string(),
     level: z.enum(['primary', 'secondary', 'tertiary']),
@@ -67,6 +78,18 @@ const purchaseInput = z.object({
     unitCost: z.number().min(0),
   })).min(1).max(100),
 });
+
+/** The money side of a new purchase: its total with the courier fee, and the supplier's bill. */
+async function moneyOf(data: z.infer<typeof purchaseInput>, lines: { quantity: number; unitCost: number }[], userId: string) {
+  const supplier = await supplierNamed(data.supplierName);
+  const goods = lines.reduce((a, l) => a + l.quantity * l.unitCost, 0), courierFee = r2(data.courierFee);
+  const billAmount = r2(goods + (data.courierPaidApart ? 0 : courierFee));
+  const paid = data.paidBy && billAmount > 0 ? [{ at: new Date().toISOString(), amount: billAmount, method: data.paidBy, by: userId }] : [];
+  return {
+    supplierName: supplier.supplierName ?? data.supplierName, supplierId: supplier.id, courierFee, courierPaidApart: data.courierPaidApart && courierFee > 0,
+    totalCost: r2(goods + courierFee), billAmount, amountPaid: paid.length ? billAmount : 0, paymentsJson: JSON.stringify(paid),
+  };
+}
 
 /** Turns the chosen units into each product's current unit names and sizes. */
 async function readLines(items: z.infer<typeof purchaseInput>['items']) {
@@ -89,10 +112,10 @@ export const receiveItems = signedInFn({ method: 'POST', description: 'Puts good
     const lines = await readLines(data.items);
     for (const id of new Set(lines.map((l) => l.productId))) await ensureInventory(id);
     const now = new Date().toISOString();
+    const money = await moneyOf(data, lines, context.user.id);
     const purchase = await zite.producePurchases.create({
       record: {
-        purchaseDate: now, supplierName: data.supplierName, notes: data.notes, status: 'Arrived', confirmedAt: now, confirmedBy: context.user.id,
-        totalCost: r2(lines.reduce((a, l) => a + l.quantity * l.unitCost, 0)), createdByUser: context.user.id,
+        ...money, purchaseDate: now, notes: data.notes, status: 'Arrived', confirmedAt: now, confirmedBy: context.user.id, createdByUser: context.user.id,
       },
     });
     await zite.stockBatches.bulkCreate({
@@ -101,13 +124,13 @@ export const receiveItems = signedInFn({ method: 'POST', description: 'Puts good
         return {
           batchProduct: l.productId, batchPurchase: purchase.id, status: 'In Stock' as const, unitName: l.unitName, unitSize: l.size,
           quantityOrdered: quantity, quantityArrived: quantity, quantityRemaining: quantity, arrivedAt: now,
-          costPerBaseUnit: r4(l.unitCost / l.size), supplierName: data.supplierName,
+          costPerBaseUnit: r4(l.unitCost / l.size), supplierName: money.supplierName,
         };
       }),
     });
     await zite.stockReceipts.bulkCreate({
       records: lines.map((l) => ({
-        receivedAt: now, product: l.productId, quantityReceived: r3(l.quantity * l.size), totalCost: r2(l.quantity * l.unitCost), supplierName: data.supplierName, receivedBy: context.user.id,
+        receivedAt: now, product: l.productId, quantityReceived: r3(l.quantity * l.size), totalCost: r2(l.quantity * l.unitCost), supplierName: money.supplierName, receivedBy: context.user.id,
       })),
     });
     for (const id of new Set(lines.map((l) => l.productId))) await refreshStock(id);
@@ -119,17 +142,17 @@ export const createPurchase = signedInFn({ method: 'POST', description: 'Records
   .handler(async ({ data, context }) => {
     await assertFruit(context.user.id, 'purchases', 'create');
     const lines = await readLines(data.items);
+    const money = await moneyOf(data, lines, context.user.id);
     const purchase = await zite.producePurchases.create({
       record: {
-        purchaseDate: new Date().toISOString(), supplierName: data.supplierName, notes: data.notes, status: 'Awaiting Arrival',
-        totalCost: r2(lines.reduce((a, l) => a + l.quantity * l.unitCost, 0)), createdByUser: context.user.id,
+        ...money, purchaseDate: new Date().toISOString(), notes: data.notes, status: 'Awaiting Arrival', createdByUser: context.user.id,
       },
     });
     await zite.stockBatches.bulkCreate({
       records: lines.map((l) => ({
         batchProduct: l.productId, batchPurchase: purchase.id, status: 'Ordered', unitName: l.unitName, unitSize: l.size,
         quantityOrdered: r3(l.quantity * l.size), quantityArrived: 0, quantityRemaining: 0,
-        costPerBaseUnit: r4(l.unitCost / l.size), supplierName: data.supplierName,
+        costPerBaseUnit: r4(l.unitCost / l.size), supplierName: money.supplierName,
       })),
     });
     return { id: purchase.id, purchaseNumber: num(purchase.purchaseNumber) };
@@ -177,6 +200,8 @@ export const confirmArrival = signedInFn({ method: 'POST', description: 'Confirm
     const anyArrived = items.some((b) => num(b.quantityArrived) > 0) || [...answered.values()].some((q) => q > 0);
     const status = waiting ? (anyArrived ? 'Partly Arrived' : 'Awaiting Arrival') : anyArrived ? 'Arrived' : 'Cancelled';
     await zite.producePurchases.update({ id: purchase.id, record: { status, confirmedBy: context.user.id, confirmedAt: now } });
+    // The bill follows what really arrived.
+    await syncBill(purchase.id, true);
     return { status, confirmed: answered.size };
   });
 
@@ -190,6 +215,7 @@ export const cancelPurchase = signedInFn({ method: 'POST', description: 'Cancels
     const { records } = await zite.stockBatches.findAll({ filters: { batchPurchase: data.purchaseId }, limit: 500 });
     for (const b of records) if (b.status === 'Ordered') await zite.stockBatches.update({ id: b.id, record: { status: 'Not Arrived' } });
     await zite.producePurchases.update({ id: purchase.id, record: { status: records.some((b) => num(b.quantityArrived) > 0) ? 'Arrived' : 'Cancelled' } });
+    await syncBill(purchase.id);
     return { ok: true };
   });
 
@@ -202,11 +228,7 @@ export const updateBatchCost = signedInFn({ method: 'POST', description: 'Correc
     const cost = r4(data.costPerBaseUnit);
     await zite.stockBatches.update({ id: b.id, record: { costPerBaseUnit: cost } });
     const purchaseId = one(b.batchPurchase);
-    if (purchaseId) {
-      const { records } = await zite.stockBatches.findAll({ filters: { batchPurchase: purchaseId }, limit: 500 });
-      const total = records.reduce((a, x) => a + num(x.quantityOrdered) * (x.id === b.id ? cost : num(x.costPerBaseUnit)), 0);
-      await zite.producePurchases.update({ id: purchaseId, record: { totalCost: r2(total) } });
-    }
+    if (purchaseId) await syncBill(purchaseId);
     const productId = one(b.batchProduct);
     if (productId && b.status === 'In Stock') await refreshStock(productId);
     return { ok: true };

@@ -10,8 +10,11 @@ import { getSales } from '../functions/getSales.functions';
 import { getSpoilage } from '../functions/getSpoilage.functions';
 import { getPurchases } from '../functions/purchases.functions';
 import { getStockTakes } from '../functions/stockTake.functions';
+import { getSupplierNames, getSuppliers } from '../functions/suppliers.functions';
 
 export const purchasesQuery = queryOptions({ queryKey: ['purchases', 'list'], queryFn: () => getPurchases() });
+export const suppliersQuery = queryOptions({ queryKey: ['suppliers', 'list'], queryFn: () => getSuppliers() });
+export const supplierNamesQuery = queryOptions({ queryKey: ['suppliers', 'names'], queryFn: () => getSupplierNames() });
 export const dailyQuery = queryOptions({ queryKey: ['daily', 'list'], queryFn: () => getDailyRecords() });
 export const stockTakesQuery = queryOptions({ queryKey: ['stock-takes', 'list'], queryFn: () => getStockTakes() });
 

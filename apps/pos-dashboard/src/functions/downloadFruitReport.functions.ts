@@ -22,7 +22,7 @@ export const downloadFruitReport = signedInFn({
     const params = [start, end];
     const q = (query: string, p: unknown[] = params) => zite.sql({ query, params: p }).then(r => r.rows as any[]);
 
-    const [sales, items, debts, receipts, spoil, typed] = await Promise.all([
+    const [sales, items, debts, receipts, spoil, typed, courier] = await Promise.all([
       q(`SELECT ${DAY('s."saleDate"')} AS d, s."receiptNumber" AS no, s."paymentMethod" AS pm, s."totalAmount" AS total, s."costOfGoods" AS cogs,
            s."riderName" AS rider, s."riderType" AS rtype, s."deliveryFee" AS fee, s."riderCharge" AS charge, s."commission" AS comm
          FROM "ProduceSales" s WHERE s."saleDate" >= $1 AND s."saleDate" < $2 ORDER BY s."saleDate"`),
@@ -37,17 +37,19 @@ export const downloadFruitReport = signedInFn({
          FROM "SpoilageLog" l WHERE l."date" >= $1::date AND l."date" <= $2::date`, [days[0], days[days.length - 1]]),
       q(`SELECT "day" AS d, "collection" AS collection, "expenses" AS expenses, "debtsPaid" AS paid, "unpaid" AS unpaid, "outstandingDebts" AS owed, "notes" AS notes
          FROM "DailyRecords" WHERE "day" >= $1 AND "day" <= $2`, [days[0], days[days.length - 1]]),
+      q(`SELECT ${DAY('"purchaseDate"')} AS d, "purchaseNumber" AS no, "supplierName" AS supplier, "courierFee" AS fee
+         FROM "ProducePurchases" WHERE "courierFee" > 0 AND "status" <> 'Cancelled' AND "purchaseDate" >= $1 AND "purchaseDate" < $2 ORDER BY "purchaseDate"`),
     ]);
 
     const by = (rows: any[], d: string) => rows.filter(r => r.d === d);
-    const T = { sales: 0, fees: 0, charges: 0, comm: 0, debt: 0, bills: 0, spoil: 0, cogs: 0 };
+    const T = { sales: 0, fees: 0, charges: 0, comm: 0, debt: 0, bills: 0, spoil: 0, cogs: 0, courier: 0 };
     const reportDays: ReportDay[] = days.map(d => {
-      const s = by(sales, d), it = by(items, d), dp = by(debts, d), rc = by(receipts, d), sp = by(spoil, d);
+      const s = by(sales, d), it = by(items, d), dp = by(debts, d), rc = by(receipts, d), sp = by(spoil, d), cf = by(courier, d);
       const sum = (rows: any[], k: string) => rows.reduce((a, r) => a + n(r[k]), 0);
-      const t = { sales: sum(s, 'total'), fees: sum(s, 'fee'), charges: sum(s, 'charge'), comm: sum(s, 'comm'), debt: sum(dp, 'amount'), bills: sum(rc, 'cost'), spoil: sum(sp, 'value'), cogs: sum(s, 'cogs') };
+      const t = { sales: sum(s, 'total'), fees: sum(s, 'fee'), charges: sum(s, 'charge'), comm: sum(s, 'comm'), debt: sum(dp, 'amount'), bills: sum(rc, 'cost'), spoil: sum(sp, 'value'), cogs: sum(s, 'cogs'), courier: sum(cf, 'fee') };
       (Object.keys(T) as (keyof typeof T)[]).forEach(k => { T[k] += t[k]; });
       const credit = s.filter(r => r.pm === 'Store Credit').reduce((a, r) => a + n(r.total), 0);
-      const net = t.sales + t.fees - t.charges - t.comm - t.cogs - t.spoil;
+      const net = t.sales + t.fees - t.charges - t.comm - t.cogs - t.spoil - t.courier;
       const deliveries = s.filter(r => r.rider);
       const hand = by(typed, d)[0];
       return {
@@ -57,7 +59,7 @@ export const downloadFruitReport = signedInFn({
           { label: 'On store credit', value: kes(credit) }, { label: 'Debt collected', value: kes(t.debt) },
           { label: 'Delivery fees', value: kes(t.fees) }, { label: 'Rider charges', value: kes(t.charges) },
           { label: 'Commissions', value: kes(t.comm) }, { label: 'Cost of goods', value: kes(t.cogs) },
-          { label: 'Stock bought (bills)', value: kes(t.bills) }, { label: 'Spoilage', value: kes(t.spoil) },
+          { label: 'Stock bought (bills)', value: kes(t.bills) }, { label: 'Courier fees on purchases', value: kes(t.courier) }, { label: 'Spoilage', value: kes(t.spoil) },
           { label: 'Gross profit', value: kes(net), tone: net >= 0 ? 'pos' : 'neg' },
         ],
         sections: [
@@ -69,18 +71,19 @@ export const downloadFruitReport = signedInFn({
             rows: deliveries.map(r => [r.no ?? '', `${r.rider} (${r.rtype || ''})`, kes(r.fee), kes(r.charge), kes(r.comm)]) },
           { title: 'Debt payments received', columns: ['Method', 'Amount'], numeric: [1], rows: dp.map(r => [r.method || '', kes(r.amount)]), total: kes(t.debt) },
           { title: 'Stock received (bills)', columns: ['Receipt', 'Supplier', 'Qty', 'Cost'], numeric: [2, 3], rows: rc.map(r => [r.no ?? '', r.supplier || '', n(r.qty), kes(r.cost)]), total: kes(t.bills) },
+          ...(cf.length ? [{ title: 'Courier fees on purchases', columns: ['Purchase order', 'Supplier', 'Fee'], numeric: [2], rows: cf.map(r => [r.no ?? '', r.supplier || '', kes(r.fee)]), total: kes(t.courier) }] : []),
           { title: 'Spoilage', columns: ['Reason', 'Qty lost', 'Value'], numeric: [1, 2], rows: sp.map(r => [r.reason || '', n(r.qty), kes(r.value)]), total: kes(t.spoil) },
         ],
       };
     });
 
-    const net = T.sales + T.fees - T.charges - T.comm - T.cogs - T.spoil;
+    const net = T.sales + T.fees - T.charges - T.comm - T.cogs - T.spoil - T.courier;
     const html = renderDailyReportHtml({
       business: 'Sayari Matunda', subtitle: 'Daily report', from: days[0], to: days[days.length - 1], days: reportDays,
       overall: [
         { label: 'Sales', value: kes(T.sales) }, { label: 'Delivery fees', value: kes(T.fees) }, { label: 'Rider charges', value: kes(T.charges) },
         { label: 'Commissions', value: kes(T.comm) }, { label: 'Debt collected', value: kes(T.debt) }, { label: 'Cost of goods', value: kes(T.cogs) },
-        { label: 'Stock bought (bills)', value: kes(T.bills) }, { label: 'Spoilage', value: kes(T.spoil) },
+        { label: 'Stock bought (bills)', value: kes(T.bills) }, { label: 'Courier fees on purchases', value: kes(T.courier) }, { label: 'Spoilage', value: kes(T.spoil) },
         { label: 'Gross profit', value: kes(net), tone: net >= 0 ? 'pos' : 'neg' },
       ],
     });

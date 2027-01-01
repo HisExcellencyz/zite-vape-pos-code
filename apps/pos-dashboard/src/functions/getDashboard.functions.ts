@@ -10,7 +10,7 @@ export const getDashboard = signedInFn({
   .validator(z.object({ from: z.string(), to: z.string() }))
   .handler(async ({ data: input }) => {
     const p = [input.from, input.to];
-    const [value, pl, sp, units, products, inv, customers] = await Promise.all([
+    const [value, pl, sp, units, products, inv, customers, courier] = await Promise.all([
       zite.sql({ query: `SELECT COALESCE(SUM("quantityRemaining" * "costPerBaseUnit"),0) AS v, COUNT(*) AS n FROM "StockBatches" WHERE "status" = 'In Stock'`, params: [] }),
       zite.sql({
         query: `SELECT COALESCE(SUM("totalAmount"),0) AS r, COALESCE(SUM("costOfGoods"),0) AS c, COUNT(*) AS n
@@ -34,6 +34,10 @@ export const getDashboard = signedInFn({
       zite.produceProducts.findAll({ limit: 2000 }),
       zite.produceInventory.findAll({ limit: 2000 }),
       zite.produceCustomers.findAll({ limit: 2000, filters: { outstandingDebt: { gt: 0 } } }),
+      zite.sql({
+        query: `SELECT COALESCE(SUM("courierFee"),0) AS fees FROM "ProducePurchases" WHERE "courierFee" > 0 AND "status" <> 'Cancelled' AND "purchaseDate" >= $1::timestamptz AND "purchaseDate" < $2::timestamptz`,
+        params: p,
+      }),
     ]);
     const invBy = new Map(inv.records.map((r) => [one(r.product), num(r.currentStock)]));
     const lowStock = products.records
@@ -51,6 +55,7 @@ export const getDashboard = signedInFn({
       revenue: num(pl.rows[0]?.r),
       cogs: num(pl.rows[0]?.c),
       spoilage: num(sp.rows[0]?.v),
+      courier: num(courier.rows[0]?.fees),
       saleCount: num(pl.rows[0]?.n),
       stockValue: num(value.rows[0]?.v),
       batchCount: num(value.rows[0]?.n),

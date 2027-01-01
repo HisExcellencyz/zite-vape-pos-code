@@ -13,6 +13,7 @@ export const savePurchaseOrder = signedInFn({
     orderDate: z.string(),
     expectedDeliveryDate: z.string().optional(),
     notes: z.string().optional(),
+    courierFee: z.number().min(0).optional(),
     items: z.array(z.object({
       productId: z.string(),
       productName: z.string(),
@@ -24,12 +25,14 @@ export const savePurchaseOrder = signedInFn({
     })),
   }))
   .handler(async ({ data: input }): Promise<any> => {
-    const total = input.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+    const courierFee = input.courierFee || 0;
+    const total = input.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0) + courierFee;
     const itemsJson = JSON.stringify(input.items);
 
     // Generate LPO number
-    const { records: existing } = await zite.purchaseOrders.findAll({ limit: 1 });
-    const lpoNum = input.id ? undefined : `LPO-${String((existing.length || 0) + 1).padStart(4, '0')}`;
+    const existing = input.id ? [] : (await zite.purchaseOrders.findAll({ limit: 2000 })).records;
+    const last = existing.reduce<number>((m, o) => Math.max(m, Number(/^LPO-(\d{1,6})$/i.exec(o.lpoNumber || '')?.[1]) || 0), 0);
+    const lpoNum = input.id ? undefined : `LPO-${String(last + 1).padStart(4, '0')}`;
 
     if (input.id) {
       await zite.purchaseOrders.update({
@@ -41,6 +44,7 @@ export const savePurchaseOrder = signedInFn({
           expectedDeliveryDate: input.expectedDeliveryDate || null,
           notes: input.notes || null,
           totalAmount: total,
+          courierFee,
           itemsJson,
         },
       });
@@ -56,6 +60,7 @@ export const savePurchaseOrder = signedInFn({
           expectedDeliveryDate: input.expectedDeliveryDate || null,
           status: 'draft',
           totalAmount: total,
+          courierFee,
           notes: input.notes || null,
           itemsJson,
         },

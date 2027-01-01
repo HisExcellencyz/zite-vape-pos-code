@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { cn } from '@project/components/lib/utils';
 
 export type PageTab = { to: string; label: string; count?: number };
-type Page = { label: string; icon: ComponentType<{ className?: string }>; tabs: PageTab[] };
+type Page = { label: string; icon: ComponentType<{ className?: string }>; split?: boolean; tabs: PageTab[] };
 
 /** Computers: 1024 px or wider, or a narrower window used with a mouse. The same rule as .comp-only in index.css. */
 const COMP = '(min-width: 1024px), (min-width: 500px) and (hover: hover) and (pointer: fine)';
@@ -33,7 +33,7 @@ export function PhoneTitle({ label, tab }: { label: string; tab?: string }) {
 export function PageBar({ page, path }: { page: Page; path: string }) {
   const { comp, setSub, setActions } = useContext(Frame);
   const row = useRef<HTMLElement>(null);
-  const open = page.tabs.length > 1 ? page.tabs.find((t) => (t.to === '/' ? path === '/' : path.startsWith(t.to)))?.label : undefined;
+  const open = page.split || page.tabs.length > 1 ? page.tabs.find((t) => (t.to === '/' ? path === '/' : path.startsWith(t.to)))?.label : undefined;
   useEffect(() => { document.title = [open, page.label, 'Uptown Drinks'].filter(Boolean).join(' · '); }, [open, page.label]);
   // Colours the whole screen, pop-ups included, for the open section (see index.css).
   useEffect(() => { document.documentElement.dataset.page = page.label.toLowerCase(); }, [page.label]);

@@ -13,14 +13,14 @@ import { archiveToSheets } from './functions/archiveToSheets.functions';
 import { useTheme } from './lib/prefs';
 import { ArchiveIcon, BellIcon, MoreIcon, TutorialIcon } from './components/AppIcons';
 import { PageBar, PageFrame, PhoneTitle } from './components/PageFrame';
-import { canOpen, isTab, PAGES, pagesFor } from './lib/pages';
+import { canOpen, isTab, menuItems, PAGES, pagesFor } from './lib/pages';
 
 const usePath = () => useRouterState({ select: (st) => st.location.pathname });
 const useNav = () => { const { can } = useAccess(); return pagesFor(can); };
 type NavPage = ReturnType<typeof useNav>[number];
-const onPage = (p: NavPage, path: string) => p.tabs.some((t) => isTab(path, t.to));
+const onPage = (p: Pick<NavPage, 'tabs'>, path: string) => p.tabs.some((t) => isTab(path, t.to));
 /** Purchases waiting for this person are counted on the page that holds them. */
-const holdsArrivals = (p: NavPage) => p.tabs.some((t) => t.to === '/purchases');
+const holdsArrivals = (p: Pick<NavPage, 'tabs'>) => p.tabs.some((t) => t.to === '/purchases');
 
 function Count({ n, className }: { n: number; className?: string }) {
   if (!n) return null;
@@ -69,8 +69,8 @@ function Sidebar({ collapsed, onToggle, arrivals }: { collapsed: boolean; onTogg
         {sections.map((name) => (
           <div key={name} className="space-y-1">
             {collapsed ? <div className="mx-auto h-px w-6 bg-sidebar-border" /> : <p className="px-3 text-[10px] font-bold opacity-70">{name}</p>}
-            {items.filter((p) => p.section === name).map((p) => (
-              <Link key={p.label} to={p.tabs[0].to as '/'} title={p.label} data-page={p.label.toLowerCase()} aria-current={onPage(p, path) ? 'page' : undefined}
+            {items.filter((p) => p.section === name).flatMap(menuItems).map((p) => (
+              <Link key={p.label} to={p.tabs[0].to as '/'} title={p.label} data-page={p.page.toLowerCase()} aria-current={onPage(p, path) ? 'page' : undefined}
                 className={cn('menu-link relative flex items-center gap-3 rounded-xl py-2.5 text-sm font-semibold transition-colors', collapsed ? 'justify-center px-0' : 'px-3')}>
                 <p.icon className="h-5 w-5 shrink-0" />{!collapsed && <span className="flex-1">{p.label}</span>}
                 {holdsArrivals(p) && <Count n={arrivals} className={collapsed ? 'absolute right-0 top-0' : ''} />}
@@ -133,7 +133,7 @@ function MobileBars({ arrivals }: { arrivals: number }) {
   useEffect(() => { document.documentElement.classList.toggle('zite-badge', !!(window as { __ziteBranding?: boolean }).__ziteBranding); }, []);
   const archive = useArchive();
   const items = useNav();
-  const main = items.filter((n) => n.main), rest = items.filter((n) => !n.main && n.tabs[0].areas.length);
+  const main = items.filter((n) => n.main), rest = items.filter((n) => !n.main && n.tabs[0].areas.length).flatMap(menuItems);
   const tutorial = isTab(path, '/tutorial');
   const tab = 'relative flex h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium leading-none transition';
   const tabOn = 'font-bold text-primary', tabOff = 'text-muted-foreground';
@@ -153,7 +153,7 @@ function MobileBars({ arrivals }: { arrivals: number }) {
           <SheetHeader><SheetTitle className="truncate font-display">{user?.firstName || user?.name || 'More'}</SheetTitle></SheetHeader>
           <div className="mt-4 grid grid-cols-3 gap-3">
             {rest.map((p) => (
-              <Link key={p.label} to={p.tabs[0].to as '/'} data-page={p.label.toLowerCase()} onClick={() => setMore(false)} className={cn(tile, onPage(p, path) && 'ring-2 ring-primary')}><p.icon className="h-6 w-6 text-primary" />{p.label}</Link>
+              <Link key={p.label} to={p.tabs[0].to as '/'} data-page={p.page.toLowerCase()} onClick={() => setMore(false)} className={cn(tile, onPage(p, path) && 'ring-2 ring-primary')}><p.icon className="h-6 w-6 text-primary" />{p.label}</Link>
             ))}
             {can('archive', 'create') && <button className={tile} disabled={archive.busy} onClick={() => { setMore(false); archive.ask(); }}><ArchiveIcon className="h-6 w-6 text-primary" />Archive Now</button>}
             <button className={tile} onClick={() => setDark(!dark)}>{dark ? <Sun className="h-6 w-6 text-primary" /> : <Moon className="h-6 w-6 text-primary" />}{dark ? 'Light mode' : 'Dark mode'}</button>
@@ -209,7 +209,7 @@ function Layout() {
         <div className="min-w-0 flex-1">
           {/* Frozen: stays in view while the page scrolls under it. */}
           <div ref={head} className="sticky top-0 z-30 shadow-sm">
-            <PhoneTop arrivals={arrivals} label={page?.label ?? ''} tab={page && page.tabs.length > 1 ? page.tabs.find((t) => isTab(path, t.to))?.label : undefined} />
+            <PhoneTop arrivals={arrivals} label={page?.label ?? ''} tab={page && (page.split || page.tabs.length > 1) ? page.tabs.find((t) => isTab(path, t.to))?.label : undefined} />
             {page && <PageBar path={path} page={{ ...page, tabs: page.tabs.map((t) => ({ ...t, count: t.to === '/purchases' ? arrivals : 0 })) }} />}
           </div>
           <MobileBars arrivals={arrivals} />

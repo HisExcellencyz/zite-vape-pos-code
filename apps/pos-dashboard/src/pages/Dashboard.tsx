@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import { dashboardQuery } from '../lib/queries';
 import { PageHeader, StatCard, EmptyState } from '../components/Common';
 import { compact, kes, qty, errMsg, AGING_LABEL } from '../lib/format';
-import { InventoryIcon, LowStockIcon, ProfitIcon, PurchasesIcon, RevenueIcon, SpoilageIcon, ValueIcon } from '../components/AppIcons';
+import { InventoryIcon, LowStockIcon, ProfitIcon, PurchasesIcon, RevenueIcon, SpoilageIcon, SuppliersIcon, ValueIcon } from '../components/AppIcons';
 
 type Preset = 'today' | '7' | '30' | 'custom';
 
@@ -36,7 +36,7 @@ export default function Dashboard() {
   const data: GetDashboardOutputType | null = query.data ?? null;
   useEffect(() => { if (query.error) toast.error(errMsg(query.error)); }, [query.error]);
 
-  const net = data ? data.revenue - data.cogs - data.spoilage : 0;
+  const net = data ? data.revenue - data.cogs - data.spoilage - data.courier : 0;
 
   return (
     <div>
@@ -56,15 +56,16 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
         {data ? (<>
           <StatCard icon={ProfitIcon} label="Net Profit" value={kes(net)} tone={net >= 0 ? 'primary' : 'danger'}
-            hint={data.revenue ? `${((net / data.revenue) * 100).toFixed(1)}% margin` : 'After produce cost and waste'} />
+            hint={data.revenue ? `${((net / data.revenue) * 100).toFixed(1)}% margin` : 'After produce, courier and waste'} />
           <StatCard icon={RevenueIcon} label="Gross Revenue" value={kes(data.revenue)} tone="accent" hint={`${data.saleCount} sales`} />
           <StatCard icon={PurchasesIcon} label="Procurement Cost" value={kes(data.cogs)} hint="Cost of produce sold" />
+          <StatCard icon={SuppliersIcon} label="Courier Fees" value={kes(data.courier)} hint="Bringing purchases in" />
           <StatCard icon={SpoilageIcon} label="Spoilage Loss" value={kes(data.spoilage)} tone={data.spoilage > 0 ? 'danger' : 'default'} hint="Waste valued at cost" />
           <StatCard icon={ValueIcon} label="Stock Value" value={kes(data.stockValue)} hint={`${data.batchCount} batches now`} onClick={() => nav({ to: '/stock-take' })} />
-        </>) : [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
+        </>) : [0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">

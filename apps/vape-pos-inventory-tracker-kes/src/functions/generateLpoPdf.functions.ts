@@ -35,7 +35,8 @@ export const generateLpoPdf = signedInFn({
     let items: any[] = [];
     try { items = JSON.parse(order.itemsJson || '[]'); } catch {}
 
-    const total = items.reduce((s: number, i: any) => s + safeNum(i.unitPrice) * safeNum(i.quantity), 0);
+    const courier = safeNum(order.courierFee);
+    const total = items.reduce((s: number, i: any) => s + safeNum(i.unitPrice) * safeNum(i.quantity), 0) + courier;
 
     // Theme colors
     const accent = '#2b7de9';      // --primary hsl(210 85% 58%)
@@ -123,7 +124,7 @@ export const generateLpoPdf = signedInFn({
   <table>
     <thead><tr><th>#</th><th>Product</th><th>SKU</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Amount</th>${branded ? '<th class="verify">Verified</th>' : ''}</tr></thead>
     <tbody>${rowsHtml}</tbody>
-    <tfoot><tr><td colspan="5" style="text-align:right;">Total</td><td class="num">KES ${total.toLocaleString()}</td>${branded ? '<td></td>' : ''}</tr></tfoot>
+    <tfoot>${courier ? `<tr><td colspan="5" style="text-align:right;font-size:9.5pt;">Courier fee</td><td class="num" style="font-size:9.5pt;">KES ${courier.toLocaleString()}</td>${branded ? '<td></td>' : ''}</tr>` : ''}<tr><td colspan="5" style="text-align:right;">Total</td><td class="num">KES ${total.toLocaleString()}</td>${branded ? '<td></td>' : ''}</tr></tfoot>
   </table>
 
   ${order.notes ? `<div class="notes"><strong>Notes:</strong> ${esc(order.notes)}</div>` : ''}

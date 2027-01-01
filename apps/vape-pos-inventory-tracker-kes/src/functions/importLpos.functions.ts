@@ -157,7 +157,10 @@ export const importLpos = signedInFn({
         }
         if (bad) { skipped++; continue; }
 
-        const total = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+        const feeStr = lines.map(l => l.r['courierfee']).find(Boolean) || '';
+        const courierFee = feeStr ? parseNum(feeStr) : 0;
+        if (!(courierFee >= 0)) { skipped++; errors.push(`${label}: invalid courier fee "${feeStr}"`); continue; }
+        const total = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0) + courierFee;
         const notes = lines.map(l => l.r['notes']).find(Boolean) || null;
 
         await zite.purchaseOrders.create({
@@ -169,6 +172,7 @@ export const importLpos = signedInFn({
             expectedDeliveryDate: expected,
             status,
             totalAmount: total,
+            courierFee,
             notes,
             itemsJson: JSON.stringify(items),
           },

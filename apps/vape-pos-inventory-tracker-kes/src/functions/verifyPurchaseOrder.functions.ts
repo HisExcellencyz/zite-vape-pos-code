@@ -38,7 +38,8 @@ export const verifyPurchaseOrder = signedInFn({
     // If all items verified, create a purchase record (cash payment, not from deposit)
     if (allVerified) {
       const verifiedItems = input.items.filter(i => i.verified && i.verifiedQty > 0);
-      const total = verifiedItems.reduce((sum, i) => sum + i.unitPrice * i.verifiedQty, 0);
+      const courierFee = order.courierFee || 0;
+      const total = verifiedItems.reduce((sum, i) => sum + i.unitPrice * i.verifiedQty, 0) + courierFee;
 
       const purchase = await zite.purchases.create({
         record: {
@@ -46,6 +47,7 @@ export const verifyPurchaseOrder = signedInFn({
           supplier: order.supplier?.[0] || null,
           branch: order.branch?.[0] || null,
           total,
+          courierFee,
           paymentType: 'Cash',
           notes: `From ${order.lpoNumber}`,
           createdBy: context.user.id,

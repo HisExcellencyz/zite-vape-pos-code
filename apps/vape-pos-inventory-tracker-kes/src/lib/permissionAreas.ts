@@ -41,8 +41,8 @@ export const AREA_LABELS: Record<Area, string> = {
 export const AREA_GROUPS: { page: string; areas: Area[] }[] = [
   { page: 'Dashboard', areas: ['reports', 'dailyReports'] },
   { page: 'POS', areas: ['pos'] },
-  { page: 'Money', areas: ['income', 'expenses', 'purchases', 'pettyCash', 'entryTypes', 'purchaseOrders'] },
   { page: 'Inventory', areas: ['inventory', 'categories'] },
+  { page: 'Finances', areas: ['income', 'expenses', 'purchases', 'pettyCash', 'entryTypes', 'purchaseOrders'] },
   { page: 'People', areas: ['customers', 'suppliers', 'addresses', 'deliveries'] },
   { page: 'Settings', areas: ['settings', 'users', 'archive'] },
 ];

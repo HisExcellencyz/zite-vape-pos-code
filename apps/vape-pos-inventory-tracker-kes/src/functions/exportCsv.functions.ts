@@ -112,7 +112,7 @@ export const exportCsv = signedInFn({
       }
       case 'purchases': {
         const { rows: lines } = await zite.sql({
-          query: `SELECT pu.id, pu."purchaseNumber", pu."purchaseDate", pu."paymentType", pu."notes",
+          query: `SELECT pu.id, pu."purchaseNumber", pu."purchaseDate", pu."paymentType", pu."notes", pu."courierFee",
                     su."supplierName", p."sku", pi."quantity", pi."unitPrice"
                   FROM "Purchases" pu
                   LEFT JOIN "PurchasesSuppliers" ps ON ps."purchasesId" = pu.id
@@ -135,6 +135,7 @@ export const exportCsv = signedInFn({
             'Product SKU': r.sku || '',
             'Quantity': r.quantity ?? '',
             'Unit Price': r.unitPrice ?? '',
+            'Courier Fee': first ? r.courierFee || '' : '',
             'Notes': first ? String(r.notes || '').replace(/\s+/g, ' ').trim() : '',
             'Purchase Number': r.purchaseNumber ?? '',
           };

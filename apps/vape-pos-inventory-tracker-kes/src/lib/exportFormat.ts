@@ -28,8 +28,8 @@ export const TEMPLATE_HEADERS = {
   suppliers: ['Supplier Name', 'Phone', 'Email', 'Address'],
   storageStock: ['Storage', 'SKU', 'Product Name', 'Quantity'],
   sales: ['Sale Ref', 'Date', 'Customer Name', 'Customer Phone', 'Payment Method', 'Product SKU', 'Quantity', 'Unit Price', 'Discount', 'Notes', 'Sale Number'],
-  purchases: ['Purchase Ref', 'Date', 'Supplier Name', 'Payment Type', 'Product SKU', 'Quantity', 'Unit Price', 'Notes', 'Purchase Number'],
-  lpos: ['LPO Number', 'Supplier Name', 'Order Date', 'Expected Delivery Date', 'Status', 'Product SKU', 'Quantity', 'Unit Price', 'Notes'],
+  purchases: ['Purchase Ref', 'Date', 'Supplier Name', 'Payment Type', 'Product SKU', 'Quantity', 'Unit Price', 'Courier Fee', 'Notes', 'Purchase Number'],
+  lpos: ['LPO Number', 'Supplier Name', 'Order Date', 'Expected Delivery Date', 'Status', 'Product SKU', 'Quantity', 'Unit Price', 'Courier Fee', 'Notes'],
   income: ['Entry Number', 'Date', 'Description', 'Amount', 'Notes'],
   expenses: ['Entry Number', 'Date', 'Description', 'Amount', 'Notes'],
 };

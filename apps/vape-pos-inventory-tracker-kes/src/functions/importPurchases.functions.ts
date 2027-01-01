@@ -143,7 +143,10 @@ export const importPurchases = signedInFn({
         if (bad) { skipped++; continue; }
 
         const first = lines[0].r;
-        const total = items.reduce((s, i) => s + i.lineTotal, 0);
+        const feeStr = lines.map(l => l.r['courierfee']).find(Boolean) || '';
+        const courierFee = feeStr ? parseNum(feeStr) : 0;
+        if (!(courierFee >= 0)) { skipped++; errors.push(`${label}: invalid courier fee "${feeStr}"`); continue; }
+        const total = items.reduce((s, i) => s + i.lineTotal, 0) + courierFee;
         const fromDeposit = /deposit/i.test(first['paymenttype'] || first['payment'] || '');
 
         // Supplier (created automatically if it doesn't exist yet)
@@ -178,6 +181,7 @@ export const importPurchases = signedInFn({
             supplier: supplier ? supplier.id : null,
             branch: null,
             total,
+            courierFee,
             paymentType: fromDeposit ? 'From Deposit' : 'Cash',
             notes,
             createdBy: context.user.id,

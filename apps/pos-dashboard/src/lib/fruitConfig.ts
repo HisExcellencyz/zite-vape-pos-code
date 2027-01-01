@@ -1,6 +1,6 @@
 // Shared (browser + server) shape of the Fruit POS settings, roles and permission areas.
 
-export const AREAS = ['dashboard', 'pos', 'inventory', 'purchases', 'stocktake', 'customers', 'sales', 'daily', 'spoilage', 'deliveries', 'reports', 'settings', 'users', 'archive'] as const;
+export const AREAS = ['dashboard', 'pos', 'inventory', 'purchases', 'stocktake', 'customers', 'suppliers', 'sales', 'daily', 'spoilage', 'deliveries', 'reports', 'settings', 'users', 'archive'] as const;
 export const ACTIONS = ['view', 'create', 'edit', 'delete', 'export'] as const;
 export type Area = typeof AREAS[number];
 export type Action = typeof ACTIONS[number];
@@ -13,8 +13,9 @@ export const AREA_LABELS: Record<Area, string> = {
   purchases: 'Purchase Orders (create = buy, edit = confirm arrivals, receive items and change costs)',
   stocktake: 'Stock Check (create = count and update stock, view = variance reports)',
   customers: 'Customers (incl. debts)',
+  suppliers: 'Suppliers (create = add suppliers and bills, edit = record payments, delete = undo payments)',
   sales: 'Income (sales history)',
-  daily: 'Daily Record (collection, expenses, debts)',
+  daily: 'Expenses and Daily Record (collection, expenses, debts)',
   spoilage: 'Spoilage',
   deliveries: 'Deliveries (riders, fees, commissions on sales)',
   reports: 'Reports (daily PDF downloads)',
@@ -27,9 +28,9 @@ export const AREA_LABELS: Record<Area, string> = {
 export const AREA_GROUPS: { page: string; areas: Area[] }[] = [
   { page: 'Dashboard', areas: ['dashboard', 'reports'] },
   { page: 'POS', areas: ['pos', 'deliveries'] },
-  { page: 'Money', areas: ['daily', 'sales', 'customers'] },
   { page: 'Inventory', areas: ['inventory', 'purchases', 'stocktake', 'spoilage'] },
-
+  { page: 'Finances', areas: ['sales', 'daily'] },
+  { page: 'People', areas: ['customers', 'suppliers'] },
   { page: 'Settings', areas: ['settings', 'users', 'archive'] },
 ];
 
@@ -58,11 +59,12 @@ export function fullPermissions(): PermMatrix {
   return p;
 }
 /** Areas added after roles were first set up follow this older area until the role is saved again. */
-const INHERITS: Partial<Record<Area, Area>> = { purchases: 'inventory', stocktake: 'inventory', daily: 'sales' };
+const INHERITS: Partial<Record<Area, Area>> = { purchases: 'inventory', stocktake: 'inventory', daily: 'sales', suppliers: 'purchases' };
 export function normalizePerms(raw?: PermMatrix): PermMatrix {
   const p: PermMatrix = {};
+  const source = (a: Area): Record<string, boolean> | undefined => raw?.[a] ?? (INHERITS[a] ? source(INHERITS[a]!) : undefined);
   AREAS.forEach(a => {
-    const from = raw?.[a] ?? raw?.[INHERITS[a] ?? ''];
+    const from = source(a);
     p[a] = {};
     ACTIONS.forEach(ac => { p[a][ac] = from?.[ac] === true; });
   });

@@ -5,6 +5,7 @@ export {
   ShoppingCart as PosIcon,
   Package as InventoryIcon,
   Truck as PurchasesIcon,
+  Truck as SuppliersIcon,
   ClipboardCheck as StockTakeIcon,
   Wallet as MoneyIcon,
   NotebookPen as DailyIcon,

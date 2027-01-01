@@ -17,13 +17,15 @@ export const createPurchase = signedInFn({
     })),
     paymentType: z.enum(['cash', 'deposit']),
     notes: z.string().optional(),
+    courierFee: z.number().min(0).optional(),
     branchId: z.string().optional(),
     expenseTypeId: z.string().optional(),
     fromPettyCash: z.boolean().optional(),
   }))
   .handler(async ({ data: input, context }): Promise<any> => {
     await assertCan(context.user.id, ['expenses', 'purchases'], 'create');
-    const total = input.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+    const courierFee = input.courierFee || 0;
+    const total = input.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0) + courierFee;
 
     // If paying from deposit, check balance
     if (input.paymentType === 'deposit') {
@@ -45,6 +47,7 @@ export const createPurchase = signedInFn({
         supplier: input.supplierId || null,
         branch: input.branchId || null,
         total,
+        courierFee,
         paymentType: input.paymentType === 'deposit' ? 'From Deposit' : 'Cash',
         notes: input.notes || null,
         expenseType: input.expenseTypeId || null,

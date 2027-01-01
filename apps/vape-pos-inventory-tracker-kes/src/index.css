@@ -487,7 +487,7 @@
 :root { --sec-l: 30 64% 32%; --sec-d: 38 58% 64%; --soft-l: 38 59% 88%; --soft-d: 32 26% 19%; }
 [data-page='dashboard'] { --sec-l: 30 64% 32%; --sec-d: 38 58% 64%; --soft-l: 38 59% 88%; --soft-d: 32 26% 19%; }
 [data-page='pos'] { --sec-l: 344 49% 34%; --sec-d: 347 53% 76%; --soft-l: 345 52% 93%; --soft-d: 344 25% 21%; }
-[data-page='money'] { --sec-l: 158 44% 25%; --sec-d: 152 34% 58%; --soft-l: 152 33% 88%; --soft-d: 156 23% 17%; }
+[data-page='finances'] { --sec-l: 158 44% 25%; --sec-d: 152 34% 58%; --soft-l: 152 33% 88%; --soft-d: 156 23% 17%; }
 [data-page='inventory'] { --sec-l: 16 57% 37%; --sec-d: 20 58% 71%; --soft-l: 20 59% 91%; --soft-d: 18 27% 20%; }
 [data-page='people'] { --sec-l: 206 57% 33%; --sec-d: 201 55% 72%; --soft-l: 202 55% 91%; --soft-d: 206 27% 21%; }
 [data-page='settings'] { --sec-l: 318 39% 33%; --sec-d: 320 46% 76%; --soft-l: 320 39% 93%; --soft-d: 318 20% 21%; }
@@ -567,9 +567,9 @@ button:is(.text-primary, .text-accent):not([class~='bg-primary']):not([class~='b
 
 /* The side panel's spacing grows with the window's height, so it is roomy on normal screens and
    the last option (Tutorial) still shows without scrolling on short ones. */
-.panel-nav a { padding-block: clamp(0.3rem, calc(3.2vh - 0.75rem), 0.8rem) !important; }
-.panel-nav > * > * + * { margin-top: clamp(0.125rem, calc(1.6vh - 0.45rem), 0.5rem) !important; }
-.panel-nav > * + * { margin-top: clamp(0.4rem, calc(6vh - 1.5rem), 1.75rem) !important; }
+.panel-nav a { padding-block: clamp(0.25rem, calc(2.2vh - 0.7rem), 0.8rem) !important; }
+.panel-nav > * > * + * { margin-top: clamp(0.1rem, calc(1.2vh - 0.4rem), 0.5rem) !important; }
+.panel-nav > * + * { margin-top: clamp(0.3rem, calc(4vh - 1.2rem), 1.75rem) !important; }
 .panel-logo { height: clamp(2.75rem, calc(16vh - 3.1rem), 7rem) !important; }
 
 /* Phones: long content wraps or scrolls inside a pop-up instead of running off its right edge. */

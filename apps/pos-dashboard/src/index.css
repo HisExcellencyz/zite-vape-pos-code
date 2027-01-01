@@ -151,7 +151,7 @@
 :root { --sec-l: 152 46% 28%; --sec-d: 142 37% 59%; --soft-l: 110 34% 88%; --soft-d: 152 22% 19%; }
 [data-page='dashboard'] { --sec-l: 152 46% 28%; --sec-d: 142 37% 59%; --soft-l: 110 34% 88%; --soft-d: 152 22% 19%; }
 [data-page='pos'] { --sec-l: 96 49% 25%; --sec-d: 86 41% 61%; --soft-l: 84 40% 87%; --soft-d: 92 22% 18%; }
-[data-page='money'] { --sec-l: 204 60% 34%; --sec-d: 199 55% 70%; --soft-l: 200 52% 90%; --soft-d: 202 29% 20%; }
+[data-page='finances'] { --sec-l: 204 60% 34%; --sec-d: 199 55% 70%; --soft-l: 200 52% 90%; --soft-d: 202 29% 20%; }
 [data-page='inventory'] { --sec-l: 20 61% 38%; --sec-d: 32 59% 65%; --soft-l: 36 62% 88%; --soft-d: 28 27% 19%; }
 [data-page='people'] { --sec-l: 342 49% 41%; --sec-d: 342 54% 76%; --soft-l: 345 55% 93%; --soft-d: 342 22% 21%; }
 [data-page='settings'] { --sec-l: 172 54% 25%; --sec-d: 166 37% 59%; --soft-l: 162 33% 87%; --soft-d: 170 25% 17%; }
@@ -221,9 +221,9 @@ html.zite-badge main { padding-bottom: 10rem; }
 
 /* The side panel's spacing grows with the window's height, so it is roomy on normal screens and
    the last option (Tutorial) still shows without scrolling on short ones. */
-.panel-nav a { padding-block: clamp(0.3rem, calc(3.2vh - 0.75rem), 0.8rem) !important; }
-.panel-nav > * > * + * { margin-top: clamp(0.125rem, calc(1.6vh - 0.45rem), 0.5rem) !important; }
-.panel-nav > * + * { margin-top: clamp(0.4rem, calc(6vh - 1.5rem), 1.75rem) !important; }
+.panel-nav a { padding-block: clamp(0.25rem, calc(2.2vh - 0.7rem), 0.8rem) !important; }
+.panel-nav > * > * + * { margin-top: clamp(0.1rem, calc(1.2vh - 0.4rem), 0.5rem) !important; }
+.panel-nav > * + * { margin-top: clamp(0.3rem, calc(4vh - 1.2rem), 1.75rem) !important; }
 .panel-logo { height: clamp(2.75rem, calc(16vh - 3.1rem), 6rem) !important; }
 
 /* Phones: long content wraps or scrolls inside a pop-up instead of running off its right edge. */

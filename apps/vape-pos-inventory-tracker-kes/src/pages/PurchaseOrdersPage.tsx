@@ -54,6 +54,7 @@ interface PurchaseOrder {
   expectedDeliveryDate?: string;
   status?: string;
   totalAmount?: number;
+  courierFee?: number;
   notes?: string;
   itemsJson?: string;
 }
@@ -89,6 +90,7 @@ export default function PurchaseOrdersPage() {
   const [orderDate, setOrderDate] = useState<Date | undefined>(new Date());
   const [expectedDate, setExpectedDate] = useState<Date | undefined>(undefined);
   const [notes, setNotes] = useState('');
+  const [courier, setCourier] = useState('');
   const [items, setItems] = useState<LPOItem[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -149,7 +151,7 @@ export default function PurchaseOrdersPage() {
 
   const openNewForm = () => {
     setEditId(undefined); setSupplierId(''); setOrderDate(new Date());
-    setExpectedDate(undefined); setNotes(''); setItems([]); setShowForm(true);
+    setExpectedDate(undefined); setNotes(''); setCourier(''); setItems([]); setShowForm(true);
   };
 
   const openEditForm = (o: PurchaseOrder) => {
@@ -158,6 +160,7 @@ export default function PurchaseOrdersPage() {
     setOrderDate(o.orderDate ? new Date(o.orderDate) : new Date());
     setExpectedDate(o.expectedDeliveryDate ? new Date(o.expectedDeliveryDate) : undefined);
     setNotes(o.notes || '');
+    setCourier(o.courierFee ? String(o.courierFee) : '');
     try { setItems(JSON.parse(o.itemsJson || '[]')); } catch { setItems([]); }
     setShowForm(true);
   };
@@ -174,7 +177,8 @@ export default function PurchaseOrdersPage() {
     });
   };
 
-  const itemsTotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const courierFee = Math.max(0, Number(courier) || 0);
+  const itemsTotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0) + courierFee;
 
   const handleSave = async () => {
     if (!supplierId) return toast.error('Select a supplier');
@@ -188,6 +192,7 @@ export default function PurchaseOrdersPage() {
         orderDate: orderDate ? format(orderDate, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'),
         expectedDeliveryDate: expectedDate ? format(expectedDate, 'yyyy-MM-dd') : undefined,
         notes: notes || undefined,
+        courierFee,
         items,
       } });
       toast.success(editId ? 'LPO updated' : 'LPO created');
@@ -390,7 +395,7 @@ export default function PurchaseOrdersPage() {
         template="lpos"
         description={<>
           One row per product (SKU). Rows sharing the same <span className="font-medium text-foreground">LPO Number</span> become one LPO.
-          Columns: <span className="font-medium text-foreground">LPO Number, Supplier Name, Order Date, Expected Delivery Date, Status, Product SKU, Quantity, Unit Price, Notes</span>.
+          Columns: <span className="font-medium text-foreground">LPO Number, Supplier Name, Order Date, Expected Delivery Date, Status, Product SKU, Quantity, Unit Price, Courier Fee, Notes</span>.
           <br />Dates can be in the past (YYYY-MM-DD or DD/MM/YYYY). Status: Draft, Sent, Partially Verified, Verified or Cancelled. Imported LPOs are recorded as history only — they do not change stock or create purchases. Existing LPO numbers are skipped.
         </>}
         onImport={runImport}
@@ -453,12 +458,17 @@ export default function PurchaseOrdersPage() {
             )}
             </FormSection>
 
-            <Field label="Notes">
-              <Input value={notes} onChange={e => setNotes(e.target.value)} placeholder="Optional" />
-            </Field>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Field label="Courier Fee">
+                <Input type="number" min={0} inputMode="decimal" aria-label="Courier fee" value={courier} onChange={e => setCourier(e.target.value)} placeholder="Optional" />
+              </Field>
+              <div className="sm:col-span-2"><Field label="Notes">
+                <Input value={notes} onChange={e => setNotes(e.target.value)} placeholder="Optional" />
+              </Field></div>
+            </div>
           </div>
           <DialogFooter className="items-center">
-            <span className="sm:mr-auto text-lg font-bold text-primary">Total {fmt(itemsTotal)}</span>
+            <span className="sm:mr-auto text-lg font-bold text-primary">Total {fmt(itemsTotal)}{courierFee > 0 && <span className="block text-xs font-normal text-muted-foreground">with courier {fmt(courierFee)}</span>}</span>
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
             <SubmitButton onClick={handleSave} busy={saving} disabled={!supplierId || items.length === 0}>{editId ? 'Save LPO' : 'Create LPO'}</SubmitButton>
           </DialogFooter>
@@ -495,6 +505,7 @@ export default function PurchaseOrdersPage() {
               </div>
             ))}
           </div>
+          {!!showVerify?.courierFee && <p className="text-sm text-muted-foreground">Courier fee of {fmt(showVerify.courierFee)} is added to the purchase when every SKU is verified.</p>}
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowVerify(null)}>Cancel</Button>
             <SubmitButton onClick={handleVerify} busy={verifying} disabled={!verifyItems.some(it => it.verified)}>Confirm Verification</SubmitButton>
@@ -534,6 +545,7 @@ export default function PurchaseOrdersPage() {
                           <td className="p-2 text-center">{item.verified ? `✓ ${item.verifiedQty}` : '-'}</td>
                         </tr>
                       ))}
+                      {!!showDetail.courierFee && <tr className="border-t border-border"><td className="p-2" colSpan={3}>Courier fee</td><td className="p-2 text-right">{fmt(showDetail.courierFee)}</td><td /></tr>}
                     </tbody>
                   </table>
                 </div>

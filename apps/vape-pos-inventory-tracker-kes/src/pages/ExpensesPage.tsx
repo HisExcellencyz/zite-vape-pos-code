@@ -38,7 +38,7 @@ import { SearchInput, matchesQuery } from '@project/components/search';
 import { PageHeader } from '../components/PageFrame';
 
 interface Expense { id: string; expenseNumber?: number; expenseDate?: string; description?: string; amount?: number; notes?: string; }
-interface Purchase { id: string; purchaseNumber?: number; purchaseDate?: string; total?: number; paymentType?: string; notes?: string; }
+interface Purchase { id: string; purchaseNumber?: number; purchaseDate?: string; total?: number; courierFee?: number; paymentType?: string; notes?: string; }
 interface Product { id: string; productName?: string; sku?: string; costPrice?: number; }
 interface Supplier { id: string; supplierName?: string; depositBalance?: number; }
 interface CartItem { product: Product; quantity: number; unitPrice: number; }
@@ -95,6 +95,7 @@ export default function ExpensesPage() {
   const [selectedSupplier, setSelectedSupplier] = useState('');
   const [paymentType, setPaymentType] = useState<'cash' | 'deposit'>('cash');
   const [pNotes, setPNotes] = useState('');
+  const [pCourier, setPCourier] = useState('');
   const [productSearch, setProductSearch] = useState('');
   const [savingPurchase, setSavingPurchase] = useState(false);
 
@@ -205,7 +206,8 @@ export default function ExpensesPage() {
     }
   };
 
-  const cartTotal = cart.reduce((sum, c) => sum + c.unitPrice * c.quantity, 0);
+  const courierFee = Math.max(0, Number(pCourier) || 0);
+  const cartTotal = cart.reduce((sum, c) => sum + c.unitPrice * c.quantity, 0) + courierFee;
   const selectedSup = suppliers.find(s => s.id === selectedSupplier);
 
   const handleSavePurchase = async () => {
@@ -217,13 +219,14 @@ export default function ExpensesPage() {
         items: cart.map(c => ({ productId: c.product.id, quantity: c.quantity, unitPrice: c.unitPrice })),
         paymentType,
         notes: pNotes || undefined,
+        courierFee,
         branchId: currentBranch?.id,
         expenseTypeId: pType || undefined,
         fromPettyCash: pPetty || undefined,
       } });
       toast.success('Purchase recorded');
       setShowPurchaseForm(false);
-      setCart([]); setSelectedSupplier(''); setPaymentType('cash'); setPNotes(''); setPType(''); setPPetty(false);
+      setCart([]); setSelectedSupplier(''); setPaymentType('cash'); setPNotes(''); setPCourier(''); setPType(''); setPPetty(false);
       load();
     } catch (e: any) {
       toast.error(e.message || 'Failed');
@@ -361,7 +364,7 @@ export default function ExpensesPage() {
                       <td className="p-3 font-mono text-xs text-muted-foreground">#{p.purchaseNumber}</td>
                       <td className="p-3 text-foreground">{p.purchaseDate ? format(new Date(p.purchaseDate), 'dd MMM yyyy HH:mm') : '-'}</td>
                       <td className="p-3">{paymentBadge(p)}</td>
-                      <td className="p-3 text-right font-semibold text-foreground whitespace-nowrap">{fmt(p.total)}</td>
+                      <td className="p-3 text-right font-semibold text-foreground whitespace-nowrap">{fmt(p.total)}{!!p.courierFee && <span className="block text-xs font-normal text-muted-foreground">courier {fmt(p.courierFee)}</span>}</td>
                       <td className="p-3 text-muted-foreground text-xs break-words whitespace-normal max-w-xs">{p.notes || '-'}</td>
                       {colsP > 0 && <td className="p-3">{rowActions('purchase', p)}</td>}
                     </tr>
@@ -384,7 +387,7 @@ export default function ExpensesPage() {
                   </div>
                   {p.notes && <p className="text-xs text-muted-foreground break-words whitespace-normal">{p.notes}</p>}
                   <div className="border-t border-border pt-2 flex items-center justify-between gap-2">
-                    <span className="text-xs text-muted-foreground">Total</span>
+                    <span className="text-xs text-muted-foreground">Total{!!p.courierFee && <> · courier {fmt(p.courierFee)}</>}</span>
                     <span className="text-lg font-bold text-primary break-words text-right">{fmt(p.total)}</span>
                   </div>
                   {colsP > 0 && <div className="border-t border-border pt-2">{rowActions('purchase', p)}</div>}
@@ -561,7 +564,7 @@ export default function ExpensesPage() {
           {!canBackdate && <> Entries are dated today. Only the Owner and Admin can import backdated or re-dated entries.</>}
         </> : <>
           One row per product (SKU). Rows sharing the same <span className="font-medium text-foreground">Purchase Ref</span> become one purchase.
-          Columns: <span className="font-medium text-foreground">Purchase Ref, Date, Supplier Name, Payment Type, Product SKU, Quantity, Unit Price, Notes</span>.
+          Columns: <span className="font-medium text-foreground">Purchase Ref, Date, Supplier Name, Payment Type, Product SKU, Quantity, Unit Price, Courier Fee, Notes</span>.
           <br />The <span className="font-medium text-foreground">Date</span> can be in the past (YYYY-MM-DD or DD/MM/YYYY). Payment Type is <span className="font-medium text-foreground">Cash</span> or <span className="font-medium text-foreground">From Deposit</span> (deducts the supplier deposit, needs enough balance). Unknown suppliers are created. Refs already imported are skipped.
           {canBackdate
             ? <> To change the date of an existing purchase, add a row with its <span className="font-medium text-foreground">Purchase Number</span> and the new Date.</>
@@ -643,6 +646,9 @@ export default function ExpensesPage() {
 
             <Field label="Type"><TypePicker kind="expense" value={pType} onChange={id => setPType(id)} /></Field>
             <PettyToggle checked={pPetty} onChange={v => { setPPetty(v); if (v) setPaymentType('cash'); }} />
+            <Field label="Courier Fee">
+              <Input type="number" min={0} inputMode="decimal" aria-label="Courier fee" value={pCourier} onChange={e => setPCourier(e.target.value)} placeholder="Optional, added to the total" />
+            </Field>
             <Field label="Notes">
               <Input value={pNotes} onChange={e => setPNotes(e.target.value)} placeholder="Optional" />
             </Field>
