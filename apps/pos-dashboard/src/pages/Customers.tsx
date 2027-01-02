@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { customersQuery } from '../lib/queries';
-import { ActionButton, PageHeader, EmptyState, RowCard, SortChips } from '../components/Common';
+import { ActionButton, PageHeader, EmptyState, RowCard, SortChips, CompFreeze, PhoneFreeze } from '../components/Common';
 import { CustomersIcon } from '../components/AppIcons';
 import CustomerDialog from '../components/CustomerDialog';
 import PaymentDialog from '../components/PaymentDialog';
@@ -66,17 +66,19 @@ export default function Customers() {
             }} />
           <ActionButton icon={Plus} label="Add Customer" short="Add" onClick={() => setAdding(true)} />
         </>} />
+      <CompFreeze>
       <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:gap-2">
-        <div className="relative min-w-[180px] flex-1">
+        <PhoneFreeze kind="search"><div className="relative min-w-[180px] flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input className="pl-9" placeholder="Search name or phone…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
-        </div>
+        </div></PhoneFreeze>
         {['all', '0-7', '8-15', '16-29', '30+'].map((b) => (
           <Button key={b} size="sm" className="shrink-0" variant={aging === b ? 'default' : 'outline'} onClick={() => { navigate({ to: '/customers', search: b === 'all' ? {} : { aging: b } }); setPage(0); }}>
             {b === 'all' ? 'All' : AGING_LABEL[b]}
           </Button>
         ))}
       </div>
+      </CompFreeze>
       <SortChips className="mb-3 md:hidden" sort={sort} onChange={setSort} options={[['customerName', 'Name'], ['outstandingDebt', 'Owes'], ['creditLimit', 'Limit']]} />
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         {!list ? <div className="space-y-2 p-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div> : rows.length === 0 ? (

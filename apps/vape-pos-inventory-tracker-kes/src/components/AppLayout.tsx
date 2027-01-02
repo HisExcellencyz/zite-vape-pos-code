@@ -13,7 +13,7 @@ import {
 import { toast } from 'sonner';
 import { useConfirm } from './DialogKit';
 import { ArchiveIcon, MoreIcon, SettingsIcon, TutorialIcon } from './BarIcons';
-import { PageBar, PageFrame, PhoneTitle } from './PageFrame';
+import { FrozenStrip, PageBar, PageFrame, PhoneTitle } from './PageFrame';
 import { isTab, menuItems, PAGES, pagesFor } from '../lib/pages';
 import { usePermissions } from '../hooks/usePermissions';
 import { useBranch } from '../hooks/useBranch';
@@ -214,6 +214,7 @@ export default function AppLayout({ children, landing }: { children: ReactNode; 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {/* Frozen: the page scrolls under it. */}
         {page && <PageBar page={page} path={path} />}
+        <FrozenStrip />
         <main data-tone={toneFor(path)} className="flex-1 min-w-0 min-h-0 overflow-y-auto">
           <div key={path} className={cn('animate-rise min-h-full', path === '/pos' && 'lg:h-full', landing && 'landing')}>{children}</div>
         </main>

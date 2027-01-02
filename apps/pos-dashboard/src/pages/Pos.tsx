@@ -11,7 +11,7 @@ import { cn } from '@project/components/lib/utils';
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { catalogQuery, customersQuery } from '../lib/queries';
-import { PageHeader, EmptyState } from '../components/Common';
+import { PageHeader, EmptyState, PhoneFreeze } from '../components/Common';
 import { PosIcon } from '../components/AppIcons';
 import ReceiptDialog, { ReceiptData } from '../components/ReceiptDialog';
 import { kes, qty, errMsg, parseQty } from '../lib/format';
@@ -105,10 +105,10 @@ export default function Pos() {
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-4">
           <div className="flex gap-2">
-            <div className="relative min-w-0 flex-1">
+            <PhoneFreeze kind="search"><div className="relative min-w-0 flex-1">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input className="pl-9" placeholder="Search product or SKU" value={search} onChange={(e) => setSearch(e.target.value)} />
-            </div>
+            </div></PhoneFreeze>
             <ViewToggle mode={view} onChange={setView} />
           </div>
           <div className="flex gap-1.5 overflow-x-auto pb-1">

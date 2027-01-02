@@ -25,7 +25,7 @@ import DatabaseSettings from '../components/DatabaseSettings';
 import type { Commission } from '../hooks/useBranch';
 import { usePermissions } from '../hooks/usePermissions';
 import { Field, FormSection, SubmitButton, useConfirm } from '../components/DialogKit';
-import { PageHeader } from '../components/PageFrame';
+import { PageHeader, PhoneFreeze } from '../components/PageFrame';
 
 const defaultIncomes = (): Commission[] => [{ name: 'Delivery Fee', type: 'fixed', value: DEFAULT_DELIVERY_FEE, enabled: true }];
 
@@ -464,7 +464,7 @@ export default function SettingsPage() {
           </p>
 
           {/* Date picker: presets (Today, Yesterday, 7 days, 30 days) or a custom start and end date */}
-          <DateRangeFilter value={range} onChange={setRange} />
+          <PhoneFreeze kind="dates"><DateRangeFilter value={range} onChange={setRange} /></PhoneFreeze>
 
           <div className="grid grid-cols-1 min-[1700px]:grid-cols-2 gap-4">
             {riderCard('threePl', Truck, tcThreePl)}

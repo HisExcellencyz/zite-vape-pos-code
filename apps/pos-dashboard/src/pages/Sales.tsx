@@ -14,7 +14,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@project/component
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { salesQuery } from '../lib/queries';
-import { PageHeader, EmptyState, RowCard } from '../components/Common';
+import { PageHeader, EmptyState, RowCard, CompFreeze, PhoneFreeze } from '../components/Common';
 import { SalesIcon } from '../components/AppIcons';
 import { kes, qty, fmtDateTime, errMsg } from '../lib/format';
 import ImportExport from '../components/ImportExport';
@@ -89,19 +89,23 @@ export default function Sales() {
     <div>
       <PageHeader subtitle={data ? `${data.total} sales` : 'Every completed transaction'}
         actions={<ImportExport entity="Sales" headers={['Receipt Number', 'Sale Date', 'Customer', 'Payment Method', 'Total Amount']} getRows={exportRows} />} />
+      <CompFreeze>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[220px] flex-1">
+        <PhoneFreeze kind="search"><div className="relative min-w-[220px] flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input className="pl-9" placeholder="Search by customer or receipt #" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+        </div></PhoneFreeze>
         <Select value={method} onValueChange={setMethod}>
           <SelectTrigger className="w-full sm:w-44"><SelectValue /></SelectTrigger>
           <SelectContent>{['all', 'Cash', 'Mobile Payment', 'Store Credit'].map((m) => <SelectItem key={m} value={m}>{m === 'all' ? 'All payments' : m}</SelectItem>)}</SelectContent>
         </Select>
+        <PhoneFreeze kind="dates">
         <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><DatePicker value={from} onChange={setFrom} /></div>
         <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><DatePicker value={to} onChange={setTo} /></div>
         {(from || to) && <Button variant="ghost" size="sm" onClick={() => { setFrom(undefined); setTo(undefined); }}>Clear dates</Button>}
+        </PhoneFreeze>
       </div>
+      </CompFreeze>
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         {!data ? <div className="space-y-2 p-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10" />)}</div> : data.sales.length === 0 ? (
           <EmptyState icon={<SalesIcon className="h-8 w-8" />} title="No sales found" text="Completed sales from the POS appear here." />

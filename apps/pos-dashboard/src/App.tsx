@@ -12,7 +12,7 @@ import { usePanel } from './hooks/usePanel';
 import { archiveToSheets } from './functions/archiveToSheets.functions';
 import { useTheme } from './lib/prefs';
 import { ArchiveIcon, BellIcon, MoreIcon, TutorialIcon } from './components/AppIcons';
-import { PageBar, PageFrame, PhoneTitle } from './components/PageFrame';
+import { PageBar, PageFrame, PhoneTitle, FrozenStrip } from './components/PageFrame';
 import { canOpen, isTab, menuItems, PAGES, pagesFor } from './lib/pages';
 
 const usePath = () => useRouterState({ select: (st) => st.location.pathname });
@@ -211,6 +211,7 @@ function Layout() {
           <div ref={head} className="sticky top-0 z-30 shadow-sm">
             <PhoneTop arrivals={arrivals} label={page?.label ?? ''} tab={page && (page.split || page.tabs.length > 1) ? page.tabs.find((t) => isTab(path, t.to))?.label : undefined} />
             {page && <PageBar path={path} page={{ ...page, tabs: page.tabs.map((t) => ({ ...t, count: t.to === '/purchases' ? arrivals : 0 })) }} />}
+            <FrozenStrip />
           </div>
           <MobileBars arrivals={arrivals} />
           <main className="mx-auto max-w-7xl p-3 pb-24 sm:p-4 sm:pb-24 lg:p-6">
@@ -237,12 +238,11 @@ function Guarded() {
   return <Outlet />;
 }
 
-/** The landing screen, while the app opens: the cover picture. Its logo is at the top centre, so that part always shows, on phones too. */
+/** The landing screen, while the app opens: the cover picture at 30%, as on the sign-in page. Its logo is at the top centre, so that part always shows, on phones too. */
 function Landing() {
   return (
     <div className="relative flex min-h-dvh items-end justify-center overflow-hidden pb-[12vh]">
-      <img src={COVER_URL} alt="Sayari Matunda" className="absolute inset-0 h-full w-full object-cover object-top" />
-      <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/60 to-transparent" />
+      <img src={COVER_URL} alt="Sayari Matunda" className="absolute inset-0 h-full w-full object-cover object-top opacity-30" />
       <p className="relative flex items-center gap-3 rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-black shadow-xl"><Loader2 className="h-5 w-5 animate-spin" />Loading...</p>
     </div>
   );

@@ -9,18 +9,19 @@ type Page = { label: string; icon: ComponentType<{ className?: string }>; split?
 /** Computers: 1024 px or wider, or a narrower window used with a mouse. The same rule as .comp-only in index.css. */
 const COMP = '(min-width: 1024px), (min-width: 500px) and (hover: hover) and (pointer: fine)';
 type Slot = HTMLElement | null;
-const Frame = createContext<{ comp: boolean; sub: Slot; setSub: (e: Slot) => void; actions: Slot; setActions: (e: Slot) => void }>({ comp: false, sub: null, setSub: () => {}, actions: null, setActions: () => {} });
+const Frame = createContext<{ comp: boolean; sub: Slot; setSub: (e: Slot) => void; actions: Slot; setActions: (e: Slot) => void; frozen: Slot; setFrozen: (e: Slot) => void }>({ comp: false, sub: null, setSub: () => {}, actions: null, setActions: () => {}, frozen: null, setFrozen: () => {} });
 
 export function PageFrame({ children }: { children: ReactNode }) {
   const [comp, setComp] = useState(() => typeof window !== 'undefined' && window.matchMedia(COMP).matches);
   const [sub, setSub] = useState<Slot>(null);
   const [actions, setActions] = useState<Slot>(null);
+  const [frozen, setFrozen] = useState<Slot>(null);
   useEffect(() => {
     const m = window.matchMedia(COMP), on = () => setComp(m.matches);
     on(); m.addEventListener('change', on);
     return () => m.removeEventListener('change', on);
   }, []);
-  return <Frame.Provider value={{ comp, sub, setSub, actions, setActions }}>{children}</Frame.Provider>;
+  return <Frame.Provider value={{ comp, sub, setSub, actions, setActions, frozen, setFrozen }}>{children}</Frame.Provider>;
 }
 
 /** The page's name in the phone's top bar, with the open tab under it. */
@@ -64,6 +65,26 @@ export function PageBar({ page, path }: { page: Page; path: string }) {
       <div ref={setActions} className="ml-auto flex flex-wrap items-center justify-end gap-2" />
     </div>
   );
+}
+
+/** The strip right under the header: whatever must stay in view while the page scrolls. */
+export function FrozenStrip() {
+  const { comp, setFrozen } = useContext(Frame);
+  return <div ref={setFrozen} className={cn('frozen', comp ? 'frozen-comp' : 'frozen-phone')} />;
+}
+
+/** Stays in view on computers: number tiles with their filters. On phones it sits in the page as usual. */
+export function CompFreeze({ children }: { children: ReactNode }) {
+  const f = useContext(Frame);
+  if (!f.comp) return <>{children}</>;
+  return f.frozen ? createPortal(children, f.frozen) : null;
+}
+
+/** Stays in view on phones: the search box, the grid / list button or the dates. On computers it sits where it is written. */
+export function PhoneFreeze({ kind, children }: { kind: 'search' | 'view' | 'dates'; children: ReactNode }) {
+  const f = useContext(Frame);
+  if (f.comp) return <>{children}</>;
+  return f.frozen ? createPortal(<div className={'pf-' + kind}>{children}</div>, f.frozen) : null;
 }
 
 /** A page's short description and buttons: in the frozen header on computers, at the top of the page on phones. */

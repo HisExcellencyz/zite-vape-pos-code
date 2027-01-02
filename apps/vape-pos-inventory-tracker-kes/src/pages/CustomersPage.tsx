@@ -50,7 +50,7 @@ const fmt = (n?: number) => `KES ${(n || 0).toLocaleString()}`;
 import { useTableControls, TableControls, SortTh, FieldDef } from '../components/TableControls';
 import HistoryDialog, { HistoryTarget, rowTap } from '../components/HistoryDialog';
 import { Field, SubmitButton, DESTRUCTIVE } from '../components/DialogKit';
-import { PageHeader } from '../components/PageFrame';
+import { PageHeader, CompFreeze } from '../components/PageFrame';
 
 const FIELDS: FieldDef<Customer>[] = [{ key: 'customerName', label: 'Name' }, { key: 'phoneNumber', label: 'Phone' }, { key: 'email', label: 'Email' }, { key: 'address', label: 'Address' }, { key: 'notes', label: 'Notes' }, { key: 'orderCount', label: 'Orders' }, { key: 'totalSpent', label: 'Total Spent' }];
 
@@ -239,7 +239,6 @@ export default function CustomersPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 py-4 space-y-4 bg-background/95 backdrop-blur border-b border-border">
       <PageHeader subtitle={<>{customers.length} customers</>} actions={<>
           <ViewToggle value={viewMode} onChange={setViewMode} />
           {selectedIds.size > 0 && can('customers', 'delete') && (
@@ -266,8 +265,7 @@ export default function CustomersPage() {
           {can('customers', 'create') && <Button size="sm" onClick={openNew}><Plus className="w-4 h-4 mr-1" /> Add Customer</Button>}
       </>} />
 
-      <TableControls c={tc} />
-      </div>
+      <CompFreeze><TableControls c={tc} freeze /></CompFreeze>
 
       {viewMode === 'list' ? (
         <Card className="bg-card border-border">

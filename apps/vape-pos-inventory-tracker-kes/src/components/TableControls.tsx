@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowDownAZ, ArrowUpAZ } from 'lucide-react';
 import { SearchInput, matchesQuery } from '@project/components/search';
+import { PhoneFreeze } from './PageFrame';
 
 export type FieldDef<T> = { key: string; label: string; get?: (row: T) => unknown };
 
@@ -40,10 +41,12 @@ export function useTableControls<T>(rows: T[], fields: FieldDef<T>[]) {
 
 const sel = 'h-9 rounded-md border border-input bg-background px-2 text-xs text-foreground';
 
-export function TableControls<T>({ c }: { c: ReturnType<typeof useTableControls<T>> }) {
+/** freeze: on phones the search box stays in view. For a page's own list, not for one inside a card or a pop-up. */
+export function TableControls<T>({ c, freeze }: { c: ReturnType<typeof useTableControls<T>>; freeze?: boolean }) {
+  const search = <SearchInput value={c.q} onChange={c.setQ} placeholder={c.field === 'all' ? 'Search all fields…' : `Search ${c.fields.find(f => f.key === c.field)?.label || ''}…`} className="w-80 max-w-full" />;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <SearchInput value={c.q} onChange={c.setQ} placeholder={c.field === 'all' ? 'Search all fields…' : `Search ${c.fields.find(f => f.key === c.field)?.label || ''}…`} className="w-80 max-w-full" />
+      {freeze ? <PhoneFreeze kind="search">{search}</PhoneFreeze> : search}
       <select value={c.field} onChange={e => c.setField(e.target.value)} className={sel} title="Search field">
         <option value="all">All fields</option>
         {c.fields.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}

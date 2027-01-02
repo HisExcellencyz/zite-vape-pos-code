@@ -1,6 +1,7 @@
 import { LayoutGrid, List } from 'lucide-react';
 import { cn } from '@project/components/lib/utils';
 import { ViewMode } from '../lib/prefs';
+import { PhoneFreeze } from './PageFrame';
 
 export default function ViewToggle({ mode, onChange }: { mode: ViewMode; onChange: (m: ViewMode) => void }) {
   const btn = (m: ViewMode, Icon: typeof List, label: string) => (
@@ -10,7 +11,7 @@ export default function ViewToggle({ mode, onChange }: { mode: ViewMode; onChang
       <Icon className="h-4 w-4" />
     </button>
   );
-  return <div className="flex rounded-lg border bg-card p-0.5">{btn('grid', LayoutGrid, 'Grid view')}{btn('list', List, 'List view')}</div>;
+  return <PhoneFreeze kind="view"><div className="flex rounded-lg border bg-card p-0.5">{btn('grid', LayoutGrid, 'Grid view')}{btn('list', List, 'List view')}</div></PhoneFreeze>;
 }
 
 export function ProductThumb({ url, name, className }: { url?: string; name: string; className?: string }) {

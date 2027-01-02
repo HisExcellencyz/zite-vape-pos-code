@@ -21,7 +21,7 @@ import { buildCategoryTree, flattenCategories } from '../components/CategoryRibb
 import { usePermissions } from '../hooks/usePermissions';
 import { Field, SubmitButton, DESTRUCTIVE } from '../components/DialogKit';
 import { SearchInput, matchesQuery } from '@project/components/search';
-import { PageHeader } from '../components/PageFrame';
+import { PageHeader, CompFreeze, PhoneFreeze } from '../components/PageFrame';
 
 interface Category {
   id: string;
@@ -260,7 +260,7 @@ export default function CategoriesPage() {
           </>}
       </>} />
 
-      <SearchInput placeholder="Search categories and subcategories..." value={search} onChange={setSearch} className="max-w-sm" />
+      <CompFreeze><PhoneFreeze kind="search"><SearchInput placeholder="Search categories and subcategories..." value={search} onChange={setSearch} className="max-w-sm" /></PhoneFreeze></CompFreeze>
 
       {filtered.length > 0 && viewMode === 'grid' && (
         <label className="flex items-center gap-2 text-xs text-muted-foreground select-none w-fit cursor-pointer">

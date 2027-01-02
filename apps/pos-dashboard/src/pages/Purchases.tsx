@@ -9,7 +9,7 @@ import { Skeleton } from '@project/components/ui/skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@project/components/ui/alert-dialog';
 import { cn } from '@project/components/lib/utils';
 import { cancelPurchase, type PurchaseRow } from '../functions/purchases.functions';
-import { ActionButton, bySort, EmptyState, PageHeader, SortChips, StatCard, type Sort } from '../components/Common';
+import { ActionButton, bySort, EmptyState, PageHeader, SortChips, StatCard, type Sort, CompFreeze, PhoneFreeze } from '../components/Common';
 import { BellIcon, PurchasesIcon, ValueIcon } from '../components/AppIcons';
 import ArrivalDialog from '../components/ArrivalDialog';
 import CostEditor from '../components/CostEditor';
@@ -62,13 +62,15 @@ export default function Purchases() {
           {can('purchases', 'create') && <ActionButton icon={Plus} label="New Order" short="New" onClick={() => setAdding(true)} />}
         </>} />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <CompFreeze>
+      <div className="tiles mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
         {list ? (<>
           <StatCard icon={BellIcon} tone={forMe.length && canConfirm ? 'primary' : 'default'} label="For you to confirm" value={canConfirm ? String(forMe.length) : '0'} hint={forMe.length && canConfirm ? 'Check the goods, then tap What arrived?' : 'Nothing is waiting for you'} />
           <StatCard icon={PurchasesIcon} label="On the way" value={String(open.length)} hint={`${open.filter((p) => p.mine).length} made by you`} />
           <StatCard icon={ValueIcon} label="Value on the way" value={kes(open.reduce((a, p) => a + p.items.filter((i) => i.status === 'Ordered').reduce((b, i) => b + i.ordered * i.unitCost, 0), 0))} />
         </>) : [0, 1, 2].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
       </div>
+      </CompFreeze>
 
       {canConfirm && notify === 'default' && (
         <button className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-dashed bg-card p-3 text-left text-sm" onClick={() => Notification.requestPermission().then(setNotify)}>
@@ -76,11 +78,13 @@ export default function Purchases() {
         </button>
       )}
 
+      <CompFreeze>
       <div className="mb-2 flex gap-2">
-        <div className="relative flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="h-10 pl-9" placeholder="Search supplier, product, #" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <PhoneFreeze kind="search"><div className="relative flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="h-10 pl-9" placeholder="Search supplier, product, #" value={search} onChange={(e) => setSearch(e.target.value)} /></div></PhoneFreeze>
         <Button className="h-10" variant={show === 'open' ? 'default' : 'outline'} onClick={() => setShow('open')}>Open</Button>
         <Button className="h-10" variant={show === 'all' ? 'default' : 'outline'} onClick={() => setShow('all')}>All</Button>
       </div>
+      </CompFreeze>
       <SortChips className="mb-3" sort={sort} onChange={setSort} options={[['date', 'Date'], ['supplierName', 'Supplier'], ['totalCost', 'Cost'], ['createdBy', 'Made by']]} />
 
       {!list ? <Skeleton className="h-40 rounded-2xl" /> : rows.length === 0 ? (

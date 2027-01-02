@@ -12,7 +12,7 @@ import { cn } from '@project/components/lib/utils';
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { catalogQuery } from '../lib/queries';
-import { ActionButton, PageHeader, EmptyState, RowCard, SortChips } from '../components/Common';
+import { ActionButton, PageHeader, EmptyState, RowCard, SortChips, CompFreeze, PhoneFreeze } from '../components/Common';
 import { InventoryIcon } from '../components/AppIcons';
 import { inUnits } from '../lib/units';
 import ProductDialog from '../components/ProductDialog';
@@ -92,14 +92,16 @@ export default function Inventory() {
           
           <ActionButton icon={Plus} label="Add Product" short="Add" onClick={() => setAdding(true)} />
         </>} />
+      <CompFreeze>
       <div className="mb-3 flex gap-2">
-        <div className="relative min-w-0 flex-1">
+        <PhoneFreeze kind="search"><div className="relative min-w-0 flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input className="pl-9" placeholder="Search products…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
-        </div>
+        </div></PhoneFreeze>
         <ActionButton icon={AlertTriangle} label="Low stock only" short="Low stock" aria-pressed={lowOnly} variant={lowOnly ? 'default' : 'outline'} onClick={() => { setLowOnly(!lowOnly); setPage(0); }} />
         <ViewToggle mode={view} onChange={setView} />
       </div>
+      </CompFreeze>
       <SortChips className={cn('mb-3', view === 'list' && 'md:hidden')} sort={sort} onChange={setSort} options={[['productName', 'Name'], ['currentStock', 'Stock'], ['costPrice', 'Cost'], ['category', 'Category']]} />
       {view === 'grid' && products && rows.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">

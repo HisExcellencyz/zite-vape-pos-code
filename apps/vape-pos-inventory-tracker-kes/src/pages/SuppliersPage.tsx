@@ -66,7 +66,7 @@ interface CostProduct { id: string; productName?: string; sku?: string; costPric
 import { useTableControls, TableControls, SortTh, FieldDef } from '../components/TableControls';
 import HistoryDialog, { HistoryTarget, rowTap } from '../components/HistoryDialog';
 import { Field, SubmitButton, DESTRUCTIVE, useConfirm } from '../components/DialogKit';
-import { PageHeader } from '../components/PageFrame';
+import { PageHeader, CompFreeze } from '../components/PageFrame';
 
 const FIELDS: FieldDef<Supplier>[] = [{ key: 'supplierName', label: 'Name' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }, { key: 'address', label: 'Address' }, { key: 'depositBalance', label: 'Deposit Balance' }, { key: 'billsPending', label: 'Bills Pending' }];
 
@@ -408,7 +408,6 @@ export default function SuppliersPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 py-4 space-y-4 bg-background/95 backdrop-blur border-b border-border">
       <PageHeader subtitle={<>{suppliers.length} suppliers</>} actions={<>
           <ViewToggle value={viewMode} onChange={setViewMode} />
           {selectedIds.size > 0 && can('suppliers', 'delete') && (
@@ -435,8 +434,7 @@ export default function SuppliersPage() {
           {can('suppliers', 'create') && <Button size="sm" onClick={openNew}><Plus className="w-4 h-4 mr-1" /> Add Supplier</Button>}
       </>} />
 
-      <TableControls c={tc} />
-      </div>
+      <CompFreeze><TableControls c={tc} freeze /></CompFreeze>
 
       {viewMode === 'list' ? (
         <Card className="bg-card border-border">

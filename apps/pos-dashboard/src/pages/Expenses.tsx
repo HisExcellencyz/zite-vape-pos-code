@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@project/components/ui/button';
 import { Skeleton } from '@project/components/ui/skeleton';
 import type { DailyRow } from '../functions/dailyRecords.functions';
-import { ActionButton, EmptyState, PageHeader, StatCard } from '../components/Common';
+import { ActionButton, EmptyState, PageHeader, StatCard, CompFreeze, PhoneFreeze } from '../components/Common';
 import { DailyIcon, ExpensesIcon, RevenueIcon, ValueIcon } from '../components/AppIcons';
 import DailyDialog from '../components/DailyDialog';
 import ImportExport from '../components/ImportExport';
@@ -58,11 +58,14 @@ export default function Expenses() {
           {can('daily', 'create') && <ActionButton icon={Plus} label="Add Expenses" short="Add" onClick={() => edit(null)} />}
         </>} />
 
+      <CompFreeze><PhoneFreeze kind="dates">
       <div className="mb-4 flex flex-wrap gap-2">
         {RANGES.map(([label], i) => <Button key={label} size="sm" variant={range === i ? 'default' : 'outline'} onClick={() => setRange(i)}>{label}</Button>)}
       </div>
+      </PhoneFreeze></CompFreeze>
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <CompFreeze>
+      <div className="tiles mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {all ? (<>
           <StatCard icon={ExpensesIcon} tone="primary" label="Expenses" value={kes(spent)} hint={`${rows.length} day${rows.length === 1 ? '' : 's'} with expenses`} />
           <StatCard icon={ValueIcon} label="Average a day" value={kes(rows.length ? spent / rows.length : 0)} />
@@ -70,6 +73,7 @@ export default function Expenses() {
           <StatCard icon={RevenueIcon} label="Share of collection" value={collected ? pct((spent / collected) * 100) : '—'} hint={`Collection ${kes(collected)}`} />
         </>) : [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
       </div>
+      </CompFreeze>
 
       {!all ? <Skeleton className="h-40 rounded-2xl" /> : !rows.length ? (
         <div className="rounded-2xl border bg-card"><EmptyState icon={<ExpensesIcon className="h-8 w-8" />} title="No expenses in these days" text="Record a day and type what was spent. It shows here and in the Daily Record." /></div>

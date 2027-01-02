@@ -9,7 +9,7 @@ export interface Tile { label: string; value: string; sub?: string }
  */
 export default function SummaryTiles({ items }: { items: Tile[]; small?: boolean }) {
   return (
-    <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))]">
+    <div className="tiles grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))]">
       {items.map((it, i) => (
         <div key={it.label} className={i === 0 ? 'stat-tile tile tile-cellar' : `stat-tile tile tile-bright ${COLOURS[(i - 1) % 4]}`}>
           <p className="stat-label">{it.label}</p>

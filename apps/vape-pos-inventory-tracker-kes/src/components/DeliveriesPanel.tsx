@@ -1,3 +1,4 @@
+import { PhoneFreeze } from './PageFrame';
 import { useEffect, useMemo, useState } from 'react';
 import { getSales } from '../functions/getSales.functions';
 import { getCustomers } from '../functions/getCustomers.functions';
@@ -231,7 +232,7 @@ export default function DeliveriesPanel() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <DateRangeFilter value={range} onChange={setRange} />
+        <PhoneFreeze kind="dates"><DateRangeFilter value={range} onChange={setRange} /></PhoneFreeze>
         <div className="flex rounded-md border border-border p-0.5">
           {(['orders', 'revenue'] as HeatMetric[]).map(m => (
             <button

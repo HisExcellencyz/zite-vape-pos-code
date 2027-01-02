@@ -13,7 +13,7 @@ import { downloadVariance } from '../functions/downloadVariance.functions';
 import type { PurchaseRow } from '../functions/purchases.functions';
 import { saveStockTake, type StockTakeRow } from '../functions/stockTake.functions';
 import ArrivalDialog from '../components/ArrivalDialog';
-import { ActionButton, bySort, EmptyState, PageHeader, SortChips, StatCard, type Sort } from '../components/Common';
+import { ActionButton, bySort, EmptyState, PageHeader, SortChips, StatCard, type Sort, CompFreeze, PhoneFreeze } from '../components/Common';
 import { CustomersIcon, InventoryIcon, StockTakeIcon, ValueIcon } from '../components/AppIcons';
 import ImportExport from '../components/ImportExport';
 import PurchaseDialog from '../components/PurchaseDialog';
@@ -115,7 +115,8 @@ export default function StockTake() {
           {can('stocktake', 'create') && !counting && <ActionButton icon={ClipboardCheck} label="Start Counting" short="Count" onClick={() => setCounting(true)} />}
         </>} />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <CompFreeze>
+      <div className="tiles mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {products && takes ? (<>
           <StatCard icon={ValueIcon} tone="primary" label="Stock value" value={kes(total)} hint="Every batch at its own cost" />
           <StatCard icon={StockTakeIcon} tone={due ? 'accent' : 'default'} label="Last check" value={days === null ? 'Never' : days === 0 ? 'Today' : `${days} day${days === 1 ? '' : 's'} ago`} hint={due ? 'Time to count again' : `Next due in ${DUE_DAYS - days!} day${DUE_DAYS - days! === 1 ? '' : 's'}`} />
@@ -123,8 +124,9 @@ export default function StockTake() {
           <StatCard icon={CustomersIcon} tone={last && last.difference < 0 ? 'danger' : 'default'} label="Last variance" value={last ? signed(last.difference) : '—'} hint={last ? `Counted by ${last.countedBy}` : undefined} />
         </>) : [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
       </div>
+      </CompFreeze>
 
-      <div className="relative mb-2"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="h-10 pl-9" placeholder="Search products…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <CompFreeze><PhoneFreeze kind="search"><div className="relative mb-2"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="h-10 pl-9" placeholder="Search products…" value={search} onChange={(e) => setSearch(e.target.value)} /></div></PhoneFreeze></CompFreeze>
       <SortChips className="mb-3" sort={sort} onChange={setSort} options={[['productName', 'Name'], ['value', 'Value'], ['currentStock', 'Stock']]} />
       {counting && <p className="mb-3 rounded-2xl bg-secondary p-3 text-sm text-secondary-foreground">Type what you count for each product, in any of its units. Skip a product to leave it as it is. Where batches cost different amounts, check how much of each is left: the oldest is assumed to have sold first.</p>}
 

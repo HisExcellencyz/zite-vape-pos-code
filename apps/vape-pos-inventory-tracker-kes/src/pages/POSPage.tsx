@@ -41,7 +41,7 @@ import { parseCoordinates, geocode } from '../lib/geocode';
 import { Rider, RiderType, Riders, RIDER_LABELS, DEFAULT_DELIVERY_FEE, DEFAULT_RIDER_FEE, loadRiders, riderFeeFor } from '../lib/delivery';
 import { Field, SubmitButton, useConfirm } from '../components/DialogKit';
 import { SearchInput, matchesQuery, phoneDigits } from '@project/components/search';
-import { PageHeader } from '../components/PageFrame';
+import { PageHeader, PhoneFreeze } from '../components/PageFrame';
 
 interface Product {
   id: string;
@@ -924,8 +924,9 @@ export default function POSPage() {
           </Button>
         </>} />
 
-        <div className="mb-3 space-y-2">
-          <DateRangeFilter value={range} onChange={setRange} />
+        {/* Wide screens: only the products below scroll. Narrow computer windows: see .pos-top in index.css. */}
+        <div className="pos-top mb-3 space-y-2">
+          <PhoneFreeze kind="dates"><DateRangeFilter value={range} onChange={setRange} /></PhoneFreeze>
           <SummaryTiles small items={categoryFilter ? (() => {
             // A category is picked on the ribbon: figures for that category only.
             const inCat = products.filter(p => matchesCategory(categoryFilter, productCategoryId(p), categories));
@@ -950,9 +951,8 @@ export default function POSPage() {
             ];
           })()} />
           <CategoryRibbon categories={categories} selected={categoryFilter} onSelect={setCategoryFilter} />
+          <PhoneFreeze kind="search"><SearchInput placeholder="Search products by name or SKU..." value={search} onChange={setSearch} /></PhoneFreeze>
         </div>
-
-        <SearchInput placeholder="Search products by name or SKU..." value={search} onChange={setSearch} className="mb-4" />
 
         <div className="flex-1 overflow-y-auto">
           {catalogView === 'grid' ? (

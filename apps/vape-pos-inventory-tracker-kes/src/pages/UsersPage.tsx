@@ -23,7 +23,7 @@ import ViewToggle, { useViewMode } from '../components/ViewToggle';
 import { AREAS, AREA_GROUPS, ACTIONS, AREA_LABELS, Area, Action, PermMatrix, emptyPermissions, fullPermissions, normalizePerms, isAdminRoleName, canBackdateSalesRole } from '../lib/permissionAreas';
 import { Field, SubmitButton, DESTRUCTIVE } from '../components/DialogKit';
 import { SearchInput, matchesQuery } from '@project/components/search';
-import { PageHeader } from '../components/PageFrame';
+import { PageHeader, PhoneFreeze } from '../components/PageFrame';
 
 const emptyPerms = (): PermMatrix => emptyPermissions();
 
@@ -259,7 +259,7 @@ export default function UsersPage() {
 
         <TabsContent value="users" className="space-y-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <SearchInput placeholder="Search users..." value={search} onChange={setSearch} className="flex-1 min-w-[200px] max-w-sm" />
+            <PhoneFreeze kind="search"><SearchInput placeholder="Search users..." value={search} onChange={setSearch} className="flex-1 min-w-[200px] max-w-sm" /></PhoneFreeze>
             <div className="flex gap-2 ml-auto">
               <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={handleExportUsers}>
                 <Download className="w-4 h-4 mr-1" /> Export

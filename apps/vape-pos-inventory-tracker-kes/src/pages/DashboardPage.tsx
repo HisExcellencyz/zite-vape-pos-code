@@ -13,7 +13,7 @@ import { compact } from '../lib/compact';
 import DateRangeFilter from '../components/DateRangeFilter';
 import { cn } from '@project/components/lib/utils';
 import { useBranch } from '../hooks/useBranch';
-import { PageHeader } from '../components/PageFrame';
+import { PageHeader, CompFreeze, PhoneFreeze } from '../components/PageFrame';
 
 const fmt = (n: number) => 'KES ' + n.toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-2))', 'hsl(var(--chart-5))', '#7fb3cf', '#d79aae', '#a3b777'];
@@ -182,7 +182,7 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
   ] : [];
 
   const d = data?.deliveryStats;
-  const dates = <DateRangeFilter value={{ start: startDate, end: endDate }} onChange={r => { setStartDate(r.start); setEndDate(r.end); }} />;
+  const dates = <PhoneFreeze kind="dates"><DateRangeFilter value={{ start: startDate, end: endDate }} onChange={r => { setStartDate(r.start); setEndDate(r.end); }} /></PhoneFreeze>;
 
   return (
     <div className="p-6 space-y-6">
@@ -194,7 +194,8 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
         </div>
       ) : <PageHeader subtitle={<span className="flex items-center gap-1.5"><Store className="w-3.5 h-3.5" /> {currentBranch?.branchName || 'Outlet'}, this outlet only</span>} actions={dates} />}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <CompFreeze>
+      <div className="tiles grid grid-cols-2 lg:grid-cols-4 gap-3">
         {loading || !data
           ? [...Array(4)].map((_, i) => <Card key={i} className="bg-card"><CardContent className="p-3"><Skeleton className="h-12 w-full" /></CardContent></Card>)
           : kpis.map(kpi => (
@@ -212,6 +213,7 @@ export default function DashboardPage({ scope = 'outlet' }: { scope?: 'outlet' |
             </Card>
           ))}
       </div>
+      </CompFreeze>
 
       {data && d && (
         <div className="space-y-6">

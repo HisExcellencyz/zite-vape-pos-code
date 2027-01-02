@@ -4,7 +4,7 @@ import { Button, type ButtonProps } from '@project/components/ui/button';
 import { cn } from '@project/components/lib/utils';
 import type { AppIcon } from './AppIcons';
 
-export { PageHeader } from './PageFrame';
+export { CompFreeze, PageHeader, PhoneFreeze } from './PageFrame';
 
 /** An icon with its name: small and underneath on phones, beside it on larger screens. `short` is the phone name. */
 export function ActionButton({ icon: Icon, label, short, busy, className, ...props }: { icon: ComponentType<{ className?: string }>; label: string; short?: string; busy?: boolean } & Omit<ButtonProps, 'children'>) {

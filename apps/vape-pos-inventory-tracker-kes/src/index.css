@@ -531,8 +531,6 @@ button:is(.text-primary, .text-accent):not([class~='bg-primary']):not([class~='b
 @media (max-width: 1023px) {
   .animate-rise { animation: none; }
   main > div > .p-6 { padding: 0.75rem !important; }
-  /* The headers hold filters and tiles, so on a small screen they scroll away with the page. */
-  main > div > .p-6 > .sticky.-mx-6 { position: static; margin: -0.75rem -0.75rem 0 !important; padding: 0.75rem !important; }
   main [role='tabpanel'].-mx-6 { margin-inline: -0.75rem !important; }
 }
 @media (max-width: 639px) {
@@ -541,11 +539,11 @@ button:is(.text-primary, .text-accent):not([class~='bg-primary']):not([class~='b
   /* Tab rows wider than the screen scroll sideways instead of stretching the page. */
   [role='tablist'] { max-width: 100%; overflow-x: auto; justify-content: flex-start !important; scrollbar-width: none; }
   [role='tablist'] > * { flex-shrink: 0; }
-  main > div > .p-6 > :is(.sticky, .page-actions) :is(button, a):has(> svg):not(.rounded-full):not([role='tab']):not([role='combobox']) {
+  main > div > .p-6 > .page-actions :is(button, a):has(> svg):not(.rounded-full):not([role='tab']):not([role='combobox']) {
     flex-direction: column; justify-content: center; gap: 0.25rem; width: auto; min-width: 3.25rem; height: 3rem; padding: 0 0.375rem;
     font-size: 10px; font-weight: 500; line-height: 1; white-space: nowrap;
   }
-  main > div > .p-6 > :is(.sticky, .page-actions) :is(button, a):not(.rounded-full):not([role='tab']):not([role='combobox']) > svg { width: 1.25rem; height: 1.25rem; margin: 0; }
+  main > div > .p-6 > .page-actions :is(button, a):not(.rounded-full):not([role='tab']):not([role='combobox']) > svg { width: 1.25rem; height: 1.25rem; margin: 0; }
 }
 
 /* Zite's Free plan badge floats over the bottom right corner. While it is shown (html.zite-badge),
@@ -582,8 +580,43 @@ button:is(.text-primary, .text-accent):not([class~='bg-primary']):not([class~='b
   html.zite-badge main .tile-cellar.sticky { bottom: 1.25rem; }
 }
 
-/* A frozen filter strip with nothing in it (Petty Cash) takes no space. */
-main .sticky.-mx-6:empty { display: none; }
+/* The frozen strip under the header. Computers: the number tiles with their filters. Phones: search, grid / list and dates.
+   Keep this block identical in Sayari, Uptown and the G-Shock apps. */
+.frozen { flex-shrink: 0; background-color: hsl(var(--background)); border-bottom: 1px solid hsl(var(--border)); }
+.frozen:empty { display: none; }
+.frozen-comp { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.6rem max(1.5rem, calc((100% - 80rem) / 2 * var(--strip-centre, 0) + 1.5rem)); }
+.frozen-comp > * { margin: 0 !important; }
+.frozen-comp .tiles { gap: 0.6rem; }
+.frozen-comp .tiles .stat-tile.stat-tile { padding: 0.5rem 0.9rem; }
+.frozen-comp .tiles .stat-tile.stat-tile .stat-value { margin-top: 0.1rem; }
+.frozen-comp .tiles .stat-tile.stat-tile .stat-value ~ p { margin-top: 0.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frozen-comp .tiles .h-28 { height: 4.4rem; }
+/* Narrow or short windows: one row of tiles that slides sideways, so the page keeps its room. */
+@media (max-width: 1199px), (max-height: 620px) {
+  .frozen-comp { gap: 0.4rem; padding-block: 0.4rem; }
+  .frozen-comp .tiles { display: flex !important; overflow-x: auto; scrollbar-width: thin; }
+  .frozen-comp .tiles > * { flex: 1 0 9.5rem; width: auto; }
+}
+@media (max-width: 1023px) { .frozen-comp { padding-inline: 0.75rem; } .frozen-comp .w-80 { width: 13rem; } }
+.frozen-phone { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; }
+.pf-search { order: 1; flex: 1 1 9rem; min-width: 0; }
+.pf-search > * { width: 100%; min-width: 0; max-width: none; margin: 0; }
+.pf-view { order: 2; flex: none; }
+.pf-dates { order: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; max-width: 100%; }
+.pf-dates > * { margin: 0 !important; }
+/* POS in a narrow computer window: the whole page scrolls, so its tiles and filters stick to the top. */
+@media (min-width: 500px) and (max-width: 1023px) and (hover: hover) and (pointer: fine) {
+  .pos-top { position: sticky; top: 0; z-index: 20; margin-inline: -0.75rem; padding: 0.5rem 0.75rem; background-color: hsl(var(--background)); border-bottom: 1px solid hsl(var(--border)); }
+  .pos-top .tiles { display: flex; overflow-x: auto; }
+  .pos-top .tiles > * { flex: 1 0 9.5rem; }
+}
+
+/* The sign-in page (drawn by Zite inside #auth-root): the cover picture behind it at 30%, on phones and computers.
+   LandingBackdrop and the landing screens use the same 30%. */
+#auth-root { position: relative; isolation: isolate; min-height: 100dvh; background-color: hsl(var(--background)); }
+#auth-root::before { content: ''; position: fixed; inset: 0; z-index: -1; background: url('https://cdn.jsdelivr.net/gh/HisExcellencyz/zite-vape-pos-code@4dab8e526ed4c853272f7efe2b2886eb3a9d298f/brand/uptown-cover.webp') 52% 0% / cover no-repeat; opacity: 0.3; }
+#auth-root > .bg-background { background-color: transparent !important; }
+#auth-root .auth-card { background-color: hsl(var(--card)) !important; box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45); }
 
 /* Header text follows its background: black on the light header, white on the dark one. The phone's top bar is always dark. */
 .page-bar :is(h1, [data-open-tab]), .page-bar nav a, .page-bar .text-xs.text-muted-foreground { color: #000 !important; }

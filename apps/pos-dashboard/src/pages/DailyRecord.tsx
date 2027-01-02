@@ -6,7 +6,7 @@ import { Button } from '@project/components/ui/button';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@project/components/ui/alert-dialog';
 import { deleteDailyRecord, type DailyRow } from '../functions/dailyRecords.functions';
-import { ActionButton, EmptyState, PageHeader, StatCard } from '../components/Common';
+import { ActionButton, EmptyState, PageHeader, StatCard, CompFreeze, PhoneFreeze } from '../components/Common';
 import { CustomersIcon, DailyIcon, ExpensesIcon, RevenueIcon, ValueIcon } from '../components/AppIcons';
 import DailyDialog from '../components/DailyDialog';
 import ImportExport from '../components/ImportExport';
@@ -68,11 +68,14 @@ export default function DailyRecord() {
           {can('daily', 'create') && <ActionButton icon={Plus} label="Record a Day" short="Record" onClick={() => edit(null)} />}
         </>} />
 
+      <CompFreeze><PhoneFreeze kind="dates">
       <div className="mb-4 flex flex-wrap gap-2">
         {RANGES.map(([label], i) => <Button key={label} size="sm" variant={range === i ? 'default' : 'outline'} onClick={() => setRange(i)}>{label}</Button>)}
       </div>
+      </PhoneFreeze></CompFreeze>
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <CompFreeze>
+      <div className="tiles mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {all ? (<>
           <StatCard icon={ValueIcon} tone="primary" label="Cash in hand" value={kes(sum('inHand'))} hint="Collection + debts paid − expenses" />
           <StatCard icon={RevenueIcon} label="Collection" value={kes(sum('collection'))} hint={`${rows.length} day${rows.length === 1 ? '' : 's'} recorded`} />
@@ -81,6 +84,7 @@ export default function DailyRecord() {
           <StatCard icon={CustomersIcon} tone={latest && latest.outstanding > 0 ? 'danger' : 'default'} label="Outstanding debts" value={latest ? kes(latest.outstanding) : '—'} hint={latest ? `On ${dayName(latest.day)}` : undefined} />
         </>) : [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
       </div>
+      </CompFreeze>
 
       {missingToday && can('daily', 'create') && (
         <button className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-dashed bg-card p-3 text-left text-sm" onClick={() => edit(null)}>

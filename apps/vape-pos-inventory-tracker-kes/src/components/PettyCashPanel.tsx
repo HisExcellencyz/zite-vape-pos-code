@@ -1,3 +1,4 @@
+import { CompFreeze } from './PageFrame';
 import { useEffect, useState } from 'react';
 import { managePettyCash } from '../functions/managePettyCash.functions';
 import { manageSupplierBills } from '../functions/manageSupplierBills.functions';
@@ -109,12 +110,12 @@ export default function PettyCashPanel({ branchId, branchName, suppliers }: { br
         )}
       </div>
 
-      <SummaryTiles items={[
+      <CompFreeze><SummaryTiles items={[
         { label: 'Petty Cash Balance', value: fmt(balance) },
         { label: 'Total Top-ups', value: fmt(topUps) },
         { label: 'Bills Paid', value: fmt(billsPaid) },
         { label: 'Bills Pending', value: fmt(pendingTotal) },
-      ]} />
+      ]} /></CompFreeze>
 
       <Card className="bg-card border-border"><CardContent className="p-4 space-y-2">
         <h3 className="text-sm font-semibold">Supplier bills to pay</h3>

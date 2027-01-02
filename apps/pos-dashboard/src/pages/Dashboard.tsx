@@ -10,7 +10,7 @@ import { cn } from '@project/components/lib/utils';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { dashboardQuery } from '../lib/queries';
-import { PageHeader, StatCard, EmptyState } from '../components/Common';
+import { PageHeader, StatCard, EmptyState, CompFreeze, PhoneFreeze } from '../components/Common';
 import { compact, kes, qty, errMsg, AGING_LABEL } from '../lib/format';
 import { InventoryIcon, LowStockIcon, ProfitIcon, PurchasesIcon, RevenueIcon, SpoilageIcon, SuppliersIcon, ValueIcon } from '../components/AppIcons';
 
@@ -41,6 +41,8 @@ export default function Dashboard() {
   return (
     <div>
       <PageHeader subtitle="Live profit & loss, stock alerts and customer debt" />
+      <CompFreeze>
+      <PhoneFreeze kind="dates">
       <div className="mb-4 flex gap-1.5 sm:gap-2">
         {(['today', '7', '30', 'custom'] as Preset[]).map((p) => (
           <Button key={p} size="sm" className="flex-1 sm:flex-none" variant={preset === p ? 'default' : 'outline'} onClick={() => setPreset(p)}>
@@ -50,13 +52,14 @@ export default function Dashboard() {
       </div>
       {preset === 'custom' && (
         <div className="mb-6 flex flex-wrap items-center gap-2">
-          <div className="w-48"><DatePicker value={cFrom} onChange={setCFrom} /></div>
+          <div className="min-w-0 flex-1 sm:w-48 sm:flex-none"><DatePicker value={cFrom} onChange={setCFrom} /></div>
           <span className="text-sm text-muted-foreground">to</span>
-          <div className="w-48"><DatePicker value={cTo} onChange={setCTo} /></div>
+          <div className="min-w-0 flex-1 sm:w-48 sm:flex-none"><DatePicker value={cTo} onChange={setCTo} /></div>
         </div>
       )}
+      </PhoneFreeze>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="tiles grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
         {data ? (<>
           <StatCard icon={ProfitIcon} label="Net Profit" value={kes(net)} tone={net >= 0 ? 'primary' : 'danger'}
             hint={data.revenue ? `${((net / data.revenue) * 100).toFixed(1)}% margin` : 'After produce, courier and waste'} />
@@ -67,6 +70,7 @@ export default function Dashboard() {
           <StatCard icon={ValueIcon} label="Stock Value" value={kes(data.stockValue)} hint={`${data.batchCount} batches now`} onClick={() => nav({ to: '/stock-take' })} />
         </>) : [0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
       </div>
+      </CompFreeze>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="rounded-xl border bg-card p-5 shadow-sm">

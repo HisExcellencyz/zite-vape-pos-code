@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LayoutGrid, List } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
+import { PhoneFreeze } from './PageFrame';
 
 export type ViewMode = 'grid' | 'list';
 
@@ -38,7 +39,7 @@ interface ViewToggleProps {
 
 export default function ViewToggle({ value, onChange, className = '' }: ViewToggleProps) {
   return (
-    <div className={`flex items-center border border-border rounded-md overflow-hidden shrink-0 ${className}`}>
+    <PhoneFreeze kind="view"><div className={`flex items-center border border-border rounded-md overflow-hidden shrink-0 ${className}`}>
       <Button
         type="button"
         variant={value === 'list' ? 'secondary' : 'ghost'}
@@ -61,6 +62,6 @@ export default function ViewToggle({ value, onChange, className = '' }: ViewTogg
       >
         <LayoutGrid className="w-4 h-4" />
       </Button>
-    </div>
+    </div></PhoneFreeze>
   );
 }

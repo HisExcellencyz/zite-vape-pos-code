@@ -35,7 +35,7 @@ import SummaryTiles from '../components/SummaryTiles';
 import PettyCashPanel from '../components/PettyCashPanel';
 import { Field, FormSection, SubmitButton } from '../components/DialogKit';
 import { SearchInput, matchesQuery } from '@project/components/search';
-import { PageHeader } from '../components/PageFrame';
+import { PageHeader, CompFreeze, PhoneFreeze } from '../components/PageFrame';
 
 interface Expense { id: string; expenseNumber?: number; expenseDate?: string; description?: string; amount?: number; notes?: string; }
 interface Purchase { id: string; purchaseNumber?: number; purchaseDate?: string; total?: number; courierFee?: number; paymentType?: string; notes?: string; }
@@ -296,7 +296,6 @@ export default function ExpensesPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 py-4 space-y-4 bg-background/95 backdrop-blur border-b border-border">
       <PageHeader subtitle={<>Total: {fmt(grandTotal)}</>} actions={<>
           <ViewToggle value={viewMode} onChange={setViewMode} />
           {tab !== 'pettycash' && allow(tab === 'purchases' ? 'purchase' : 'expense', 'export') && <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10" onClick={handleExport}><Download className="w-4 h-4 mr-1" /> Export</Button>}
@@ -315,15 +314,14 @@ export default function ExpensesPage() {
       </>} />
 
       {tab !== 'pettycash' && (
-        <>
+        <CompFreeze>
           <div className="flex flex-wrap gap-2 items-center">
-            <DateRangeFilter value={range} onChange={setRange} />
-            <TableControls c={activeControls} />
+            <PhoneFreeze kind="dates"><DateRangeFilter value={range} onChange={setRange} /></PhoneFreeze>
+            <TableControls c={activeControls} freeze />
           </div>
           <SummaryTiles items={tiles} />
-        </>
+        </CompFreeze>
       )}
-      </div>
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="bg-muted">

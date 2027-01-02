@@ -6,7 +6,7 @@ import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Skeleton } from '@project/components/ui/skeleton';
 import type { SupplierRow } from '../functions/suppliers.functions';
-import { ActionButton, EmptyState, PageHeader, StatCard } from '../components/Common';
+import { ActionButton, EmptyState, PageHeader, StatCard, CompFreeze, PhoneFreeze } from '../components/Common';
 import { ExpensesIcon, MoneyIcon, SuppliersIcon } from '../components/AppIcons';
 import ImportExport from '../components/ImportExport';
 import PaySupplierDialog, { type Paying } from '../components/PaySupplierDialog';
@@ -58,19 +58,23 @@ export default function Suppliers() {
           {can('suppliers', 'create') && <ActionButton icon={Plus} label="Add Supplier" short="Add" onClick={() => setAdding(true)} />}
         </>} />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <CompFreeze>
+      <div className="tiles mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
         {all ? (<>
           <StatCard icon={MoneyIcon} tone="primary" label="Owed to suppliers" value={kes(owed)} hint={`${all.length} supplier${all.length === 1 ? '' : 's'}`} />
           <StatCard icon={ExpensesIcon} label="Unpaid bills" value={String(unpaid)} />
           <StatCard icon={SuppliersIcon} label="Owed the most" value={top ? kes(top.owed) : '—'} hint={top?.supplierName} onClick={top ? () => setOpenId(top.id) : undefined} />
         </>) : [0, 1, 2].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
       </div>
+      </CompFreeze>
 
+      <CompFreeze>
       <div className="mb-3 flex gap-2">
-        <div className="relative flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="h-10 pl-9" placeholder="Search name or phone" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <PhoneFreeze kind="search"><div className="relative flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="h-10 pl-9" placeholder="Search name or phone" value={search} onChange={(e) => setSearch(e.target.value)} /></div></PhoneFreeze>
         <Button className="h-10" variant={show === 'all' ? 'default' : 'outline'} onClick={() => setShow('all')}>All</Button>
         <Button className="h-10" variant={show === 'owed' ? 'default' : 'outline'} onClick={() => setShow('owed')}>Owed</Button>
       </div>
+      </CompFreeze>
 
       {!all ? <Skeleton className="h-40 rounded-2xl" /> : !rows.length ? (
         <div className="rounded-2xl border bg-card"><EmptyState icon={<SuppliersIcon className="h-8 w-8" />} title={all.length ? 'Nothing to show' : 'No suppliers yet'} text={all.length ? 'Change the search, or tap All.' : 'Name a supplier on a purchase order and they appear here with their bill. You can also add one yourself.'} /></div>

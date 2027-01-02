@@ -34,7 +34,7 @@ import CategoryRibbon, { CategoryLite, flattenCategories, matchesCategory, produ
 import { usePermissions } from '../hooks/usePermissions';
 import HistoryDialog, { HistoryTarget, rowTap } from '../components/HistoryDialog';
 import { Field, SubmitButton, DESTRUCTIVE } from '../components/DialogKit';
-import { PageHeader } from '../components/PageFrame';
+import { PageHeader, CompFreeze, PhoneFreeze } from '../components/PageFrame';
 
 interface Product {
   id: string;
@@ -322,7 +322,6 @@ export default function InventoryPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 px-6 py-4 space-y-4 bg-background/95 backdrop-blur border-b border-border">
       <PageHeader subtitle={<>{shown.length} products</>} actions={<>
           <ViewToggle value={viewMode} onChange={setViewMode} />
           {selectedIds.size > 0 && can('inventory', 'edit') && (
@@ -335,10 +334,11 @@ export default function InventoryPage() {
           {can('inventory', 'create') && <Button size="sm" onClick={openNew}><Plus className="w-4 h-4 mr-1" /> Add Product</Button>}
       </>} />
 
+      <CompFreeze>
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 flex flex-wrap gap-2 items-center">
-          <DateRangeFilter value={range} onChange={setRange} />
-          <TableControls c={tc} />
+          <PhoneFreeze kind="dates"><DateRangeFilter value={range} onChange={setRange} /></PhoneFreeze>
+          <TableControls c={tc} freeze />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-40"><SelectValue placeholder="All Status" /></SelectTrigger>
@@ -365,7 +365,7 @@ export default function InventoryPage() {
         ]} />
       )}
       <CategoryRibbon categories={categories} selected={categoryFilter} onSelect={setCategoryFilter} />
-      </div>
+      </CompFreeze>
 
       {viewMode === 'list' ? (
         <Card className="bg-card border-border">

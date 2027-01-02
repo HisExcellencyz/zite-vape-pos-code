@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { catalogQuery, spoilageQuery } from '../lib/queries';
-import { ActionButton, PageHeader, StatCard, EmptyState, RowCard } from '../components/Common';
+import { ActionButton, PageHeader, StatCard, EmptyState, RowCard, CompFreeze, PhoneFreeze } from '../components/Common';
 import { SpoilageIcon } from '../components/AppIcons';
 import { kes, qty, fmtDate, errMsg, toDateStr } from '../lib/format';
 import ImportExport from '../components/ImportExport';
@@ -113,19 +113,23 @@ export default function Spoilage() {
             }} />
           <ActionButton icon={Plus} label="Log Waste" short="Add" onClick={() => setLogging(true)} />
         </>} />
+      <CompFreeze>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {['all', ...REASONS].map((r) => <Button key={r} size="sm" variant={reason === r ? 'default' : 'outline'} onClick={() => setReason(r)}>{r === 'all' ? 'All reasons' : r}</Button>)}
-        <div className="min-w-[9.5rem] flex-1 sm:w-40 sm:flex-none"><DatePicker value={from} onChange={setFrom} /></div>
-        <div className="min-w-[9.5rem] flex-1 sm:w-40 sm:flex-none"><DatePicker value={to} onChange={setTo} /></div>
+        <PhoneFreeze kind="dates">
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><DatePicker value={from} onChange={setFrom} /></div>
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><DatePicker value={to} onChange={setTo} /></div>
         {(from || to) && <Button variant="ghost" size="sm" onClick={() => { setFrom(undefined); setTo(undefined); }}>All dates</Button>}
+        </PhoneFreeze>
       </div>
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:mb-6 sm:grid-cols-3 sm:gap-4">
+      <div className="tiles mb-4 grid grid-cols-2 gap-3 sm:mb-6 sm:grid-cols-3 sm:gap-4">
         {data ? (<>
           <div className="col-span-2 sm:col-span-1"><StatCard icon={SpoilageIcon} label="Total lost" value={kes(data.totalLost)} tone="danger" hint={`${data.entries.length} entries`} /></div>
           <StatCard label="Top reason" value={data.topReason ?? '—'} />
           <StatCard label="Most wasted" value={data.topProduct ?? '—'} />
         </>) : [0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)}
       </div>
+      </CompFreeze>
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         {!data ? <Skeleton className="m-4 h-32" /> : data.entries.length === 0 ? (
           <EmptyState icon={<SpoilageIcon className="h-8 w-8" />} title="No waste logged" text="Nothing matches these filters." />
