@@ -257,7 +257,7 @@ html.zite-badge main { padding-bottom: 10rem; }
 /* Narrow or short windows: one row of tiles that slides sideways, so the page keeps its room. */
 @media (max-width: 1199px), (max-height: 620px) {
   .frozen-comp { gap: 0.4rem; padding-block: 0.4rem; }
-  .frozen-comp .tiles { display: flex !important; overflow-x: auto; scrollbar-width: thin; }
+  .frozen-comp .tiles { display: flex !important; overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgb(128 128 128 / 0.5) transparent; }
   .frozen-comp .tiles > * { flex: 1 0 9.5rem; width: auto; }
 }
 @media (max-width: 1023px) { .frozen-comp { padding-inline: 0.75rem; } .frozen-comp .w-80 { width: 13rem; } }

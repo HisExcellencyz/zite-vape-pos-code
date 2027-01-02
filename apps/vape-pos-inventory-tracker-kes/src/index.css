@@ -594,7 +594,7 @@ button:is(.text-primary, .text-accent):not([class~='bg-primary']):not([class~='b
 /* Narrow or short windows: one row of tiles that slides sideways, so the page keeps its room. */
 @media (max-width: 1199px), (max-height: 620px) {
   .frozen-comp { gap: 0.4rem; padding-block: 0.4rem; }
-  .frozen-comp .tiles { display: flex !important; overflow-x: auto; scrollbar-width: thin; }
+  .frozen-comp .tiles { display: flex !important; overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgb(128 128 128 / 0.5) transparent; }
   .frozen-comp .tiles > * { flex: 1 0 9.5rem; width: auto; }
 }
 @media (max-width: 1023px) { .frozen-comp { padding-inline: 0.75rem; } .frozen-comp .w-80 { width: 13rem; } }
@@ -607,7 +607,7 @@ button:is(.text-primary, .text-accent):not([class~='bg-primary']):not([class~='b
 /* POS in a narrow computer window: the whole page scrolls, so its tiles and filters stick to the top. */
 @media (min-width: 500px) and (max-width: 1023px) and (hover: hover) and (pointer: fine) {
   .pos-top { position: sticky; top: 0; z-index: 20; margin-inline: -0.75rem; padding: 0.5rem 0.75rem; background-color: hsl(var(--background)); border-bottom: 1px solid hsl(var(--border)); }
-  .pos-top .tiles { display: flex; overflow-x: auto; }
+  .pos-top .tiles { display: flex; overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgb(128 128 128 / 0.5) transparent; }
   .pos-top .tiles > * { flex: 1 0 9.5rem; }
 }
 
